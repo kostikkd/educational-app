@@ -22,6 +22,7 @@ interface TopHeaderProps {
   onOpenProfile?: () => void
   onLogout?: () => void
   userEmail?: string
+  userGroup?: "experimental" | "control"
 }
 
 export function TopHeader({
@@ -33,12 +34,14 @@ export function TopHeader({
   onOpenProfile,
   onLogout,
   userEmail,
+  userGroup = "experimental",
 }: TopHeaderProps) {
   const [isUserMenuOpen, setIsUserMenuOpen] = React.useState(false)
   const initial = (userName[0] || "U").toUpperCase()
 
   // Format XP for small screens: e.g. 1420 -> 1.4k if needed, or compact
   const formattedXP = userXP >= 10000 ? `${(userXP / 1000).toFixed(1)}k` : userXP
+  const isGamified = userGroup === "experimental"
 
   return (
     <>
@@ -60,39 +63,41 @@ export function TopHeader({
                     StudyQuest
                   </span>
                   <span className="hidden sm:inline-flex text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.2 rounded-md bg-muted text-muted-foreground border border-border/60">
-                    Edu
+                    МАН
                   </span>
                 </div>
               </div>
             </button>
           </div>
 
-          {/* Right Controls: Streak, XP, Theme & User Avatar */}
+          {/* Right Controls: Streak, XP (only for experimental), Theme & User Avatar */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            {/* Gamification Stats: Streak & XP Chip */}
-            <div className="flex items-center rounded-lg border border-border/80 bg-card/60 p-0.5 shadow-2xs backdrop-blur-xs">
-              {/* Streak */}
-              <div
-                className="flex items-center gap-1 px-2 py-1 text-xs font-semibold text-foreground hover:bg-muted/50 rounded-md transition-colors cursor-default"
-                title={`Стрік щоденного навчання: ${userStreak} днів поспіль`}
-              >
-                <IconFlame className="size-3.5 fill-amber-500 text-amber-500 shrink-0" />
-                <span className="text-xs font-bold font-mono">{userStreak}</span>
-                <span className="hidden md:inline text-[10px] text-muted-foreground">дн.</span>
-              </div>
+            {/* Gamification Stats: Streak & XP Chip (ONLY for experimental group) */}
+            {isGamified && (
+              <div className="flex items-center rounded-lg border border-border/80 bg-card/60 p-0.5 shadow-2xs backdrop-blur-xs">
+                {/* Streak */}
+                <div
+                  className="flex items-center gap-1 px-2 py-1 text-xs font-semibold text-foreground hover:bg-muted/50 rounded-md transition-colors cursor-default"
+                  title={`Стрік щоденного навчання: ${userStreak} днів поспіль`}
+                >
+                  <IconFlame className="size-3.5 fill-amber-500 text-amber-500 shrink-0" />
+                  <span className="text-xs font-bold font-mono">{userStreak}</span>
+                  <span className="hidden md:inline text-[10px] text-muted-foreground">дн.</span>
+                </div>
 
-              <div className="h-3.5 w-px bg-border my-auto" />
+                <div className="h-3.5 w-px bg-border my-auto" />
 
-              {/* XP Points */}
-              <div
-                className="flex items-center gap-1 px-2 py-1 text-xs font-semibold text-foreground hover:bg-muted/50 rounded-md transition-colors cursor-default"
-                title={`Зароблені бали: ${userXP} XP`}
-              >
-                <IconDiamond className="size-3.5 text-primary shrink-0" />
-                <span className="text-xs font-bold font-mono">{formattedXP}</span>
-                <span className="text-[10px] text-muted-foreground">XP</span>
+                {/* XP Points */}
+                <div
+                  className="flex items-center gap-1 px-2 py-1 text-xs font-semibold text-foreground hover:bg-muted/50 rounded-md transition-colors cursor-default"
+                  title={`Зароблені бали: ${userXP} XP`}
+                >
+                  <IconDiamond className="size-3.5 text-primary shrink-0" />
+                  <span className="text-xs font-bold font-mono">{formattedXP}</span>
+                  <span className="text-[10px] text-muted-foreground">XP</span>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Theme Toggle */}
             <Button

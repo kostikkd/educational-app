@@ -2,27 +2,29 @@
 
 import * as React from "react"
 import {
+  IconBook,
   IconCheckbox,
-  IconTrophy,
   IconUser,
   IconLayoutDashboard,
-  IconFlame,
 } from "@tabler/icons-react"
 import type { ScreenType } from "@/components/Navbar"
+import type { UserGroup } from "@/data/mockData"
 
 interface BottomNavProps {
   currentScreen: ScreenType
   onSelectScreen: (screen: ScreenType) => void
   userStreak: number
-  isAdmin?: boolean
+  userGroup?: UserGroup
 }
 
 export function BottomNav({
   currentScreen,
   onSelectScreen,
   userStreak,
-  isAdmin = false,
+  userGroup = "experimental",
 }: BottomNavProps) {
+  const isGamified = userGroup === "experimental"
+
   const items: {
     id: ScreenType
     label: string
@@ -30,15 +32,15 @@ export function BottomNav({
     badge?: string | number
   }[] = [
     {
-      id: "quiz",
-      label: "Тести",
-      icon: IconCheckbox,
-      badge: userStreak > 0 ? `🔥${userStreak}` : undefined,
+      id: "courses",
+      label: "Курси",
+      icon: IconBook,
     },
     {
-      id: "leaderboard",
-      label: "Рейтинг",
-      icon: IconTrophy,
+      id: "study",
+      label: "Навчання",
+      icon: IconCheckbox,
+      badge: isGamified && userStreak > 0 ? `🔥${userStreak}` : undefined,
     },
     {
       id: "profile",
@@ -60,7 +62,10 @@ export function BottomNav({
       <div className="grid grid-cols-4 items-center justify-around max-w-md mx-auto">
         {items.map((item) => {
           const Icon = item.icon
-          const isActive = currentScreen === item.id
+          const isActive =
+            currentScreen === item.id ||
+            (item.id === "study" &&
+              (currentScreen === "pre_test" || currentScreen === "post_test"))
 
           return (
             <button

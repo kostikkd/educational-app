@@ -1,267 +1,231 @@
+export type UserGroup = "experimental" | "control"
+
+export type StudyStage = "courses" | "pre_test" | "study" | "post_test" | "completed"
+
 export interface Question {
   id: number
-  topic: string
-  difficulty: "Базовий" | "Середній" | "Поглиблений"
   question: string
-  codeSnippet?: string
   options: string[]
   correctIndex: number
-  explanation: string
-  xpReward: number
+  explanation?: string
+  xpReward?: number
 }
 
-export interface Achievement {
+export interface Course {
   id: string
   title: string
+  subject: string
+  targetGrade: string
   description: string
-  icon: string
-  unlocked: boolean
-  unlockedAt?: string
-  rarity: "Звичайний" | "Рідкісний" | "Легендарний"
+  estimatedTime: string
+  stages: {
+    preTest: string
+    study: string
+    postTest: string
+  }
 }
 
 export interface StudentResult {
   id: string
-  email: string
   name: string
+  code: string
+  group: UserGroup
   grade: string
-  testsCompleted: number
-  accuracy: number
+  preTestScore: number | null
+  postTestScore: number | null
+  delta: number | null
   xp: number
   streakDays: number
+  status: "Не розпочато" | "Вхідний тест" | "Навчання" | "Вихідний тест" | "Завершено"
   lastActive: string
-  status: "Активний" | "Завершив" | "У процесі"
 }
 
-export const SAMPLE_QUESTIONS: Question[] = [
+// Єдиний курс за вимогами дослідження МАН
+export const SINGLE_COURSE: Course = {
+  id: "ukr-rev-1917-1921",
+  title: "Українська революція 1917–1921 рр.",
+  subject: "Історія України",
+  targetGrade: "10 клас",
+  description:
+    "Навчально-дослідницький модуль для порівняльного аналізу ефективності гейміфікованого та традиційного навчання. Охоплює ключові події, персоналії та етапи боротьби за українську державність.",
+  estimatedTime: "25–35 хв",
+  stages: {
+    preTest: "Вхідне тестування (pre-test)",
+    study: "Тематичний навчальний блок",
+    postTest: "Вихідне тестування (post-test)",
+  },
+}
+
+// Структура питань вхідного тестування (заглушки для заповнення автором)
+export const PRE_TEST_QUESTIONS: Question[] = [
   {
     id: 1,
-    topic: "Молекулярна генетика",
-    difficulty: "Середній",
-    question: "Який фермент здійснює розплітання подвійної спіралі ДНК у реплікаційній вилці під час синтезу дочірніх ланцюгів?",
-    options: [
-      "ДНК-лігаза",
-      "ДНК-хеліказа (геліказа)",
-      "РНК-полімераза",
-      "Топоізомераза II"
-    ],
-    correctIndex: 1,
-    explanation: "ДНК-хеліказа розриває водневі зв'язки між комплементарними парами азотистих основ, забезпечуючи формування реплікаційної вилки. Топоізомераза при цьому знімає торсійне напруження, а лігаза зшиває фрагменти Окадзакі.",
-    xpReward: 25
+    question: "Тестове питання 1 (Вхідне тестування)",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
+    correctIndex: 0,
+    explanation: "Пояснення до тестового питання 1",
   },
   {
     id: 2,
-    topic: "Алгоритми та структури даних",
-    difficulty: "Середній",
-    question: "Яка асимптотична часова складність у середньому випадку для пошуку елемента у збалансованому бінарному дереві пошуку (AVL / Червоно-чорне дерево)?",
-    codeSnippet: "function searchNode(root: Node | null, target: number): boolean {\n  if (!root) return false;\n  if (root.val === target) return true;\n  return target < root.val \n    ? searchNode(root.left, target) \n    : searchNode(root.right, target);\n}",
-    options: [
-      "O(1)",
-      "O(n)",
-      "O(log n)",
-      "O(n log n)"
-    ],
-    correctIndex: 2,
-    explanation: "Завдяки підтриманню властивості збалансованості висота дерева гарантовано не перевищує c · log₂(n), тому операції пошуку, вставки та видалення виконуються за час O(log n).",
-    xpReward: 30
+    question: "Тестове питання 2 (Вхідне тестування)",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
+    correctIndex: 1,
+    explanation: "Пояснення до тестового питання 2",
   },
   {
     id: 3,
-    topic: "Біоінформатика та трансляція",
-    difficulty: "Поглиблений",
-    question: "Якщо кодуючий ланцюг ДНК має послідовність 5'-ATG-CGT-TAG-3', якою буде відповідна послідовність зрелої мРНК?",
-    options: [
-      "5'-AUG-CGU-UAG-3'",
-      "3'-UAC-GCA-AUC-5'",
-      "5'-TAC-GCA-ATC-3'",
-      "5'-CUA-ACG-CAU-3'"
-    ],
+    question: "Тестове питання 3 (Вхідне тестування)",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
+    correctIndex: 2,
+    explanation: "Пояснення до тестового питання 3",
+  },
+]
+
+// Структура навчального матеріалу / питань (однакова для обох груп)
+export const STUDY_QUESTIONS: Question[] = [
+  {
+    id: 1,
+    question: "Навчальне питання 1: Етап вивчення матеріалу",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
+    correctIndex: 1,
+    explanation: "Коментар або пояснення матеріалу до питання 1.",
+    xpReward: 30,
+  },
+  {
+    id: 2,
+    question: "Навчальне питання 2: Етап вивчення матеріалу",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
     correctIndex: 0,
-    explanation: "Кодуючий (змістовний) ланцюг ДНК ідентичний послідовності мРНК за напрямком (5' → 3'), за винятком заміни тиміну (T) на урацил (U).",
-    xpReward: 35
+    explanation: "Коментар або пояснення матеріалу до питання 2.",
+    xpReward: 30,
+  },
+  {
+    id: 3,
+    question: "Навчальне питання 3: Етап вивчення матеріалу",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
+    correctIndex: 2,
+    explanation: "Коментар або пояснення матеріалу до питання 3.",
+    xpReward: 30,
   },
   {
     id: 4,
-    topic: "Когнітивні моделі та ШІ",
-    difficulty: "Середній",
-    question: "Яку функцію активації найчастіше використовують у вихідному шарі нейронної мережі для вирішення задачі мультикласової класифікації?",
-    options: [
-      "ReLU (Rectified Linear Unit)",
-      "Sigmoid",
-      "Softmax",
-      "Hyperbolic Tangent (Tanh)"
-    ],
-    correctIndex: 2,
-    explanation: "Функція Softmax нормалізує вектор дійсних чисел у ймовірнісний розподіл, сума елементів якого дорівнює 1. Це робить її стандартним вибором для мультикласової класифікації.",
-    xpReward: 30
+    question: "Навчальне питання 4: Етап вивчення матеріалу",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
+    correctIndex: 3,
+    explanation: "Коментар або пояснення матеріалу до питання 4.",
+    xpReward: 30,
+  },
+]
+
+// Структура питань вихідного тестування (заглушки для заповнення автором)
+export const POST_TEST_QUESTIONS: Question[] = [
+  {
+    id: 1,
+    question: "Тестове питання 1 (Вихідне тестування)",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
+    correctIndex: 0,
+    explanation: "Пояснення до вихідного тестового питання 1",
   },
   {
-    id: 5,
-    topic: "Теорія ймовірностей та статистика",
-    difficulty: "Поглиблений",
-    question: "При перевірці статистичної гіпотези p-значення склало 0.018 при рівні значущості α = 0.05. Який висновок є коректним?",
-    options: [
-      "Нульова гіпотеза H₀ приймається, відмінності випадкові",
-      "Нульова гіпотеза H₀ відхиляється, виявлений ефект є статистично значущим",
-      "Необхідно збільшити рівень α до 0.10",
-      "Дані не містять достатньої інформації для висновку"
-    ],
+    id: 2,
+    question: "Тестове питання 2 (Вихідне тестування)",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
     correctIndex: 1,
-    explanation: "Оскільки p < α (0.018 < 0.05), ми відхиляємо нульову гіпотезу на користь альтернативної з імовірністю помилки I роду менше 5%.",
-    xpReward: 40
-  }
+    explanation: "Пояснення до вихідного тестового питання 2",
+  },
+  {
+    id: 3,
+    question: "Тестове питання 3 (Вихідне тестування)",
+    options: ["Варіант відповіді A", "Варіант відповіді B", "Варіант відповіді C", "Варіант відповіді D"],
+    correctIndex: 2,
+    explanation: "Пояснення до вихідного тестового питання 3",
+  },
 ]
 
-export const ACHIEVEMENTS: Achievement[] = [
+// Вибірка учнів для наукового порівняння МАН (експериментальна та контрольна групи)
+export const MOCK_STUDENTS: StudentResult[] = [
   {
-    id: "badge-1",
-    title: "Швидкий старт",
-    description: "Успішно пройдено перший блок навчальних завдань",
-    icon: "🚀",
-    unlocked: true,
-    unlockedAt: "28 вересня",
-    rarity: "Звичайний"
-  },
-  {
-    id: "badge-2",
-    title: "Снайпер точності",
-    description: "100% правильних відповідей у поглибленому модулі без помилок",
-    icon: "🎯",
-    unlocked: true,
-    unlockedAt: "1 жовтня",
-    rarity: "Рідкісний"
-  },
-  {
-    id: "badge-3",
-    title: "Стійкий стрік",
-    description: "Підтримання щоденного навчання протягом 5 днів поспіль",
-    icon: "🔥",
-    unlocked: true,
-    unlockedAt: "Вчора",
-    rarity: "Рідкісний"
-  },
-  {
-    id: "badge-4",
-    title: "Блискавичний розум",
-    description: "Правильна відповідь на питання менш ніж за 15 секунд",
-    icon: "⚡",
-    unlocked: true,
-    unlockedAt: "Сьогодні",
-    rarity: "Звичайний"
-  },
-  {
-    id: "badge-5",
-    title: "Критичне мислення",
-    description: "Успішне розв'язання 3 найскладніших завдань модуля",
-    icon: "🧠",
-    unlocked: false,
-    rarity: "Легендарний"
-  },
-  {
-    id: "badge-6",
-    title: "Легенда StudyQuest",
-    description: "Завершення всіх 8 модулів навчальної програми",
-    icon: "🏆",
-    unlocked: false,
-    rarity: "Легендарний"
-  }
-]
-
-export const STUDENT_RESULTS: StudentResult[] = [
-  {
-    id: "std-01",
-    email: "anastasia.k@studyquest.dev",
-    name: "Анастасія Коваленко",
-    grade: "11-А",
-    testsCompleted: 8,
-    accuracy: 96.5,
-    xp: 1840,
-    streakDays: 8,
-    lastActive: "15 хв тому",
-    status: "Завершив"
-  },
-  {
-    id: "std-02",
-    email: "dmytro.y@studyquest.dev",
-    name: "Дмитро Яковенко",
-    grade: "11-Б",
-    testsCompleted: 8,
-    accuracy: 94.0,
-    xp: 1720,
-    streakDays: 7,
-    lastActive: "1 год тому",
-    status: "Завершив"
-  },
-  {
-    id: "std-03",
-    email: "olena.b@studyquest.dev",
-    name: "Олена Бойко",
+    id: "stud-01",
+    name: "Олександр Ш.",
+    code: "SQ-101",
+    group: "experimental",
     grade: "10-А",
-    testsCompleted: 7,
-    accuracy: 91.2,
-    xp: 1560,
-    streakDays: 6,
-    lastActive: "3 год тому",
-    status: "У процесі"
+    preTestScore: 40,
+    postTestScore: 90,
+    delta: 50,
+    xp: 320,
+    streakDays: 4,
+    status: "Завершено",
+    lastActive: "Сьогодні, 16:30",
   },
   {
-    id: "std-04",
-    email: "alex@studyquest.dev",
-    name: "Олександр Шевченко (Ви)",
-    grade: "11-А",
-    testsCompleted: 6,
-    accuracy: 89.4,
-    xp: 1420,
+    id: "stud-02",
+    name: "Максим Д.",
+    code: "SQ-102",
+    group: "control",
+    grade: "10-А",
+    preTestScore: 45,
+    postTestScore: 70,
+    delta: 25,
+    xp: 0,
+    streakDays: 0,
+    status: "Завершено",
+    lastActive: "Сьогодні, 15:45",
+  },
+  {
+    id: "stud-03",
+    name: "Софія М.",
+    code: "SQ-103",
+    group: "experimental",
+    grade: "10-Б",
+    preTestScore: 50,
+    postTestScore: 95,
+    delta: 45,
+    xp: 380,
     streakDays: 5,
-    lastActive: "Зараз",
-    status: "У процесі"
+    status: "Завершено",
+    lastActive: "Сьогодні, 14:10",
   },
   {
-    id: "std-05",
-    email: "sofia.m@studyquest.dev",
-    name: "Софія Мельник",
+    id: "stud-04",
+    name: "Артем К.",
+    code: "SQ-104",
+    group: "control",
     grade: "10-Б",
-    testsCompleted: 6,
-    accuracy: 88.0,
-    xp: 1350,
-    streakDays: 4,
-    lastActive: "Вчора",
-    status: "У процесі"
+    preTestScore: 40,
+    postTestScore: 65,
+    delta: 25,
+    xp: 0,
+    streakDays: 0,
+    status: "Завершено",
+    lastActive: "Вчора, 18:20",
   },
   {
-    id: "std-06",
-    email: "maksym.b@studyquest.dev",
-    name: "Максим Бондаренко",
-    grade: "11-А",
-    testsCompleted: 5,
-    accuracy: 84.5,
-    xp: 1190,
-    streakDays: 3,
-    lastActive: "2 дні тому",
-    status: "Активний"
-  },
-  {
-    id: "std-07",
-    email: "kateryna.k@studyquest.dev",
-    name: "Катерина Кравченко",
+    id: "stud-05",
+    name: "Олена Б.",
+    code: "SQ-105",
+    group: "experimental",
     grade: "10-А",
-    testsCompleted: 5,
-    accuracy: 82.0,
-    xp: 1100,
-    streakDays: 4,
-    lastActive: "Вчора",
-    status: "Активний"
+    preTestScore: 55,
+    postTestScore: 85,
+    delta: 30,
+    xp: 290,
+    streakDays: 3,
+    status: "Навчання",
+    lastActive: "Сьогодні, 12:05",
   },
   {
-    id: "std-08",
-    email: "vlad.t@studyquest.dev",
-    name: "Владислав Ткач",
-    grade: "10-Б",
-    testsCompleted: 4,
-    accuracy: 78.5,
-    xp: 950,
-    streakDays: 2,
-    lastActive: "3 дні тому",
-    status: "Активний"
-  }
+    id: "stud-06",
+    name: "Дмитро П.",
+    code: "SQ-106",
+    group: "control",
+    grade: "10-А",
+    preTestScore: 35,
+    postTestScore: null,
+    delta: null,
+    xp: 0,
+    streakDays: 0,
+    status: "Вхідний тест",
+    lastActive: "Сьогодні, 11:30",
+  },
 ]

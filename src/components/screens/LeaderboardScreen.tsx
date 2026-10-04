@@ -7,41 +7,46 @@ import {
   IconFlame,
   IconSearch,
   IconSparkles,
+  IconFlask,
 } from "@tabler/icons-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { STUDENT_RESULTS } from "@/data/mockData"
+import { MOCK_STUDENTS, type StudentResult } from "@/data/mockData"
 
 interface LeaderboardScreenProps {
-  currentUserEmail?: string
+  currentUserCode?: string
 }
 
 export function LeaderboardScreen({
-  currentUserEmail = "alex@studyquest.dev",
+  currentUserCode = "SQ-101",
 }: LeaderboardScreenProps) {
   const [activeTab, setActiveTab] = React.useState("all")
   const [searchQuery, setSearchQuery] = React.useState("")
 
   const filteredStudents = React.useMemo(() => {
-    let list = [...STUDENT_RESULTS]
+    let list = [...MOCK_STUDENTS]
 
-    if (activeTab === "grade-11") {
-      list = list.filter((s) => s.grade.startsWith("11"))
-    } else if (activeTab === "grade-10") {
-      list = list.filter((s) => s.grade.startsWith("10"))
+    if (activeTab === "experimental") {
+      list = list.filter((s) => s.group === "experimental")
+    } else if (activeTab === "control") {
+      list = list.filter((s) => s.group === "control")
     }
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
       list = list.filter(
-        (s) => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)
+        (s) => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
       )
     }
 
-    // Sort descending by XP
-    return list.sort((a, b) => b.xp - a.xp)
+    // Sort descending by postTestScore or delta or xp
+    return list.sort((a, b) => {
+      const aVal = a.postTestScore ?? a.xp
+      const bVal = b.postTestScore ?? b.xp
+      return bVal - aVal
+    })
   }, [activeTab, searchQuery])
 
   const top1 = filteredStudents[0]
@@ -49,24 +54,30 @@ export function LeaderboardScreen({
   const top3 = filteredStudents[2]
 
   return (
-    <div className="flex flex-1 flex-col max-w-4xl w-full mx-auto p-4 sm:p-6 md:p-8 space-y-6 animate-in fade-in duration-200">
+    <div className="flex flex-1 flex-col max-w-4xl w-full mx-auto p-3.5 sm:p-6 md:p-8 space-y-4 sm:space-y-6 animate-in fade-in duration-200">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Badge variant="subtle" className="text-xs font-mono py-0.5 gap-1.5">
+              <IconFlask className="size-3.5 text-primary" />
+              <span>Дослідження МАН</span>
+            </Badge>
+          </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Рейтинг учнів
+            Рейтинг учасників
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Таблиця лідерів за заробленими балами XP та активністю
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            Таблиця результативності проходження курсу «Українська революція 1917–1921 рр.»
           </p>
         </div>
 
         <div className="w-full sm:w-auto">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="w-full sm:w-auto">
-              <TabsTrigger value="all">Усі класи</TabsTrigger>
-              <TabsTrigger value="grade-11">11 клас</TabsTrigger>
-              <TabsTrigger value="grade-10">10 клас</TabsTrigger>
+              <TabsTrigger value="all">Усі групи</TabsTrigger>
+              <TabsTrigger value="experimental">Експ. група</TabsTrigger>
+              <TabsTrigger value="control">Контр. група</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -83,18 +94,19 @@ export function LeaderboardScreen({
               </div>
               <div className="w-full rounded-xl border border-border bg-card p-2 sm:p-4 text-center space-y-0.5 sm:space-y-1 shadow-2xs">
                 <span className="text-[9px] sm:text-[10px] text-muted-foreground block truncate">
-                  {top2.grade}
+                  {top2.grade} · {top2.group === "experimental" ? "Експ." : "Контр."}
                 </span>
                 <p className="text-xs sm:text-sm font-semibold text-foreground truncate">
                   {top2.name.split(" ")[0]}
                 </p>
                 <div className="flex items-center justify-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs font-bold text-foreground">
-                  <IconDiamond className="size-3 text-primary shrink-0" />
-                  <span>{top2.xp} XP</span>
+                  <span>{top2.postTestScore ? `${top2.postTestScore}%` : `${top2.xp} XP`}</span>
                 </div>
-                <Badge variant="secondary" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
-                  {top2.accuracy}%
-                </Badge>
+                {top2.delta !== null && (
+                  <Badge variant="secondary" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
+                    +{top2.delta}% Δ
+                  </Badge>
+                )}
               </div>
             </div>
           )}
@@ -110,18 +122,19 @@ export function LeaderboardScreen({
               </div>
               <div className="w-full rounded-xl border-2 border-amber-500/30 bg-card p-2.5 sm:p-5 text-center space-y-0.5 sm:space-y-1 shadow-2xs">
                 <span className="text-[9px] sm:text-[10px] text-muted-foreground block truncate">
-                  {top1.grade}
+                  {top1.grade} · {top1.group === "experimental" ? "Експ." : "Контр."}
                 </span>
                 <p className="text-xs sm:text-base font-bold text-foreground truncate">
                   {top1.name.split(" ")[0]}
                 </p>
                 <div className="flex items-center justify-center gap-0.5 sm:gap-1 text-xs sm:text-sm font-extrabold text-amber-600 dark:text-amber-400">
-                  <IconDiamond className="size-3 sm:size-3.5 text-amber-500 shrink-0" />
-                  <span>{top1.xp} XP</span>
+                  <span>{top1.postTestScore ? `${top1.postTestScore}%` : `${top1.xp} XP`}</span>
                 </div>
-                <Badge variant="warning" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
-                  {top1.accuracy}%
-                </Badge>
+                {top1.delta !== null && (
+                  <Badge variant="warning" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
+                    +{top1.delta}% Δ
+                  </Badge>
+                )}
               </div>
             </div>
           )}
@@ -134,18 +147,19 @@ export function LeaderboardScreen({
               </div>
               <div className="w-full rounded-xl border border-border bg-card p-2 sm:p-4 text-center space-y-0.5 sm:space-y-1 shadow-2xs">
                 <span className="text-[9px] sm:text-[10px] text-muted-foreground block truncate">
-                  {top3.grade}
+                  {top3.grade} · {top3.group === "experimental" ? "Експ." : "Контр."}
                 </span>
                 <p className="text-xs sm:text-sm font-semibold text-foreground truncate">
                   {top3.name.split(" ")[0]}
                 </p>
                 <div className="flex items-center justify-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs font-bold text-foreground">
-                  <IconDiamond className="size-3 text-primary shrink-0" />
-                  <span>{top3.xp} XP</span>
+                  <span>{top3.postTestScore ? `${top3.postTestScore}%` : `${top3.xp} XP`}</span>
                 </div>
-                <Badge variant="secondary" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
-                  {top3.accuracy}%
-                </Badge>
+                {top3.delta !== null && (
+                  <Badge variant="secondary" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
+                    +{top3.delta}% Δ
+                  </Badge>
+                )}
               </div>
             </div>
           )}
@@ -158,7 +172,7 @@ export function LeaderboardScreen({
         <Input
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Пошук учня за іменем або поштою..."
+          placeholder="Пошук учня за іменем або кодом..."
           className="pl-10 h-10 text-xs sm:text-sm rounded-xl"
         />
       </div>
@@ -168,7 +182,7 @@ export function LeaderboardScreen({
         <div className="divide-y divide-border">
           {filteredStudents.map((student, idx) => {
             const rank = idx + 1
-            const isCurrentUser = student.email === currentUserEmail
+            const isCurrentUser = student.code === currentUserCode
 
             return (
               <div
@@ -200,66 +214,51 @@ export function LeaderboardScreen({
                       }`}>
                         {student.name}
                       </p>
+                      <Badge
+                        variant={student.group === "experimental" ? "default" : "secondary"}
+                        className="text-[9px] py-0 px-1.5 h-4"
+                      >
+                        {student.group === "experimental" ? "Експ." : "Контр."}
+                      </Badge>
                       {isCurrentUser && (
-                        <Badge variant="default" className="text-[9px] py-0 px-1.5 h-4">
+                        <Badge variant="subtle" className="text-[9px] py-0 px-1.5 h-4 font-mono">
                           Ви
                         </Badge>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-muted-foreground">
                       <span>{student.grade}</span>
+                      <span>•</span>
+                      <span className="font-mono">{student.code}</span>
                       <span className="hidden sm:inline">•</span>
-                      <span className="hidden sm:inline font-mono truncate">{student.email}</span>
-                      <span className="hidden md:inline">•</span>
-                      <span className="hidden md:inline">{student.testsCompleted} модулів</span>
+                      <span className="hidden sm:inline">Статус: {student.status}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Right: Accuracy, Streak, XP */}
+                {/* Right: Scores & Delta */}
                 <div className="flex items-center gap-2.5 sm:gap-6 shrink-0 text-right">
-                  <div className="hidden sm:block text-right">
-                    <span className="text-xs font-medium text-foreground block">
-                      {student.accuracy}%
+                  <div className="text-right">
+                    <span className="text-xs font-bold text-foreground block">
+                      {student.postTestScore !== null ? `${student.postTestScore}%` : "—"}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">точність</span>
+                    <span className="text-[9px] text-muted-foreground">Post-test</span>
                   </div>
 
-                  <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400 text-xs font-semibold">
-                    <IconFlame className="size-3 sm:size-3.5 fill-amber-500 text-amber-500" />
-                    <span>{student.streakDays}</span>
-                  </div>
-
-                  <div className="text-right min-w-[58px] sm:min-w-[70px]">
-                    <div className="flex items-center justify-end gap-1 font-bold text-xs sm:text-sm text-foreground">
-                      <IconDiamond className="size-3 sm:size-3.5 text-primary" />
-                      <span>{student.xp}</span>
+                  {student.delta !== null && (
+                    <div className="text-right min-w-[50px]">
+                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block">
+                        +{student.delta}%
+                      </span>
+                      <span className="text-[9px] text-muted-foreground">Δ приріст</span>
                     </div>
-                    <span className="text-[9px] sm:text-[10px] text-muted-foreground font-medium">XP</span>
-                  </div>
+                  )}
                 </div>
               </div>
             )
           })}
         </div>
       </Card>
-
-      {/* Motivational Bottom Callout */}
-      <div className="rounded-xl border border-border bg-card p-3 sm:p-4 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-7 rounded-lg bg-muted items-center justify-center text-foreground shrink-0">
-            <IconSparkles className="size-4" />
-          </div>
-          <div>
-            <p className="font-semibold text-foreground text-xs sm:text-sm">
-              Ви посідаєте 4-е місце серед усіх активних учнів!
-            </p>
-            <p className="text-muted-foreground text-[10px] sm:text-[11px]">
-              До 3-го місця (Олена Бойко) залишилося лише 140 XP.
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

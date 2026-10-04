@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  IconBook,
   IconCheckbox,
   IconUser,
   IconTrophy,
@@ -9,15 +10,17 @@ import {
   IconLogout,
   IconSparkles,
   IconFlame,
-  IconChevronRight,
+  IconFlask,
 } from "@tabler/icons-react"
 import type { ScreenType } from "@/components/Navbar"
+import type { UserGroup } from "@/data/mockData"
 
 interface LeftSidebarProps {
   currentScreen: ScreenType
   onSelectScreen: (screen: ScreenType) => void
   userEmail: string
   userName?: string
+  userGroup?: UserGroup
   onLogout: () => void
 }
 
@@ -25,34 +28,39 @@ export function LeftSidebar({
   currentScreen,
   onSelectScreen,
   userEmail,
-  userName = "Олександр Ш.",
+  userName = "Учень",
+  userGroup = "experimental",
   onLogout,
 }: LeftSidebarProps) {
   const initial = (userName[0] || "U").toUpperCase()
+  const isGamified = userGroup === "experimental"
 
   const mainNav: {
     id: ScreenType
     label: string
     icon: React.ComponentType<{ className?: string }>
     badge?: string
-    badgeColor?: string
   }[] = [
     {
-      id: "quiz",
-      label: "Тести",
-      icon: IconCheckbox,
-      badge: "8 модулів",
+      id: "courses",
+      label: "Курси",
+      icon: IconBook,
+      badge: "МАН",
     },
     {
-      id: "leaderboard",
-      label: "Рейтинг",
-      icon: IconTrophy,
-      badge: "Топ-10",
+      id: "study",
+      label: "Навчання",
+      icon: IconCheckbox,
     },
     {
       id: "profile",
       label: "Профіль",
       icon: IconUser,
+    },
+    {
+      id: "leaderboard",
+      label: "Рейтинг",
+      icon: IconTrophy,
     },
     {
       id: "admin",
@@ -66,16 +74,18 @@ export function LeftSidebar({
     <aside className="hidden md:flex sticky top-14 h-[calc(100vh-3.5rem)] w-64 shrink-0 flex-col justify-between border-r border-border/80 bg-background/90 p-4 transition-colors select-none">
       {/* Navigation Groups */}
       <div className="space-y-6">
-        {/* Navigation Section */}
         <div>
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Головне меню
+            Навігація
           </p>
 
           <div className="space-y-1">
             {mainNav.map((item) => {
               const Icon = item.icon
-              const isActive = currentScreen === item.id
+              const isActive =
+                currentScreen === item.id ||
+                (item.id === "study" &&
+                  (currentScreen === "pre_test" || currentScreen === "post_test"))
 
               return (
                 <button
@@ -91,7 +101,9 @@ export function LeftSidebar({
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
                       className={`size-4.5 shrink-0 transition-transform group-hover:scale-110 ${
-                        isActive ? "text-background" : "text-muted-foreground group-hover:text-foreground"
+                        isActive
+                          ? "text-background"
+                          : "text-muted-foreground group-hover:text-foreground"
                       }`}
                     />
                     <span className="truncate">{item.label}</span>
@@ -114,25 +126,36 @@ export function LeftSidebar({
           </div>
         </div>
 
-        {/* Daily Goal Mini Banner */}
-        <div className="rounded-xl border border-border/80 bg-muted/30 p-3.5 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 font-semibold text-foreground">
-              <IconSparkles className="size-3.5 text-primary" />
-              <span>Щоденна мета</span>
-            </span>
-            <span className="text-[11px] font-mono text-muted-foreground">2 / 3</span>
-          </div>
+        {/* Dynamic Research / Gamification Banner */}
+        {isGamified ? (
+          <div className="rounded-xl border border-border/80 bg-muted/30 p-3.5 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="flex items-center gap-1.5 font-semibold text-foreground">
+                <IconSparkles className="size-3.5 text-primary" />
+                <span>Щоденна мета</span>
+              </span>
+              <span className="text-[11px] font-mono text-muted-foreground">Експ.</span>
+            </div>
 
-          {/* Mini progress bar */}
-          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-            <div className="h-full bg-primary rounded-full transition-all duration-500 w-2/3" />
-          </div>
+            <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+              <div className="h-full bg-primary rounded-full transition-all duration-500 w-3/4" />
+            </div>
 
-          <p className="text-[11px] text-muted-foreground leading-tight">
-            Пройдіть ще 1 модуль для збереження стріку.
-          </p>
-        </div>
+            <p className="text-[11px] text-muted-foreground leading-tight">
+              Заробляйте XP за кожну правильну відповідь.
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+              <IconFlask className="size-3.5 text-muted-foreground" />
+              <span>Контрольна група</span>
+            </div>
+            <p className="text-[11px] text-muted-foreground leading-tight">
+              Традиційне навчання без гейміфікованих стимулів для чистоти експерименту.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* User profile footer card */}
@@ -150,8 +173,8 @@ export function LeftSidebar({
               <p className="text-xs font-semibold text-foreground truncate">
                 {userName}
               </p>
-              <p className="text-[10px] font-mono text-muted-foreground truncate max-w-[120px]">
-                {userEmail}
+              <p className="text-[10px] text-muted-foreground truncate">
+                {isGamified ? "Експериментальна гр." : "Контрольна гр."}
               </p>
             </div>
           </div>

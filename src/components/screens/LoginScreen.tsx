@@ -2,187 +2,364 @@
 
 import * as React from "react"
 import {
-  IconMail,
+  IconUser,
+  IconKey,
   IconArrowRight,
-  IconInfoCircle
+  IconSparkles,
+  IconSchool,
+  IconCheck,
+  IconFlask,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import type { UserGroup } from "@/data/mockData"
+
+export interface AuthUserData {
+  id: string
+  name: string
+  code: string
+  grade: string
+  group: UserGroup
+  role: "student" | "admin"
+}
 
 interface LoginScreenProps {
-  onLogin: (email: string) => void
+  onLogin: (user: AuthUserData) => void
 }
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
-  const [email, setEmail] = React.useState("")
-  const [error, setError] = React.useState<string | null>(null)
+  const [activeTab, setActiveTab] = React.useState<"login" | "register">("login")
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Login form state
+  const [loginIdentifier, setLoginIdentifier] = React.useState("")
+  const [loginPassword, setLoginPassword] = React.useState("")
+  const [loginError, setLoginError] = React.useState<string | null>(null)
+
+  // Registration form state
+  const [regName, setRegName] = React.useState("")
+  const [regGrade, setRegGrade] = React.useState("10-А")
+  const [regPassword, setRegPassword] = React.useState("")
+  const [regGroup, setRegGroup] = React.useState<UserGroup>("experimental")
+  const [regError, setRegError] = React.useState<string | null>(null)
+
+  const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const trimmed = email.trim()
-    if (!trimmed) {
-      setError("Будь ласка, введіть вашу електронну пошту")
+    const trimmedId = loginIdentifier.trim()
+    if (!trimmedId) {
+      setLoginError("Будь ласка, введіть ім'я або код учня")
       return
     }
-    if (!trimmed.includes("@") || !trimmed.includes(".")) {
-      setError("Введіть коректну адресу пошти (наприклад: student@example.com)")
+
+    setLoginError(null)
+
+    if (trimmedId.toLowerCase().includes("admin") || trimmedId.toLowerCase() === "викладач") {
+      onLogin({
+        id: "admin-01",
+        name: "Науковий керівник МАН",
+        code: "ADMIN-01",
+        grade: "Викладач",
+        group: "experimental",
+        role: "admin",
+      })
       return
     }
-    setError(null)
-    onLogin(trimmed)
+
+    // Default regular student login
+    onLogin({
+      id: `usr-${Date.now().toString().slice(-4)}`,
+      name: trimmedId,
+      code: `SQ-${Math.floor(100 + Math.random() * 900)}`,
+      grade: "10 клас",
+      group: "experimental",
+      role: "student",
+    })
   }
 
-  const handleQuickDemo = (demoEmail: string) => {
-    setEmail(demoEmail)
-    setError(null)
-    onLogin(demoEmail)
+  const handleRegisterSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const trimmedName = regName.trim()
+    if (!trimmedName) {
+      setRegError("Вкажіть прізвище та ім'я учня")
+      return
+    }
+
+    setRegError(null)
+    onLogin({
+      id: `usr-${Date.now().toString().slice(-4)}`,
+      name: trimmedName,
+      code: `SQ-${Math.floor(100 + Math.random() * 900)}`,
+      grade: regGrade,
+      group: regGroup,
+      role: "student",
+    })
+  }
+
+  // Quick demo presets for testing the two research branches
+  const handleQuickPreset = (preset: "experimental" | "control" | "admin") => {
+    if (preset === "admin") {
+      onLogin({
+        id: "admin-01",
+        name: "Науковий керівник МАН",
+        code: "ADMIN-01",
+        grade: "Викладач",
+        group: "experimental",
+        role: "admin",
+      })
+    } else if (preset === "experimental") {
+      onLogin({
+        id: "exp-01",
+        name: "Олександр (Експ. група)",
+        code: "SQ-101",
+        grade: "10-А",
+        group: "experimental",
+        role: "student",
+      })
+    } else {
+      onLogin({
+        id: "ctrl-01",
+        name: "Максим (Контр. група)",
+        code: "SQ-102",
+        grade: "10-Б",
+        group: "control",
+        role: "student",
+      })
+    }
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center p-4 sm:p-6 md:p-10 animate-in fade-in duration-300">
-      <div className="w-full max-w-sm space-y-6">
-        {/* Brand Header */}
-        <div className="text-center space-y-1.5">
-          <div className="inline-flex size-10 items-center justify-center rounded-xl bg-foreground text-background font-bold text-lg mb-2 shadow-xs">
-            SQ
+    <div className="flex flex-1 flex-col items-center justify-center p-3.5 sm:p-6 md:p-10 animate-in fade-in duration-300">
+      <div className="w-full max-w-md space-y-6">
+        {/* Brand & Academic Header */}
+        <div className="text-center space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
+            <IconFlask className="size-3.5" />
+            <span>Дослідження МАН України</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            StudyQuest
+
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            StudyQuest Research
           </h1>
-          <p className="text-xs text-muted-foreground">
-            Увійдіть для доступу до тестів та навчальних модулів
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto">
+            Платформа для дослідження впливу гейміфікації на результативність навчання
           </p>
         </div>
 
         {/* Auth Card */}
-        <Card className="border-border shadow-xs">
-          <CardHeader className="pb-3 text-center">
-            <CardTitle className="text-base font-semibold">
-              Авторизація
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Оберіть зручний спосіб входу
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Google OAuth Button (Ready for Better Auth) */}
-            <Button
+        <Card className="border-border shadow-xs overflow-hidden">
+          {/* Tabs: Вхід / Реєстрація */}
+          <div className="grid grid-cols-2 border-b border-border bg-muted/40 p-1 text-xs">
+            <button
               type="button"
-              variant="outline"
-              onClick={() => handleQuickDemo("google.user@studyquest.dev")}
-              className="w-full h-11 rounded-xl text-xs sm:text-sm font-medium gap-2.5 border-border hover:bg-muted/40 transition-colors"
+              onClick={() => setActiveTab("login")}
+              className={`py-2 text-center rounded-lg font-semibold transition-all ${
+                activeTab === "login"
+                  ? "bg-card text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
             >
-              <svg className="size-4 shrink-0" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
-              </svg>
-              <span>Продовжити з Google</span>
-            </Button>
+              Вхід
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("register")}
+              className={`py-2 text-center rounded-lg font-semibold transition-all ${
+                activeTab === "register"
+                  ? "bg-card text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Реєстрація учня
+            </button>
+          </div>
 
-            {/* Subtle Divider */}
-            <div className="relative flex items-center justify-center">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-border" />
-              </div>
-              <span className="relative bg-card px-2.5 text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
-                або за поштою
-              </span>
-            </div>
+          <CardContent className="p-5 sm:p-6 space-y-4">
+            {activeTab === "login" ? (
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-foreground">
+                    Ім&apos;я або персональний код учня
+                  </label>
+                  <div className="relative">
+                    <IconUser className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={loginIdentifier}
+                      onChange={(e) => setLoginIdentifier(e.target.value)}
+                      placeholder="Наприклад: Олексій Шевченко або SQ-101"
+                      className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
+                      autoFocus
+                    />
+                  </div>
+                </div>
 
-            {/* Email Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="space-y-1.5">
-                <div className="relative">
-                  <IconMail className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-foreground">
+                    Пароль або код доступу
+                  </label>
+                  <div className="relative">
+                    <IconKey className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      type="password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="Введіть ваш пароль"
+                      className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
+                    />
+                  </div>
+                  <p className="text-[10px] text-muted-foreground">
+                    Для демо-доступу пароль не є обов&apos;язковим
+                  </p>
+                </div>
+
+                {loginError && (
+                  <p className="text-xs text-destructive font-medium">{loginError}</p>
+                )}
+
+                <Button
+                  type="submit"
+                  className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-2xs"
+                >
+                  <span>Увійти до навчання</span>
+                  <IconArrowRight className="size-4" />
+                </Button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegisterSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-foreground">
+                    Прізвище та ім&apos;я учня
+                  </label>
                   <Input
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value)
-                      if (error) setError(null)
-                    }}
-                    placeholder="student@example.com"
-                    className="pl-10 h-11 text-sm font-normal rounded-xl"
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    placeholder="Наприклад: Іваненко Марія"
+                    className="h-11 text-xs sm:text-sm rounded-xl"
                     autoFocus
                   />
                 </div>
-                {error && (
-                  <p className="text-xs text-destructive flex items-center gap-1">
-                    <IconInfoCircle className="size-3.5" />
-                    <span>{error}</span>
-                  </p>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-foreground">Клас</label>
+                    <select
+                      value={regGrade}
+                      onChange={(e) => setRegGrade(e.target.value)}
+                      className="w-full h-11 px-3 rounded-xl border border-input bg-card text-foreground text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    >
+                      <option value="10-А">10-А клас</option>
+                      <option value="10-Б">10-Б клас</option>
+                      <option value="11-А">11-А клас</option>
+                      <option value="11-Б">11-Б клас</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-foreground">Код/пароль</label>
+                    <Input
+                      type="password"
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      placeholder="Необов'язково"
+                      className="h-11 text-xs sm:text-sm rounded-xl"
+                    />
+                  </div>
+                </div>
+
+                {/* Research Group selection */}
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-foreground">
+                      Дослідницька група:
+                    </label>
+                    <span className="text-[10px] text-muted-foreground font-mono">
+                      A/B тестування
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setRegGroup("experimental")}
+                      className={`p-3 rounded-xl border text-left transition-all text-xs space-y-1 ${
+                        regGroup === "experimental"
+                          ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/40 font-semibold"
+                          : "border-border bg-card text-muted-foreground hover:border-border/80"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-foreground">Експериментальна</span>
+                        {regGroup === "experimental" && <IconCheck className="size-3.5 text-primary" />}
+                      </div>
+                      <p className="text-[10px] text-muted-foreground font-normal leading-tight">
+                        Гейміфікація: бали XP, прогрес-бар, бейджі
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setRegGroup("control")}
+                      className={`p-3 rounded-xl border text-left transition-all text-xs space-y-1 ${
+                        regGroup === "control"
+                          ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/40 font-semibold"
+                          : "border-border bg-card text-muted-foreground hover:border-border/80"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-foreground">Контрольна</span>
+                        {regGroup === "control" && <IconCheck className="size-3.5 text-primary" />}
+                      </div>
+                      <p className="text-[10px] text-muted-foreground font-normal leading-tight">
+                        Традиційна: той самий зміст без ігрових елементів
+                      </p>
+                    </button>
+                  </div>
+                </div>
+
+                {regError && (
+                  <p className="text-xs text-destructive font-medium">{regError}</p>
                 )}
+
+                <Button
+                  type="submit"
+                  className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-2xs"
+                >
+                  <span>Зареєструватися та почати</span>
+                  <IconArrowRight className="size-4" />
+                </Button>
+              </form>
+            )}
+
+            {/* Quick Demo Accounts for Scientific Verification */}
+            <div className="pt-3 border-t border-border space-y-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground block text-center">
+                Швидкий тестовий вхід для комісії / перевірки:
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleQuickPreset("experimental")}
+                  className="px-2.5 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-muted/40 text-[11px] font-medium text-foreground transition-colors text-center"
+                >
+                  🎮 Експ. група
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickPreset("control")}
+                  className="px-2.5 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-muted/40 text-[11px] font-medium text-foreground transition-colors text-center"
+                >
+                  📚 Контр. група
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickPreset("admin")}
+                  className="px-2.5 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-muted/40 text-[11px] font-medium text-foreground transition-colors text-center"
+                >
+                  📊 Викладач (МАН)
+                </button>
               </div>
-
-              <Button
-                type="submit"
-                className="w-full h-11 text-xs sm:text-sm font-medium gap-2 rounded-xl transition-all"
-              >
-                <span>Увійти за поштою</span>
-                <IconArrowRight className="size-4" />
-              </Button>
-            </form>
-          </CardContent>
-
-          {/* Quick Demo Credentials */}
-          <CardFooter className="flex-col items-start gap-2.5 border-t border-border bg-muted/20 pt-4">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-              Швидкий вхід (Демо)
-            </span>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-              <button
-                type="button"
-                onClick={() => handleQuickDemo("alex@studyquest.dev")}
-                className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-card hover:border-foreground/30 hover:bg-muted/30 transition-all text-left text-xs group"
-              >
-                <div>
-                  <p className="font-semibold text-foreground">
-                    Олександр Ш.
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">11-А клас · 1,420 XP</p>
-                </div>
-                <IconArrowRight className="size-3 text-muted-foreground group-hover:text-foreground transition-transform group-hover:translate-x-0.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickDemo("sofia@studyquest.dev")}
-                className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-card hover:border-foreground/30 hover:bg-muted/30 transition-all text-left text-xs group"
-              >
-                <div>
-                  <p className="font-semibold text-foreground">
-                    Софія М.
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">10-Б клас · 1,350 XP</p>
-                </div>
-                <IconArrowRight className="size-3 text-muted-foreground group-hover:text-foreground transition-transform group-hover:translate-x-0.5" />
-              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => handleQuickDemo("admin@studyquest.dev")}
-              className="w-full text-center text-xs text-muted-foreground hover:text-foreground py-1 border border-dashed border-border rounded-lg hover:border-foreground/40 transition-colors"
-            >
-              🔑 Панель викладача: admin@studyquest.dev
-            </button>
-          </CardFooter>
+          </CardContent>
         </Card>
       </div>
     </div>

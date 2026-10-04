@@ -5,10 +5,11 @@ import {
   IconDownload,
   IconSearch,
   IconCheck,
-  IconChartBar,
   IconUsers,
   IconClock,
   IconTrendingUp,
+  IconFlask,
+  IconArrowUpRight,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -22,12 +23,12 @@ import {
   TableRow,
   TableCell,
 } from "@/components/ui/table"
-import { STUDENT_RESULTS, type StudentResult } from "@/data/mockData"
+import { MOCK_STUDENTS, type StudentResult } from "@/data/mockData"
 
 export function AdminScreen() {
-  const [data] = React.useState<StudentResult[]>(STUDENT_RESULTS)
+  const [data] = React.useState<StudentResult[]>(MOCK_STUDENTS)
   const [search, setSearch] = React.useState("")
-  const [selectedGrade, setSelectedGrade] = React.useState<string>("all")
+  const [selectedGroup, setSelectedGroup] = React.useState<string>("all")
   const [isExporting, setIsExporting] = React.useState(false)
   const [exportNotice, setExportNotice] = React.useState<string | null>(null)
 
@@ -36,36 +37,58 @@ export function AdminScreen() {
     return data.filter((row) => {
       const matchSearch =
         row.name.toLowerCase().includes(search.toLowerCase()) ||
-        row.email.toLowerCase().includes(search.toLowerCase())
-      const matchGrade = selectedGrade === "all" || row.grade.startsWith(selectedGrade)
-      return matchSearch && matchGrade
+        row.code.toLowerCase().includes(search.toLowerCase())
+      const matchGroup = selectedGroup === "all" || row.group === selectedGroup
+      return matchSearch && matchGroup
     })
-  }, [data, search, selectedGrade])
+  }, [data, search, selectedGroup])
 
-  // Statistical calculations
+  // MAN Research Calculations: Delta comparisons
   const totalStudents = filteredData.length
-  const avgAccuracy = (
-    filteredData.reduce((acc, curr) => acc + curr.accuracy, 0) / (totalStudents || 1)
-  ).toFixed(1)
-  const totalXP = filteredData.reduce((acc, curr) => acc + curr.xp, 0)
-  const activeCount = filteredData.filter((r) => r.status === "Завершив" || r.status === "У процесі").length
+
+  const expGroup = data.filter((s) => s.group === "experimental" && s.delta !== null)
+  const avgExpDelta = expGroup.length
+    ? (expGroup.reduce((acc, curr) => acc + (curr.delta || 0), 0) / expGroup.length).toFixed(1)
+    : "—"
+
+  const ctrlGroup = data.filter((s) => s.group === "control" && s.delta !== null)
+  const avgCtrlDelta = ctrlGroup.length
+    ? (ctrlGroup.reduce((acc, curr) => acc + (curr.delta || 0), 0) / ctrlGroup.length).toFixed(1)
+    : "—"
+
+  const completedCount = data.filter((r) => r.status === "Завершено").length
+  const completionRate = Math.round((completedCount / (data.length || 1)) * 100)
 
   // CSV Export with UTF-8 BOM for Ukrainian Excel support
   const handleExportCSV = () => {
     setIsExporting(true)
     try {
-      const headers = ["ID", "Email", "Учень", "Клас", "Пройдено тестів", "Точність (%)", "XP", "Стрік (днів)", "Остання активність", "Статус"]
+      const headers = [
+        "Код учня",
+        "ПІБ учня",
+        "Клас",
+        "Дослідницька група",
+        "Вхідний тест (Pre-test %)",
+        "Вихідний тест (Post-test %)",
+        "Приріст знань (Delta %)",
+        "XP (тільки для експ.)",
+        "Стрік (днів)",
+        "Статус проходження",
+        "Остання активність",
+      ]
+
       const rows = filteredData.map((s) => [
-        s.id,
-        s.email,
+        s.code,
         `"${s.name.replace(/"/g, '""')}"`,
         s.grade,
-        s.testsCompleted,
-        s.accuracy,
+        s.group === "experimental" ? "Експериментальна (гейміфікація)" : "Контрольна (без гейміфікації)",
+        s.preTestScore !== null ? s.preTestScore : "—",
+        s.postTestScore !== null ? s.postTestScore : "—",
+        s.delta !== null ? `+${s.delta}%` : "—",
         s.xp,
         s.streakDays,
-        `"${s.lastActive}"`,
         s.status,
+        `"${s.lastActive}"`,
       ])
 
       const csvContent =
@@ -78,13 +101,13 @@ export function AdminScreen() {
       link.setAttribute("href", url)
       link.setAttribute(
         "download",
-        `StudyQuest_Results_${new Date().toISOString().slice(0, 10)}.csv`
+        `MAN_Research_Results_${new Date().toISOString().slice(0, 10)}.csv`
       )
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
 
-      setExportNotice("Файл успішно експортовано (CSV з підтримкою Excel)")
+      setExportNotice("Дані дослідження МАН успішно експортовано в CSV")
       setTimeout(() => setExportNotice(null), 4000)
     } finally {
       setIsExporting(false)
@@ -92,15 +115,24 @@ export function AdminScreen() {
   }
 
   return (
-    <div className="flex flex-1 flex-col max-w-6xl w-full mx-auto p-4 sm:p-6 md:p-8 space-y-6 animate-in fade-in duration-200">
+    <div className="flex flex-1 flex-col max-w-6xl w-full mx-auto p-3.5 sm:p-6 md:p-8 space-y-4 sm:space-y-6 animate-in fade-in duration-200">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Badge variant="subtle" className="text-xs font-mono py-0.5 gap-1.5">
+              <IconFlask className="size-3.5 text-primary" />
+              <span>Науковий експеримент МАН</span>
+            </Badge>
+            <span className="text-xs text-muted-foreground">
+              Курс: «Українська революція 1917–1921 рр.»
+            </span>
+          </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Панель викладача
+            Панель викладача / дослідника
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Агреговані результати навчання та реєстр проходження тестів
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            Порівняльний аналіз вхідного та вихідного тестування (експериментальна vs контрольна групи)
           </p>
         </div>
 
@@ -108,68 +140,76 @@ export function AdminScreen() {
           <Button
             onClick={handleExportCSV}
             disabled={isExporting}
-            className="w-full sm:w-auto rounded-xl gap-2 font-medium shadow-2xs"
+            className="w-full sm:w-auto rounded-xl gap-2 font-medium shadow-2xs text-xs sm:text-sm h-10"
           >
             <IconDownload className="size-4" />
-            <span>Експорт у CSV / Excel</span>
+            <span>Експорт у CSV (Excel)</span>
           </Button>
         </div>
       </div>
 
       {exportNotice && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2 animate-in fade-in duration-200">
-          <IconCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
+          <IconCheck className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{exportNotice}</span>
         </div>
       )}
 
-      {/* Metrics Cards */}
+      {/* MAN Scientific Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <Card className="p-3 sm:p-4 space-y-1 border-border">
+        <Card className="p-3.5 sm:p-4 space-y-1 border-border">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] sm:text-xs font-medium">Кількість учнів</span>
+            <span className="text-[11px] sm:text-xs font-medium">Усього респондентів</span>
             <IconUsers className="size-3.5 sm:size-4 text-primary" />
           </div>
-          <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{totalStudents}</p>
+          <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            {totalStudents}
+          </p>
           <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
-            Учні 10-х та 11-х класів
+            Учні 10-х класів
           </p>
         </Card>
 
-        <Card className="p-3 sm:p-4 space-y-1 border-border">
+        <Card className="p-3.5 sm:p-4 space-y-1 border-primary/30 bg-primary/5">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] sm:text-xs font-medium">Сер. точність</span>
-            <IconTrendingUp className="size-3.5 sm:size-4 text-emerald-500" />
+            <span className="text-[11px] sm:text-xs font-medium text-primary">
+              Експ. група (Δ приріст)
+            </span>
+            <IconTrendingUp className="size-3.5 sm:size-4 text-primary" />
           </div>
-          <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{avgAccuracy}%</p>
-          <p className="text-[10px] sm:text-[11px] text-emerald-600 dark:text-emerald-400 font-medium truncate">
-            Високий рівень знань
+          <p className="text-xl sm:text-2xl font-bold tracking-tight text-primary">
+            +{avgExpDelta}%
+          </p>
+          <p className="text-[10px] sm:text-[11px] text-primary/80 truncate">
+            Гейміфіковане навчання
           </p>
         </Card>
 
-        <Card className="p-3 sm:p-4 space-y-1 border-border">
+        <Card className="p-3.5 sm:p-4 space-y-1 border-border">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] sm:text-xs font-medium">Загальний XP</span>
-            <IconChartBar className="size-3.5 sm:size-4 text-amber-500" />
+            <span className="text-[11px] sm:text-xs font-medium">
+              Контр. група (Δ приріст)
+            </span>
+            <IconArrowUpRight className="size-3.5 sm:size-4 text-muted-foreground" />
           </div>
           <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            {totalXP.toLocaleString()}
+            +{avgCtrlDelta}%
           </p>
           <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
-            Сумарна кількість балів
+            Традиційне навчання
           </p>
         </Card>
 
-        <Card className="p-3 sm:p-4 space-y-1 border-border">
+        <Card className="p-3.5 sm:p-4 space-y-1 border-border">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-[11px] sm:text-xs font-medium">Завершеність</span>
             <IconClock className="size-3.5 sm:size-4 text-primary" />
           </div>
           <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            {Math.round((activeCount / (totalStudents || 1)) * 100)}%
+            {completionRate}%
           </p>
           <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
-            Активні користувачі
+            Пройшли обидва тести
           </p>
         </Card>
       </div>
@@ -181,26 +221,25 @@ export function AdminScreen() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Пошук за поштою або іменем..."
+            placeholder="Пошук за іменем або кодом учня..."
             className="pl-10 h-10 text-xs sm:text-sm rounded-xl"
           />
         </div>
 
         <div className="flex items-center gap-2">
           <select
-            value={selectedGrade}
-            onChange={(e) => setSelectedGrade(e.target.value)}
-            aria-label="Фільтр за класом"
+            value={selectedGroup}
+            onChange={(e) => setSelectedGroup(e.target.value)}
+            aria-label="Фільтр за групою"
             className="h-10 w-full sm:w-auto px-3 rounded-xl border border-input bg-card text-foreground text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           >
-            <option value="all">Усі класи (10-11)</option>
-            <option value="11">Тільки 11 клас</option>
-            <option value="10">Тільки 10 клас</option>
+            <option value="all">Усі групи (Експ. + Контр.)</option>
+            <option value="experimental">Тільки Експериментальна</option>
+            <option value="control">Тільки Контрольна</option>
           </select>
         </div>
       </div>
 
-      {/* Mobile scroll hint */}
       <p className="md:hidden text-[11px] text-muted-foreground text-center">
         ← Прокручуйте таблицю вбік для перегляду всіх колонок →
       </p>
@@ -210,15 +249,15 @@ export function AdminScreen() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Email</TableHead>
+              <TableHead>Код</TableHead>
               <TableHead>Учень</TableHead>
               <TableHead>Клас</TableHead>
-              <TableHead className="text-center">Модулі</TableHead>
-              <TableHead className="text-right">Точність</TableHead>
-              <TableHead className="text-right">XP</TableHead>
-              <TableHead className="text-center">Стрік</TableHead>
-              <TableHead>Активність</TableHead>
-              <TableHead className="text-right">Статус</TableHead>
+              <TableHead>Дослідницька група</TableHead>
+              <TableHead className="text-center">Pre-test</TableHead>
+              <TableHead className="text-center">Post-test</TableHead>
+              <TableHead className="text-center">Приріст (Δ)</TableHead>
+              <TableHead className="text-center">Статус</TableHead>
+              <TableHead className="text-right">Активність</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -231,10 +270,10 @@ export function AdminScreen() {
             ) : (
               filteredData.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="font-mono text-xs font-medium text-foreground">
-                    {row.email}
+                  <TableCell className="font-mono text-xs font-semibold text-foreground">
+                    {row.code}
                   </TableCell>
-                  <TableCell className="font-medium text-foreground">
+                  <TableCell className="font-medium text-foreground text-xs sm:text-sm">
                     {row.name}
                   </TableCell>
                   <TableCell>
@@ -242,34 +281,48 @@ export function AdminScreen() {
                       {row.grade}
                     </Badge>
                   </TableCell>
+                  <TableCell>
+                    {row.group === "experimental" ? (
+                      <Badge variant="default" className="text-[10px] py-0 px-1.5 font-medium">
+                        🎮 Експериментальна
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-[10px] py-0 px-1.5 font-medium">
+                        📚 Контрольна
+                      </Badge>
+                    )}
+                  </TableCell>
                   <TableCell className="text-center font-mono text-xs">
-                    {row.testsCompleted} / 8
+                    {row.preTestScore !== null ? `${row.preTestScore}%` : "—"}
                   </TableCell>
-                  <TableCell className="text-right font-semibold text-foreground text-xs">
-                    {row.accuracy}%
+                  <TableCell className="text-center font-mono text-xs font-medium">
+                    {row.postTestScore !== null ? `${row.postTestScore}%` : "—"}
                   </TableCell>
-                  <TableCell className="text-right font-bold text-foreground text-xs">
-                    {row.xp}
+                  <TableCell className="text-center font-mono text-xs font-bold">
+                    {row.delta !== null ? (
+                      <span className="text-emerald-600 dark:text-emerald-400">
+                        +{row.delta}%
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
                   </TableCell>
-                  <TableCell className="text-center text-amber-600 dark:text-amber-400 font-semibold text-xs">
-                    🔥 {row.streakDays}
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {row.lastActive}
-                  </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-center">
                     <Badge
                       variant={
-                        row.status === "Завершив"
+                        row.status === "Завершено"
                           ? "success"
-                          : row.status === "У процесі"
-                          ? "default"
-                          : "secondary"
+                          : row.status === "Навчання"
+                          ? "warning"
+                          : "subtle"
                       }
                       className="text-[10px]"
                     >
                       {row.status}
                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-right text-[11px] text-muted-foreground font-mono">
+                    {row.lastActive}
                   </TableCell>
                 </TableRow>
               ))
@@ -277,12 +330,6 @@ export function AdminScreen() {
           </TableBody>
         </Table>
       </Card>
-
-      {/* Footnote */}
-      <div className="flex items-center justify-between text-[11px] text-muted-foreground border-t border-border pt-4">
-        <span>StudyQuest · Панель адміністрування та аналітики</span>
-        <span className="font-mono">Всього записів: {totalStudents}</span>
-      </div>
     </div>
   )
 }

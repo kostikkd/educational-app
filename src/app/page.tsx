@@ -4,21 +4,37 @@ import * as React from "react"
 import { TopHeader } from "@/components/layout/TopHeader"
 import { LeftSidebar } from "@/components/layout/LeftSidebar"
 import { BottomNav } from "@/components/layout/BottomNav"
-import { LoginScreen } from "@/components/screens/LoginScreen"
+import { LoginScreen, type AuthUserData } from "@/components/screens/LoginScreen"
+import { CoursesScreen } from "@/components/screens/CoursesScreen"
+import { PrePostTestScreen } from "@/components/screens/PrePostTestScreen"
 import { QuizScreen } from "@/components/screens/QuizScreen"
 import { ProfileScreen } from "@/components/screens/ProfileScreen"
 import { LeaderboardScreen } from "@/components/screens/LeaderboardScreen"
 import { AdminScreen } from "@/components/screens/AdminScreen"
 import type { ScreenType } from "@/components/Navbar"
+import {
+  PRE_TEST_QUESTIONS,
+  POST_TEST_QUESTIONS,
+  type UserGroup,
+  type StudyStage,
+} from "@/data/mockData"
 import { IconCheck } from "@tabler/icons-react"
 
 export default function Home() {
-  const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(true)
-  const [currentScreen, setCurrentScreen] = React.useState<ScreenType>("quiz")
-  const [userEmail, setUserEmail] = React.useState<string>("alex@studyquest.dev")
+  const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(false)
+  const [currentScreen, setCurrentScreen] = React.useState<ScreenType>("login")
+
+  // Student Profile & Research Group State
   const [userName, setUserName] = React.useState<string>("Олександр Ш.")
-  const [userXP, setUserXP] = React.useState<number>(1420)
-  const [userStreak, setUserStreak] = React.useState<number>(5)
+  const [userCode, setUserCode] = React.useState<string>("SQ-101")
+  const [userGrade, setUserGrade] = React.useState<string>("10-А клас")
+  const [userGroup, setUserGroup] = React.useState<UserGroup>("experimental")
+  const [currentStage, setCurrentStage] = React.useState<StudyStage>("courses")
+  const [preTestScore, setPreTestScore] = React.useState<number | null>(null)
+  const [postTestScore, setPostTestScore] = React.useState<number | null>(null)
+  const [userXP, setUserXP] = React.useState<number>(0)
+  const [userStreak, setUserStreak] = React.useState<number>(1)
+
   const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
 
@@ -37,22 +53,24 @@ export default function Home() {
     setTimeout(() => setToastMessage(null), 3500)
   }
 
-  const handleLogin = (email: string) => {
-    setUserEmail(email)
+  const handleLogin = (user: AuthUserData) => {
     setIsAuthenticated(true)
+    setUserName(user.name)
+    setUserCode(user.code)
+    setUserGrade(user.grade)
+    setUserGroup(user.group)
 
-    if (email.startsWith("admin")) {
-      setUserName("Адміністратор")
+    if (user.role === "admin") {
       setCurrentScreen("admin")
-      showToast("Успішний вхід у панель викладача")
-    } else if (email.startsWith("sofia")) {
-      setUserName("Софія М.")
-      setCurrentScreen("quiz")
-      showToast("Вітаємо, Софіє! Модуль готовий до проходження")
+      showToast("Вхід у панель викладача / дослідника МАН")
     } else {
-      setUserName("Олександр Ш.")
-      setCurrentScreen("quiz")
-      showToast(`Вітаємо у StudyQuest! Модуль відкрито`)
+      setCurrentScreen("courses")
+      setCurrentStage("courses")
+      showToast(
+        `Вітаємо, ${user.name}! Група: ${
+          user.group === "experimental" ? "Експериментальна" : "Контрольна"
+        }`
+      )
     }
   }
 
@@ -63,20 +81,39 @@ export default function Home() {
   }
 
   const handleEarnXP = (amount: number) => {
-    setUserXP((prev) => prev + amount)
+    if (userGroup === "experimental") {
+      setUserXP((prev) => prev + amount)
+    }
   }
 
-  const handleFinishQuiz = (stats: { correct: number; total: number; earnedXP: number }) => {
-    setUserStreak((prev) => prev + 1)
+  // Pre-test finished -> automatically moves to Study stage
+  const handlePreTestComplete = (scorePercentage: number) => {
+    setPreTestScore(scorePercentage)
+    setCurrentStage("study")
+    setCurrentScreen("study")
+    showToast("Вхідний тест завершено. Перехід до навчального модуля.")
+  }
+
+  // Study questions finished -> moves to Post-test stage
+  const handleStudyComplete = () => {
+    setCurrentStage("post_test")
+    setCurrentScreen("post_test")
+    showToast("Навчальний етап завершено. Розпочніть вихідне тестування.")
+  }
+
+  // Post-test finished -> moves to Profile & Completed stage
+  const handlePostTestComplete = (scorePercentage: number) => {
+    setPostTestScore(scorePercentage)
+    setCurrentStage("completed")
     setCurrentScreen("profile")
-    showToast(`Модуль завершено! +${stats.earnedXP} XP зараховано`)
+    showToast("Вихідний тест завершено! Дослідження успішно пройдено.")
   }
 
   const isUserLoggedIn = isAuthenticated && currentScreen !== "login"
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-foreground/10 font-sans transition-colors overflow-x-hidden">
-      {/* Top Header: Responsive brand, gamification counters, theme switch & profile avatar */}
+      {/* Top Header */}
       <TopHeader
         userName={isAuthenticated ? userName : "Гість"}
         userXP={userXP}
@@ -88,22 +125,41 @@ export default function Home() {
           else setCurrentScreen("login")
         }}
         onLogout={handleLogout}
-        userEmail={userEmail}
+        userEmail={userCode}
+        userGroup={userGroup}
       />
 
-      {/* Screen Switcher for Testing (Compact & responsive) */}
-      <div className="w-full bg-muted/30 border-b border-border/70 py-1 px-3 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-1.5 max-w-7xl mx-auto">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-[10px] sm:text-[11px]">
-            <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-semibold text-foreground">Демо:</span>
-            <span className="hidden sm:inline">Швидкий перехід:</span>
+      {/* Screen Switcher & Research Group Toggle for Testing */}
+      <div className="w-full bg-muted/30 border-b border-border/70 py-1.5 px-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 max-w-7xl mx-auto">
+          {/* Group Switcher */}
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-muted-foreground">Група:</span>
+            <button
+              type="button"
+              onClick={() => {
+                const next = userGroup === "experimental" ? "control" : "experimental"
+                setUserGroup(next)
+                showToast(`Перемкнуто на: ${next === "experimental" ? "Експериментальну" : "Контрольну"}`)
+              }}
+              className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
+                userGroup === "experimental"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-foreground border border-border"
+              }`}
+            >
+              {userGroup === "experimental" ? "🎮 Експериментальна" : "📚 Контрольна"}
+            </button>
           </div>
 
+          {/* Quick Flow Switcher */}
           <div className="flex items-center gap-1 overflow-x-auto py-0.5 no-scrollbar">
             {[
               { id: "login", label: "Вхід" },
-              { id: "quiz", label: "Тести" },
+              { id: "courses", label: "Курси" },
+              { id: "pre_test", label: "Вхідний тест" },
+              { id: "study", label: "Навчання" },
+              { id: "post_test", label: "Вихідний тест" },
               { id: "profile", label: "Профіль" },
               { id: "leaderboard", label: "Рейтинг" },
               { id: "admin", label: "Панель" },
@@ -133,38 +189,83 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Main Body Area: Desktop Left Sidebar + Main Content Canvas */}
+      {/* Main Body Area: Left Sidebar (Desktop) + Main Content Canvas */}
       <div className="flex-1 flex w-full">
         {/* Desktop Sidebar */}
         {isUserLoggedIn && (
           <LeftSidebar
             currentScreen={currentScreen}
             onSelectScreen={setCurrentScreen}
-            userEmail={userEmail}
+            userEmail={userCode}
             userName={userName}
+            userGroup={userGroup}
             onLogout={handleLogout}
           />
         )}
 
-        {/* Main Content: with bottom padding for mobile bottom bar */}
-        <main className={`flex-1 flex flex-col min-w-0 bg-background overflow-y-auto ${isUserLoggedIn ? "pb-24 md:pb-8" : "pb-8"}`}>
+        {/* Main Content Area */}
+        <main
+          className={`flex-1 flex flex-col min-w-0 bg-background overflow-y-auto ${
+            isUserLoggedIn ? "pb-24 md:pb-8" : "pb-8"
+          }`}
+        >
           {!isAuthenticated || currentScreen === "login" ? (
             <LoginScreen onLogin={handleLogin} />
           ) : (
             <>
-              {currentScreen === "quiz" && (
-                <QuizScreen onEarnXP={handleEarnXP} onFinishQuiz={handleFinishQuiz} />
-              )}
-              {currentScreen === "profile" && (
-                <ProfileScreen
-                  userXP={userXP}
-                  userStreak={userStreak}
-                  userEmail={userEmail}
+              {currentScreen === "courses" && (
+                <CoursesScreen
+                  currentStage={currentStage}
+                  userGroup={userGroup}
+                  onJoinCourse={() => {
+                    setCurrentStage("pre_test")
+                    setCurrentScreen("pre_test")
+                  }}
                 />
               )}
-              {currentScreen === "leaderboard" && (
-                <LeaderboardScreen currentUserEmail={userEmail} />
+
+              {currentScreen === "pre_test" && (
+                <PrePostTestScreen
+                  type="pre_test"
+                  questions={PRE_TEST_QUESTIONS}
+                  onComplete={handlePreTestComplete}
+                />
               )}
+
+              {currentScreen === "study" && (
+                <QuizScreen
+                  userGroup={userGroup}
+                  onEarnXP={handleEarnXP}
+                  onFinishStudy={handleStudyComplete}
+                />
+              )}
+
+              {currentScreen === "post_test" && (
+                <PrePostTestScreen
+                  type="post_test"
+                  questions={POST_TEST_QUESTIONS}
+                  onComplete={handlePostTestComplete}
+                />
+              )}
+
+              {currentScreen === "profile" && (
+                <ProfileScreen
+                  userName={userName}
+                  userCode={userCode}
+                  userGrade={userGrade}
+                  userGroup={userGroup}
+                  userXP={userXP}
+                  userStreak={userStreak}
+                  preTestScore={preTestScore}
+                  postTestScore={postTestScore}
+                  stage={currentStage}
+                />
+              )}
+
+              {currentScreen === "leaderboard" && (
+                <LeaderboardScreen currentUserCode={userCode} />
+              )}
+
               {currentScreen === "admin" && <AdminScreen />}
             </>
           )}
@@ -177,7 +278,7 @@ export default function Home() {
           currentScreen={currentScreen}
           onSelectScreen={setCurrentScreen}
           userStreak={userStreak}
-          isAdmin={userEmail.startsWith("admin")}
+          userGroup={userGroup}
         />
       )}
 
