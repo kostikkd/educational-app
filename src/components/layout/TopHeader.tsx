@@ -6,12 +6,12 @@ import {
   IconDiamond,
   IconSun,
   IconMoon,
-  IconSparkles,
   IconLogout,
   IconUser,
   IconX,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
+import type { ScreenType } from "@/components/Navbar"
 
 interface TopHeaderProps {
   userName: string
@@ -23,6 +23,9 @@ interface TopHeaderProps {
   onLogout?: () => void
   userEmail?: string
   userGroup?: "experimental" | "control"
+  currentScreen?: ScreenType
+  onSelectScreen?: (screen: ScreenType) => void
+  isAuthenticated?: boolean
 }
 
 export function TopHeader({
@@ -35,20 +38,33 @@ export function TopHeader({
   onLogout,
   userEmail,
   userGroup = "experimental",
+  currentScreen = "courses",
+  onSelectScreen,
+  isAuthenticated = false,
 }: TopHeaderProps) {
   const [isUserMenuOpen, setIsUserMenuOpen] = React.useState(false)
   const initial = (userName[0] || "U").toUpperCase()
 
-  // Format XP for small screens: e.g. 1420 -> 1.4k if needed, or compact
   const formattedXP = userXP >= 10000 ? `${(userXP / 1000).toFixed(1)}k` : userXP
   const isGamified = userGroup === "experimental"
+
+  const navItems: { id: ScreenType; label: string }[] = [
+    { id: "login", label: "Вхід" },
+    { id: "courses", label: "Курси" },
+    { id: "pre_test", label: "Вхідний тест" },
+    { id: "study", label: "Навчання" },
+    { id: "post_test", label: "Вихідний тест" },
+    { id: "profile", label: "Профіль" },
+    { id: "leaderboard", label: "Рейтинг" },
+    { id: "admin", label: "Панель" },
+  ]
 
   return (
     <>
       <header className="sticky top-0 z-30 w-full border-b border-border/80 bg-background/85 backdrop-blur-md transition-colors select-none">
-        <div className="flex h-14 items-center justify-between px-3 sm:px-6 max-w-7xl mx-auto">
+        <div className="flex h-14 items-center justify-between px-3 sm:px-6 max-w-7xl mx-auto gap-2">
           {/* Brand: StudyQuest with modern logo mark */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onOpenProfile}
@@ -70,10 +86,47 @@ export function TopHeader({
             </button>
           </div>
 
-          {/* Right Controls: Streak, XP (only for experimental), Theme & User Avatar */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {/* Main Navigation in Top Row (Integrated inline in header) */}
+          <nav className="hidden lg:flex items-center gap-1 overflow-x-auto py-1 px-2 no-scrollbar">
+            {navItems.map((s) => {
+              // Hide login link if logged in, or show active link state
+              if (s.id === "login" && isAuthenticated) return null
+
+              const isActive = currentScreen === s.id
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => onSelectScreen?.(s.id)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all shrink-0 ${
+                    isActive
+                      ? "bg-foreground text-background font-semibold shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              )
+            })}
+          </nav>
+
+          {/* Right Controls: Group indicator, XP/Streak, Theme & User Avatar */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Group badge indicator */}
+            {isAuthenticated && (
+              <span
+                className={`hidden xl:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                  isGamified
+                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                    : "bg-muted text-muted-foreground border-border"
+                }`}
+              >
+                {isGamified ? "🎮 Експериментальна" : "📚 Контрольна"}
+              </span>
+            )}
+
             {/* Gamification Stats: Streak & XP Chip (ONLY for experimental group) */}
-            {isGamified && (
+            {isAuthenticated && isGamified && (
               <div className="flex items-center rounded-lg border border-border/80 bg-card/60 p-0.5 shadow-2xs backdrop-blur-xs">
                 {/* Streak */}
                 <div
@@ -178,19 +231,43 @@ export function TopHeader({
                     {userName}
                   </p>
                   <p className="text-xs text-muted-foreground font-mono truncate">
-                    {userEmail || "alex@studyquest.dev"}
+                    {userEmail || "SQ-101"}
                   </p>
                   <div className="flex items-center gap-1.5 mt-1">
                     <span className="size-1.5 rounded-full bg-emerald-500" />
                     <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                      Рівень 4 · Дослідник
+                      {isGamified ? "Експериментальна гр." : "Контрольна гр."}
                     </span>
                   </div>
                 </div>
               </div>
 
+              {/* Navigation list inside mobile drawer */}
+              <div className="space-y-1 pt-1">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground block px-1 pb-1">
+                  Швидка навігація:
+                </span>
+                {navItems.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setIsUserMenuOpen(false)
+                      onSelectScreen?.(s.id)
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                      currentScreen === s.id
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+
               {/* Quick Actions List */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 pt-2 border-t border-border">
                 <button
                   type="button"
                   onClick={() => {
@@ -205,7 +282,7 @@ export function TopHeader({
                   <div className="flex-1">
                     <p>Перейти до профілю</p>
                     <p className="text-[11px] font-normal text-muted-foreground">
-                      Досягнення, нагороди, стрік
+                      Досягнення та прогрес
                     </p>
                   </div>
                 </button>
@@ -225,26 +302,6 @@ export function TopHeader({
                     </p>
                   </div>
                 </button>
-              </div>
-
-              {/* Stats overview card */}
-              <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-muted/20 border border-border text-center">
-                <div className="p-2">
-                  <span className="text-[10px] text-muted-foreground uppercase font-medium block">
-                    Стрік
-                  </span>
-                  <span className="text-base font-bold text-foreground">
-                    🔥 {userStreak} днів
-                  </span>
-                </div>
-                <div className="p-2 border-l border-border">
-                  <span className="text-[10px] text-muted-foreground uppercase font-medium block">
-                    Досвід
-                  </span>
-                  <span className="text-base font-bold text-primary">
-                    💎 {userXP} XP
-                  </span>
-                </div>
               </div>
             </div>
 

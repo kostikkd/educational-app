@@ -85,12 +85,15 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     }
 
     setRegError(null)
+    // Автоматичний розподіл між експериментальною та контрольною групами (A/B)
+    const autoGroup: UserGroup = Date.now() % 2 === 0 ? "experimental" : "control"
+
     onLogin({
       id: `usr-${Date.now().toString().slice(-4)}`,
       name: trimmedName,
       code: `SQ-${Math.floor(100 + Math.random() * 900)}`,
       grade: regGrade,
-      group: regGroup,
+      group: autoGroup,
       role: "student",
     })
   }
@@ -265,54 +268,18 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   </div>
                 </div>
 
-                {/* Research Group selection */}
-                <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-foreground">
-                      Дослідницька група:
-                    </label>
-                    <span className="text-[10px] text-muted-foreground font-mono">
-                      A/B тестування
+                {/* Automatic Research Group Allocation Note */}
+                <div className="rounded-xl border border-border/80 bg-muted/40 p-3 space-y-1 text-xs">
+                  <div className="flex items-center justify-between font-semibold text-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <IconFlask className="size-3.5 text-primary" />
+                      <span>Автоматичний розподіл груп</span>
                     </span>
+                    <span className="text-[10px] text-muted-foreground font-mono">A/B експеримент</span>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setRegGroup("experimental")}
-                      className={`p-3 rounded-xl border text-left transition-all text-xs space-y-1 ${
-                        regGroup === "experimental"
-                          ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/40 font-semibold"
-                          : "border-border bg-card text-muted-foreground hover:border-border/80"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-foreground">Експериментальна</span>
-                        {regGroup === "experimental" && <IconCheck className="size-3.5 text-primary" />}
-                      </div>
-                      <p className="text-[10px] text-muted-foreground font-normal leading-tight">
-                        Гейміфікація: бали XP, прогрес-бар, бейджі
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setRegGroup("control")}
-                      className={`p-3 rounded-xl border text-left transition-all text-xs space-y-1 ${
-                        regGroup === "control"
-                          ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/40 font-semibold"
-                          : "border-border bg-card text-muted-foreground hover:border-border/80"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-foreground">Контрольна</span>
-                        {regGroup === "control" && <IconCheck className="size-3.5 text-primary" />}
-                      </div>
-                      <p className="text-[10px] text-muted-foreground font-normal leading-tight">
-                        Традиційна: той самий зміст без ігрових елементів
-                      </p>
-                    </button>
-                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Групу (експериментальну або контрольну) буде призначено автоматично для забезпечення наукової точності дослідження МАН.
+                  </p>
                 </div>
 
                 {regError && (

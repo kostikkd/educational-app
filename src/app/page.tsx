@@ -113,7 +113,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-foreground/10 font-sans transition-colors overflow-x-hidden">
-      {/* Top Header */}
+      {/* Top Header with integrated top-row navigation */}
       <TopHeader
         userName={isAuthenticated ? userName : "Гість"}
         userXP={userXP}
@@ -127,67 +127,18 @@ export default function Home() {
         onLogout={handleLogout}
         userEmail={userCode}
         userGroup={userGroup}
+        currentScreen={currentScreen}
+        onSelectScreen={(screen) => {
+          if (screen === "login") {
+            setIsAuthenticated(false)
+            setCurrentScreen("login")
+          } else {
+            setIsAuthenticated(true)
+            setCurrentScreen(screen)
+          }
+        }}
+        isAuthenticated={isAuthenticated}
       />
-
-      {/* Screen Switcher & Research Group Toggle for Testing */}
-      <div className="w-full bg-muted/30 border-b border-border/70 py-1.5 px-3 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 max-w-7xl mx-auto">
-          {/* Group Switcher */}
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-muted-foreground">Група:</span>
-            <button
-              type="button"
-              onClick={() => {
-                const next = userGroup === "experimental" ? "control" : "experimental"
-                setUserGroup(next)
-                showToast(`Перемкнуто на: ${next === "experimental" ? "Експериментальну" : "Контрольну"}`)
-              }}
-              className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
-                userGroup === "experimental"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-foreground border border-border"
-              }`}
-            >
-              {userGroup === "experimental" ? "🎮 Експериментальна" : "📚 Контрольна"}
-            </button>
-          </div>
-
-          {/* Quick Flow Switcher */}
-          <div className="flex items-center gap-1 overflow-x-auto py-0.5 no-scrollbar">
-            {[
-              { id: "login", label: "Вхід" },
-              { id: "courses", label: "Курси" },
-              { id: "pre_test", label: "Вхідний тест" },
-              { id: "study", label: "Навчання" },
-              { id: "post_test", label: "Вихідний тест" },
-              { id: "profile", label: "Профіль" },
-              { id: "leaderboard", label: "Рейтинг" },
-              { id: "admin", label: "Панель" },
-            ].map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  if (s.id === "login") {
-                    setIsAuthenticated(false)
-                    setCurrentScreen("login")
-                  } else {
-                    setIsAuthenticated(true)
-                    setCurrentScreen(s.id as ScreenType)
-                  }
-                }}
-                className={`px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-medium transition-colors shrink-0 ${
-                  (currentScreen === s.id && (s.id !== "login" || !isAuthenticated))
-                    ? "bg-foreground text-background font-semibold shadow-2xs"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Main Body Area: Left Sidebar (Desktop) + Main Content Canvas */}
       <div className="flex-1 flex w-full">
