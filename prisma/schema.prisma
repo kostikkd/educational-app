@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserGroup {
+  experimental
+  control
+}
+
+enum Role {
+  student
+  admin
+}
+
+enum StudyStage {
+  courses
+  pre_test
+  study
+  post_test
+  completed
+}
+
+model User {
+  id            String      @id @default(cuid())
+  name          String
+  code          String      @unique
+  grade         String      @default("10-А")
+  group         UserGroup   @default(experimental)
+  role          Role        @default(student)
+  stage         StudyStage  @default(courses)
+  xp            Int         @default(0)
+  streakDays    Int         @default(1)
+  preTestScore  Float?
+  postTestScore Float?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  results       TestResult[]
+
+  @@map("users")
+}
+
+model TestResult {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  testType    String   // "pre_test" | "post_test" | "study"
+  score       Float
+  totalQuestions Int
+  correctCount   Int
+  answersJson    String?  // збережені детальні відповіді у форматі JSON
+  completedAt    DateTime @default(now())
+
+  @@map("test_results")
+}
