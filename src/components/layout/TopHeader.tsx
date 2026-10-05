@@ -70,27 +70,6 @@ export function TopHeader() {
             </Link>
           </div>
 
-          {/* Inline Top Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 overflow-x-auto py-1 px-2 no-scrollbar">
-            {navItems.map((s) => {
-              if (s.href === "/login" && isAuthenticated) return null
-
-              const isActive = pathname === s.href
-              return (
-                <Link
-                  key={s.href}
-                  href={s.href}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all shrink-0 ${
-                    isActive
-                      ? "bg-foreground text-background font-semibold shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                  }`}
-                >
-                  {s.label}
-                </Link>
-              )
-            })}
-          </nav>
 
           {/* Right Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
