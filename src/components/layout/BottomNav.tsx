@@ -1,54 +1,50 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   IconBook,
   IconCheckbox,
   IconUser,
   IconLayoutDashboard,
 } from "@tabler/icons-react"
-import type { ScreenType } from "@/components/Navbar"
-import type { UserGroup } from "@/data/mockData"
+import { useUser } from "@/context/UserContext"
 
-interface BottomNavProps {
-  currentScreen: ScreenType
-  onSelectScreen: (screen: ScreenType) => void
-  userStreak: number
-  userGroup?: UserGroup
-}
+export function BottomNav() {
+  const pathname = usePathname()
+  const { userStreak, userGroup, isAuthenticated } = useUser()
 
-export function BottomNav({
-  currentScreen,
-  onSelectScreen,
-  userStreak,
-  userGroup = "experimental",
-}: BottomNavProps) {
+  if (!isAuthenticated || pathname === "/login") {
+    return null
+  }
+
   const isGamified = userGroup === "experimental"
 
   const items: {
-    id: ScreenType
+    href: string
     label: string
     icon: React.ComponentType<{ className?: string }>
     badge?: string | number
   }[] = [
     {
-      id: "courses",
+      href: "/courses",
       label: "Курси",
       icon: IconBook,
     },
     {
-      id: "study",
+      href: "/study",
       label: "Навчання",
       icon: IconCheckbox,
       badge: isGamified && userStreak > 0 ? `🔥${userStreak}` : undefined,
     },
     {
-      id: "profile",
+      href: "/profile",
       label: "Профіль",
       icon: IconUser,
     },
     {
-      id: "admin",
+      href: "/admin",
       label: "Панель",
       icon: IconLayoutDashboard,
     },
@@ -62,23 +58,18 @@ export function BottomNav({
       <div className="grid grid-cols-4 items-center justify-around max-w-md mx-auto">
         {items.map((item) => {
           const Icon = item.icon
-          const isActive =
-            currentScreen === item.id ||
-            (item.id === "study" &&
-              (currentScreen === "pre_test" || currentScreen === "post_test"))
+          const isActive = pathname === item.href
 
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectScreen(item.id)}
+            <Link
+              key={item.href}
+              href={item.href}
               className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all duration-200 active:scale-95 touch-manipulation ${
                 isActive
                   ? "text-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
               }`}
             >
-              {/* Active Pill Background Indicator */}
               <div
                 className={`relative flex items-center justify-center px-3 py-1 rounded-full transition-all duration-200 ${
                   isActive
@@ -102,11 +93,10 @@ export function BottomNav({
                 {item.label}
               </span>
 
-              {/* Active Dot under label */}
               {isActive && (
                 <span className="absolute bottom-0.5 size-1 rounded-full bg-foreground" />
               )}
-            </button>
+            </Link>
           )
         })}
       </div>

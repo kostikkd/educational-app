@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import {
   IconBook,
   IconArrowRight,
@@ -10,21 +11,37 @@ import {
   IconCircleDot,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { SINGLE_COURSE, type StudyStage, type UserGroup } from "@/data/mockData"
+import { useUser } from "@/context/UserContext"
 
 interface CoursesScreenProps {
-  currentStage: StudyStage
-  userGroup: UserGroup
-  onJoinCourse: () => void
+  currentStage?: StudyStage
+  userGroup?: UserGroup
+  onJoinCourse?: () => void
 }
 
 export function CoursesScreen({
-  currentStage,
-  userGroup,
-  onJoinCourse,
+  currentStage: propStage,
+  userGroup: propGroup,
+  onJoinCourse: propJoin,
 }: CoursesScreenProps) {
+  const router = useRouter()
+  const { currentStage: ctxStage, userGroup: ctxGroup, setCurrentStage } = useUser()
+
+  const currentStage = propStage ?? ctxStage
+  const userGroup = propGroup ?? ctxGroup
+
+  const handleJoin = () => {
+    if (propJoin) {
+      propJoin()
+    } else {
+      setCurrentStage("pre_test")
+      router.push("/study")
+    }
+  }
+
   const isStarted = currentStage !== "courses"
   const isCompleted = currentStage === "completed"
 
@@ -48,126 +65,188 @@ export function CoursesScreen({
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           Навчальні курси
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground">
-          Оберіть курс для проходження дослідницької програми.
+        <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+          Єдиний академічний курс у рамках наукового дослідження МАН України для порівняння
+          ефективності традиційного та гейміфікованого способів засвоєння знань.
         </p>
       </div>
 
-      {/* SINGLE Course Card - exactly one as requested */}
-      <Card className="border-border shadow-xs overflow-hidden transition-all hover:border-primary/40">
-        <div className="p-6 sm:p-8 border-b border-border bg-card space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs font-semibold">
-                {SINGLE_COURSE.subject}
-              </Badge>
-              <Badge variant="subtle" className="text-xs font-mono">
-                {SINGLE_COURSE.targetGrade}
-              </Badge>
+      {/* Course Card */}
+      <Card className="overflow-hidden border-border/80 shadow-md">
+        <div className="p-6 space-y-6">
+          {/* Top Banner */}
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-border/80">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold font-mono px-2 py-0.5 rounded-md bg-primary/10 text-primary">
+                  {SINGLE_COURSE.id}
+                </span>
+                <span className="text-xs text-muted-foreground font-medium">
+                  {SINGLE_COURSE.subject} • {SINGLE_COURSE.targetGrade}
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
+                {SINGLE_COURSE.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {SINGLE_COURSE.description}
+              </p>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
-              <IconClock className="size-3.5" />
-              <span>Орієнтовний час: {SINGLE_COURSE.estimatedTime}</span>
+            <div className="shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-1 border-t sm:border-t-0 pt-3 sm:pt-0 border-border/60">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <IconClock className="size-4 text-muted-foreground" />
+                <span>{SINGLE_COURSE.estimatedTime}</span>
+              </div>
+              <div className="flex items-center gap-1 text-xs font-bold text-foreground">
+                <IconBook className="size-4 text-primary" />
+                <span>3 етапи дослідження</span>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              {SINGLE_COURSE.title}
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              {SINGLE_COURSE.description}
-            </p>
-          </div>
-        </div>
-
-        <CardContent className="p-6 sm:p-8 space-y-6">
-          {/* Research Course Stages Checklist */}
+          {/* Research Stages Flow Checklist */}
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Обов&apos;язкові етапи проходження:
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Послідовний план дослідження (обов&apos;язковий порядок):
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Step 1: Pre-test */}
-              <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-muted-foreground">Етап 1</span>
-                  {currentStage === "study" || currentStage === "post_test" || isCompleted ? (
-                    <IconCheck className="size-4 text-emerald-500" />
-                  ) : currentStage === "pre_test" ? (
-                    <span className="size-2 rounded-full bg-primary animate-pulse" />
-                  ) : null}
+              <div
+                className={`p-3.5 rounded-xl border transition-all ${
+                  currentStage === "pre_test"
+                    ? "bg-primary/5 border-primary/40 ring-1 ring-primary/20"
+                    : currentStage !== "courses"
+                    ? "bg-emerald-500/5 border-emerald-500/30"
+                    : "bg-muted/30 border-border/60"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Етап 1
+                  </span>
+                  {currentStage !== "courses" && currentStage !== "pre_test" ? (
+                    <IconCheck className="size-4 text-emerald-500 stroke-[3]" />
+                  ) : (
+                    <IconCircleDot
+                      className={`size-4 ${
+                        currentStage === "pre_test" ? "text-primary animate-pulse" : "text-muted-foreground"
+                      }`}
+                    />
+                  )}
                 </div>
-                <p className="text-xs font-semibold text-foreground">
-                  Вхідне тестування
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Оцінка початкового рівня знань (pre-test)
+                <p className="text-xs font-bold text-foreground">1. Вхідне тестування</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Оцінка початкового рівня знань (нейтральний UI).
                 </p>
               </div>
 
               {/* Step 2: Study */}
-              <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-muted-foreground">Етап 2</span>
-                  {currentStage === "post_test" || isCompleted ? (
-                    <IconCheck className="size-4 text-emerald-500" />
-                  ) : currentStage === "study" ? (
-                    <span className="size-2 rounded-full bg-primary animate-pulse" />
-                  ) : null}
+              <div
+                className={`p-3.5 rounded-xl border transition-all ${
+                  currentStage === "study"
+                    ? "bg-primary/5 border-primary/40 ring-1 ring-primary/20"
+                    : currentStage === "post_test" || currentStage === "completed"
+                    ? "bg-emerald-500/5 border-emerald-500/30"
+                    : "bg-muted/30 border-border/60"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Етап 2
+                  </span>
+                  {currentStage === "post_test" || currentStage === "completed" ? (
+                    <IconCheck className="size-4 text-emerald-500 stroke-[3]" />
+                  ) : (
+                    <IconCircleDot
+                      className={`size-4 ${
+                        currentStage === "study" ? "text-primary animate-pulse" : "text-muted-foreground"
+                      }`}
+                    />
+                  )}
                 </div>
-                <p className="text-xs font-semibold text-foreground">
-                  Навчальний блок
-                </p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs font-bold text-foreground">2. Навчальний модуль</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
                   {userGroup === "experimental"
-                    ? "Інтерактивний матеріал із гейміфікацією"
-                    : "Тематичний матеріал у стандартному режимі"}
+                    ? "Гейміфікований режим з XP та візуальним фідбеком."
+                    : "Контрольний послідовний режим перегляду."}
                 </p>
               </div>
 
               {/* Step 3: Post-test */}
-              <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-muted-foreground">Етап 3</span>
-                  {isCompleted ? (
-                    <IconCheck className="size-4 text-emerald-500" />
-                  ) : currentStage === "post_test" ? (
-                    <span className="size-2 rounded-full bg-primary animate-pulse" />
-                  ) : null}
+              <div
+                className={`p-3.5 rounded-xl border transition-all ${
+                  currentStage === "post_test"
+                    ? "bg-primary/5 border-primary/40 ring-1 ring-primary/20"
+                    : currentStage === "completed"
+                    ? "bg-emerald-500/5 border-emerald-500/30"
+                    : "bg-muted/30 border-border/60"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Етап 3
+                  </span>
+                  {currentStage === "completed" ? (
+                    <IconCheck className="size-4 text-emerald-500 stroke-[3]" />
+                  ) : (
+                    <IconCircleDot
+                      className={`size-4 ${
+                        currentStage === "post_test" ? "text-primary animate-pulse" : "text-muted-foreground"
+                      }`}
+                    />
+                  )}
                 </div>
-                <p className="text-xs font-semibold text-foreground">
-                  Вихідне тестування
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Фіксація результатів навчання (post-test)
+                <p className="text-xs font-bold text-foreground">3. Вихідне тестування</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Підсумковий зріз результатів засвоєння теми.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Action button */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-border">
-            <div className="text-xs text-muted-foreground">
-              {!isStarted && "Після приєднання ви одразу перейдете до вхідного тестування."}
-              {currentStage === "pre_test" && "Ви перебуваєте на етапі вхідного тестування."}
-              {currentStage === "study" && "Ви перебуваєте на етапі вивчення матеріалу."}
-              {currentStage === "post_test" && "Ви перебуваєте на етапі вихідного тестування."}
-              {isCompleted && "Курс успішно пройдено! Результати збережено для дослідження."}
+          {/* Action Footer */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border/80">
+            <div className="text-xs text-muted-foreground text-center sm:text-left">
+              {isCompleted ? (
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                  <IconCheck className="size-4 stroke-[3]" />
+                  Дослідження успішно пройдено! Всі результати збережені.
+                </span>
+              ) : isStarted ? (
+                <span>
+                  Поточний статус:{" "}
+                  <strong className="text-foreground">
+                    {currentStage === "pre_test"
+                      ? "Вхідне тестування"
+                      : currentStage === "study"
+                      ? "Навчання"
+                      : "Вихідне тестування"}
+                  </strong>
+                </span>
+              ) : (
+                <span>Натисніть кнопку, щоб розпочати вхідний тест</span>
+              )}
             </div>
 
             <Button
-              onClick={onJoinCourse}
+              onClick={handleJoin}
+              size="lg"
+              className="w-full sm:w-auto font-bold gap-2 shadow-sm shrink-0"
               disabled={isCompleted}
-              className="w-full sm:w-auto rounded-xl px-6 h-11 text-xs sm:text-sm font-semibold gap-2 shadow-2xs"
             >
-              <span>{isCompleted ? "Курс завершено" : isStarted ? "Продовжити курс" : "Приєднатися"}</span>
-              <IconArrowRight className="size-4" />
+              <span>
+                {isCompleted
+                  ? "Дослідження завершено"
+                  : isStarted
+                  ? "Продовжити навчання"
+                  : "Приєднатися до курсу"}
+              </span>
+              {!isCompleted && <IconArrowRight className="size-4" />}
             </Button>
           </div>
-        </CardContent>
+        </div>
       </Card>
     </div>
   )

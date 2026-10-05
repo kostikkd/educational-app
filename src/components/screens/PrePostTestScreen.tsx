@@ -5,18 +5,33 @@ import { IconArrowRight, IconCheck, IconFileCheck } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import type { Question } from "@/data/mockData"
+import { useUser } from "@/context/UserContext"
 
 interface PrePostTestScreenProps {
   type: "pre_test" | "post_test"
   questions: Question[]
-  onComplete: (scorePercentage: number, correctCount: number) => void
+  onComplete?: (scorePercentage: number, correctCount: number) => void
 }
 
 export function PrePostTestScreen({
   type,
   questions,
-  onComplete,
+  onComplete: propComplete,
 }: PrePostTestScreenProps) {
+  const { handlePreTestComplete, handlePostTestComplete } = useUser()
+
+  const onComplete = React.useCallback(
+    (score: number, correct: number) => {
+      if (propComplete) {
+        propComplete(score, correct)
+      } else if (type === "pre_test") {
+        handlePreTestComplete(score)
+      } else {
+        handlePostTestComplete(score)
+      }
+    },
+    [propComplete, type, handlePreTestComplete, handlePostTestComplete]
+  )
   const [currentIndex, setCurrentIndex] = React.useState(0)
   const [selectedAnswers, setSelectedAnswers] = React.useState<Record<number, number>>({})
   const [isFinished, setIsFinished] = React.useState(false)

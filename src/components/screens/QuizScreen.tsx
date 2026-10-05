@@ -16,18 +16,24 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { STUDY_QUESTIONS, type Question, type UserGroup } from "@/data/mockData"
+import { useUser } from "@/context/UserContext"
 
 interface QuizScreenProps {
-  userGroup: UserGroup
-  onEarnXP: (xp: number) => void
-  onFinishStudy: () => void
+  userGroup?: UserGroup
+  onEarnXP?: (xp: number) => void
+  onFinishStudy?: () => void
 }
 
 export function QuizScreen({
-  userGroup,
-  onEarnXP,
-  onFinishStudy,
+  userGroup: propGroup,
+  onEarnXP: propEarnXP,
+  onFinishStudy: propFinish,
 }: QuizScreenProps) {
+  const { userGroup: ctxGroup, earnXP: ctxEarnXP, handleStudyComplete: ctxFinish } = useUser()
+
+  const userGroup = propGroup ?? ctxGroup
+  const onEarnXP = propEarnXP ?? ctxEarnXP
+  const onFinishStudy = propFinish ?? ctxFinish
   const [questions] = React.useState<Question[]>(STUDY_QUESTIONS)
   const [currentIndex, setCurrentIndex] = React.useState(0)
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null)

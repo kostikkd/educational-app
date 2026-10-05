@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   IconBook,
   IconCheckbox,
@@ -8,62 +10,45 @@ import {
   IconTrophy,
   IconLayoutDashboard,
   IconLogout,
-  IconSparkles,
-  IconFlame,
-  IconFlask,
 } from "@tabler/icons-react"
-import type { ScreenType } from "@/components/Navbar"
-import type { UserGroup } from "@/data/mockData"
+import { useUser } from "@/context/UserContext"
 
-interface LeftSidebarProps {
-  currentScreen: ScreenType
-  onSelectScreen: (screen: ScreenType) => void
-  userEmail: string
-  userName?: string
-  userGroup?: UserGroup
-  onLogout: () => void
-}
+export function LeftSidebar() {
+  const pathname = usePathname()
+  const { userName, userCode, userGroup, logout } = useUser()
 
-export function LeftSidebar({
-  currentScreen,
-  onSelectScreen,
-  userEmail,
-  userName = "Учень",
-  userGroup = "experimental",
-  onLogout,
-}: LeftSidebarProps) {
   const initial = (userName[0] || "U").toUpperCase()
   const isGamified = userGroup === "experimental"
 
   const mainNav: {
-    id: ScreenType
+    href: string
     label: string
     icon: React.ComponentType<{ className?: string }>
     badge?: string
   }[] = [
     {
-      id: "courses",
+      href: "/courses",
       label: "Курси",
       icon: IconBook,
       badge: "МАН",
     },
     {
-      id: "study",
+      href: "/study",
       label: "Навчання",
       icon: IconCheckbox,
     },
     {
-      id: "profile",
+      href: "/profile",
       label: "Профіль",
       icon: IconUser,
     },
     {
-      id: "leaderboard",
+      href: "/leaderboard",
       label: "Рейтинг",
       icon: IconTrophy,
     },
     {
-      id: "admin",
+      href: "/admin",
       label: "Панель викладача",
       icon: IconLayoutDashboard,
       badge: "CSV",
@@ -82,16 +67,12 @@ export function LeftSidebar({
           <div className="space-y-1">
             {mainNav.map((item) => {
               const Icon = item.icon
-              const isActive =
-                currentScreen === item.id ||
-                (item.id === "study" &&
-                  (currentScreen === "pre_test" || currentScreen === "post_test"))
+              const isActive = pathname === item.href
 
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelectScreen(item.id)}
+                <Link
+                  key={item.href}
+                  href={item.href}
                   className={`w-full group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 ${
                     isActive
                       ? "bg-foreground text-background font-semibold shadow-xs"
@@ -100,10 +81,8 @@ export function LeftSidebar({
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
-                      className={`size-4.5 shrink-0 transition-transform group-hover:scale-110 ${
-                        isActive
-                          ? "text-background"
-                          : "text-muted-foreground group-hover:text-foreground"
+                      className={`size-4.5 shrink-0 transition-transform group-hover:scale-105 ${
+                        isActive ? "text-background" : "text-muted-foreground group-hover:text-foreground"
                       }`}
                     />
                     <span className="truncate">{item.label}</span>
@@ -111,84 +90,68 @@ export function LeftSidebar({
 
                   {item.badge && (
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono transition-colors ${
+                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md transition-colors ${
                         isActive
                           ? "bg-background/20 text-background"
-                          : "bg-muted text-muted-foreground group-hover:bg-muted/80"
+                          : "bg-muted text-muted-foreground border border-border/60"
                       }`}
                     >
                       {item.badge}
                     </span>
                   )}
-                </button>
+                </Link>
               )
             })}
           </div>
         </div>
 
-        {/* Dynamic Research / Gamification Banner */}
-        {isGamified ? (
-          <div className="rounded-xl border border-border/80 bg-muted/30 p-3.5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 font-semibold text-foreground">
-                <IconSparkles className="size-3.5 text-primary" />
-                <span>Щоденна мета</span>
-              </span>
-              <span className="text-[11px] font-mono text-muted-foreground">Експ.</span>
-            </div>
-
-            <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-              <div className="h-full bg-primary rounded-full transition-all duration-500 w-3/4" />
-            </div>
-
-            <p className="text-[11px] text-muted-foreground leading-tight">
-              Заробляйте XP за кожну правильну відповідь.
-            </p>
+        {/* Research Group Info Banner */}
+        <div className="p-3 rounded-2xl bg-muted/40 border border-border/70 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Група дослідження
+            </span>
+            <span
+              className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${
+                isGamified
+                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                  : "bg-muted text-muted-foreground border-border"
+              }`}
+            >
+              {isGamified ? "Гейміфікована" : "Контрольна"}
+            </span>
           </div>
-        ) : (
-          <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-              <IconFlask className="size-3.5 text-muted-foreground" />
-              <span>Контрольна група</span>
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-tight">
-              Традиційне навчання без гейміфікованих стимулів для чистоти експерименту.
-            </p>
-          </div>
-        )}
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            {isGamified
+              ? "Увімкнено XP, стрік, бейджі та кольорову підказку за відповіді."
+              : "Нейтральний режим: послідовні питання без підказок та оцінок."}
+          </p>
+        </div>
       </div>
 
-      {/* User profile footer card */}
-      <div className="border-t border-border/80 pt-3 space-y-2">
-        <div className="flex items-center justify-between p-2 rounded-xl bg-card border border-border/70 hover:border-border transition-colors">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="relative">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-foreground text-background font-bold text-xs">
-                {initial}
-              </div>
-              <span className="absolute -bottom-0.5 -right-0.5 size-2 rounded-full bg-emerald-500" />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-foreground truncate">
-                {userName}
-              </p>
-              <p className="text-[10px] text-muted-foreground truncate">
-                {isGamified ? "Експериментальна гр." : "Контрольна гр."}
-              </p>
-            </div>
+      {/* Footer User Info & Logout */}
+      <div className="pt-3 border-t border-border/80 space-y-2">
+        <Link
+          href="/profile"
+          className="flex items-center gap-3 p-2 rounded-xl hover:bg-muted/60 transition-colors group"
+        >
+          <div className="flex size-9 items-center justify-center rounded-xl bg-foreground text-background font-bold text-xs shadow-2xs group-hover:scale-105 transition-transform">
+            {initial}
           </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-foreground truncate">{userName}</p>
+            <p className="text-[10px] text-muted-foreground font-mono truncate">{userCode || "SQ-101"}</p>
+          </div>
+        </Link>
 
-          <button
-            type="button"
-            onClick={onLogout}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
-            title="Вийти з акаунта"
-            aria-label="Вийти з акаунта"
-          >
-            <IconLogout className="size-4" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={logout}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors"
+        >
+          <IconLogout className="size-3.5" />
+          <span>Вийти з акаунта</span>
+        </button>
       </div>
     </aside>
   )

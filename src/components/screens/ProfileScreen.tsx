@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import type { UserGroup, StudyStage } from "@/data/mockData"
+import { useUser } from "@/context/UserContext"
 
 interface ProfileScreenProps {
   userName?: string
@@ -28,17 +29,19 @@ interface ProfileScreenProps {
   stage?: StudyStage
 }
 
-export function ProfileScreen({
-  userName = "Учень",
-  userCode = "SQ-101",
-  userGrade = "10-А клас",
-  userGroup = "experimental",
-  userXP = 0,
-  userStreak = 0,
-  preTestScore = null,
-  postTestScore = null,
-  stage = "courses",
-}: ProfileScreenProps) {
+export function ProfileScreen(props: ProfileScreenProps) {
+  const ctx = useUser()
+
+  const userName = props.userName ?? ctx.userName
+  const userCode = props.userCode ?? ctx.userCode
+  const userGrade = props.userGrade ?? ctx.userGrade
+  const userGroup = props.userGroup ?? ctx.userGroup
+  const userXP = props.userXP ?? ctx.userXP
+  const userStreak = props.userStreak ?? ctx.userStreak
+  const preTestScore = props.preTestScore ?? ctx.preTestScore
+  const postTestScore = props.postTestScore ?? ctx.postTestScore
+  const stage = props.stage ?? ctx.currentStage
+
   const isGamified = userGroup === "experimental"
   const initial = (userName[0] || "U").toUpperCase()
 

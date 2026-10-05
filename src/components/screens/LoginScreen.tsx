@@ -14,21 +14,18 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import type { UserGroup } from "@/data/mockData"
+import type { AuthUserData } from "@/types/user"
+import { useUser } from "@/context/UserContext"
 
-export interface AuthUserData {
-  id: string
-  name: string
-  code: string
-  grade: string
-  group: UserGroup
-  role: "student" | "admin"
-}
+export type { AuthUserData }
 
 interface LoginScreenProps {
-  onLogin: (user: AuthUserData) => void
+  onLogin?: (user: AuthUserData) => void
 }
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
+  const { login } = useUser()
+  const handleLogin = onLogin || login
   const [activeTab, setActiveTab] = React.useState<"login" | "register">("login")
 
   // Login form state
@@ -54,7 +51,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     setLoginError(null)
 
     if (trimmedId.toLowerCase().includes("admin") || trimmedId.toLowerCase() === "викладач") {
-      onLogin({
+      handleLogin({
         id: "admin-01",
         name: "Науковий керівник МАН",
         code: "ADMIN-01",
@@ -66,7 +63,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     }
 
     // Default regular student login
-    onLogin({
+    handleLogin({
       id: `usr-${Date.now().toString().slice(-4)}`,
       name: trimmedId,
       code: `SQ-${Math.floor(100 + Math.random() * 900)}`,
@@ -88,7 +85,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     // Автоматичний розподіл між експериментальною та контрольною групами (A/B)
     const autoGroup: UserGroup = Date.now() % 2 === 0 ? "experimental" : "control"
 
-    onLogin({
+    handleLogin({
       id: `usr-${Date.now().toString().slice(-4)}`,
       name: trimmedName,
       code: `SQ-${Math.floor(100 + Math.random() * 900)}`,
@@ -101,7 +98,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   // Quick demo presets for testing the two research branches
   const handleQuickPreset = (preset: "experimental" | "control" | "admin") => {
     if (preset === "admin") {
-      onLogin({
+      handleLogin({
         id: "admin-01",
         name: "Науковий керівник МАН",
         code: "ADMIN-01",
@@ -110,7 +107,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         role: "admin",
       })
     } else if (preset === "experimental") {
-      onLogin({
+      handleLogin({
         id: "exp-01",
         name: "Олександр (Експ. група)",
         code: "SQ-101",
@@ -119,7 +116,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         role: "student",
       })
     } else {
-      onLogin({
+      handleLogin({
         id: "ctrl-01",
         name: "Максим (Контр. група)",
         code: "SQ-102",
