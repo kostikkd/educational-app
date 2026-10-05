@@ -1,0 +1,53 @@
+// use prisma-8
+
+enum UserGroup {
+  experimental = "experimental"
+  control       = "control"
+}
+
+enum Role {
+  student = "student"
+  admin   = "admin"
+}
+
+enum StudyStage {
+  courses   = "courses"
+  pre_test  = "pre_test"
+  study     = "study"
+  post_test = "post_test"
+  completed = "completed"
+}
+
+model User {
+  id            String         @id(map: "users_pkey") @default(cuid(2))
+  name          String
+  code          String
+  grade         String         @default("10-А")
+  group         UserGroup      @default(experimental)
+  role          Role           @default(student)
+  stage         StudyStage     @default(courses)
+  xp            Int            @default(0)
+  streakDays    Int            @default(1)
+  preTestScore  Float?
+  postTestScore Float?
+  createdAt     DateTime       @default(now())
+  updatedAt     temporal.updatedAt()
+  results       TestResult[]
+
+  @@index([code], map: "users_code_key", unique: true)
+  @@map("users")
+}
+
+model TestResult {
+  id             String   @id(map: "test_results_pkey") @default(cuid(2))
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "test_results_userId_fkey")
+  testType       String
+  score          Float
+  totalQuestions Int
+  correctCount   Int
+  answersJson    String?
+  completedAt    DateTime @default(now())
+
+  @@map("test_results")
+}

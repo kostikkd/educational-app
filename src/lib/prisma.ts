@@ -1,13 +1,20 @@
-import { PrismaClient } from '@prisma/client'
+import postgres from "@prisma/orm-postgres/runtime";
+import type { Contract } from "../../generated/prisma/contract.d";
+import contractJson from "../../generated/prisma/contract.json";
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
-}
+// Prisma 8 client singleton
+// Query API: db.orm.public.User, db.orm.public.TestResult etc.
+// Docs: https://www.prisma.io/docs/orm/reference/orm-client
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
-  })
+const globalForDb = globalThis as unknown as {
+  db: ReturnType<typeof postgres<Contract>> | undefined;
+};
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+export const db =
+  globalForDb.db ??
+  postgres<Contract>({
+    url: process.env.DATABASE_URL!,
+    contractJson,
+  });
+
+if (process.env.NODE_ENV !== "production") globalForDb.db = db;
