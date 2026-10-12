@@ -4,12 +4,44 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
-    "test_results": {
+    "Badge": {
+      "model": "Badge",
+      "namespace": "public"
+    },
+    "Option": {
+      "model": "Option",
+      "namespace": "public"
+    },
+    "Question": {
+      "model": "Question",
+      "namespace": "public"
+    },
+    "QuizAttempt": {
+      "model": "QuizAttempt",
+      "namespace": "public"
+    },
+    "Student": {
+      "model": "Student",
+      "namespace": "public"
+    },
+    "StudentBadge": {
+      "model": "StudentBadge",
+      "namespace": "public"
+    },
+    "StudySession": {
+      "model": "StudySession",
+      "namespace": "public"
+    },
+    "TestAnswer": {
+      "model": "TestAnswer",
+      "namespace": "public"
+    },
+    "TestResult": {
       "model": "TestResult",
       "namespace": "public"
     },
-    "users": {
-      "model": "User",
+    "Topic": {
+      "model": "Topic",
       "namespace": "public"
     }
   },
@@ -17,201 +49,72 @@
     "namespaces": {
       "public": {
         "enum": {
-          "Role": {
+          "Difficulty": {
             "codecId": "pg/text@1",
             "members": [
               {
-                "name": "student",
-                "value": "student"
+                "name": "EASY",
+                "value": "EASY"
               },
               {
-                "name": "admin",
-                "value": "admin"
+                "name": "MEDIUM",
+                "value": "MEDIUM"
+              },
+              {
+                "name": "HARD",
+                "value": "HARD"
               }
             ]
           },
-          "StudyStage": {
+          "Group": {
             "codecId": "pg/text@1",
             "members": [
               {
-                "name": "courses",
-                "value": "courses"
+                "name": "EXPERIMENTAL",
+                "value": "EXPERIMENTAL"
               },
               {
-                "name": "pre_test",
-                "value": "pre_test"
-              },
-              {
-                "name": "study",
-                "value": "study"
-              },
-              {
-                "name": "post_test",
-                "value": "post_test"
-              },
-              {
-                "name": "completed",
-                "value": "completed"
+                "name": "CONTROL",
+                "value": "CONTROL"
               }
             ]
           },
-          "UserGroup": {
+          "TestType": {
             "codecId": "pg/text@1",
             "members": [
               {
-                "name": "experimental",
-                "value": "experimental"
+                "name": "PRE_TEST",
+                "value": "PRE_TEST"
               },
               {
-                "name": "control",
-                "value": "control"
+                "name": "POST_TEST",
+                "value": "POST_TEST"
               }
             ]
           }
         },
         "models": {
-          "TestResult": {
+          "Badge": {
             "fields": {
-              "answersJson": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "completedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "correctCount": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
+              "criteria": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "score": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/float8@1",
-                  "kind": "scalar"
-                }
-              },
-              "testType": {
+              "description": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "totalQuestions": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "userId": {
+              "icon": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "user": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "answersJson": {
-                  "column": "answersJson"
-                },
-                "completedAt": {
-                  "column": "completedAt"
-                },
-                "correctCount": {
-                  "column": "correctCount"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "score": {
-                  "column": "score"
-                },
-                "testType": {
-                  "column": "testType"
-                },
-                "totalQuestions": {
-                  "column": "totalQuestions"
-                },
-                "userId": {
-                  "column": "userId"
-                }
-              },
-              "namespaceId": "public",
-              "table": "test_results"
-            }
-          },
-          "User": {
-            "fields": {
-              "code": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "grade": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "group": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "UserGroup",
-                  "namespaceId": "public",
-                  "plane": "domain"
                 }
               },
               "id": {
@@ -227,62 +130,373 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
-              },
-              "postTestScore": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/float8@1",
-                  "kind": "scalar"
+              }
+            },
+            "relations": {
+              "students": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "badgeId"
+                  ]
+                },
+                "to": {
+                  "model": "StudentBadge",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "criteria": {
+                  "column": "criteria"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "icon": {
+                  "column": "icon"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
                 }
               },
-              "preTestScore": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/float8@1",
-                  "kind": "scalar"
-                }
-              },
-              "role": {
+              "namespaceId": "public",
+              "table": "Badge"
+            }
+          },
+          "Option": {
+            "fields": {
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "Role",
-                  "namespaceId": "public",
-                  "plane": "domain"
                 }
               },
-              "stage": {
+              "isCorrect": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "StudyStage",
-                  "namespaceId": "public",
-                  "plane": "domain"
                 }
               },
-              "streakDays": {
+              "order": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
-              "updatedAt": {
+              "questionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "attempts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "selectedOptionId"
+                  ]
+                },
+                "to": {
+                  "model": "QuizAttempt",
+                  "namespace": "public"
+                }
+              },
+              "question": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "questionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Question",
+                  "namespace": "public"
+                }
+              },
+              "testAnswers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "selectedOptionId"
+                  ]
+                },
+                "to": {
+                  "model": "TestAnswer",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "isCorrect": {
+                  "column": "isCorrect"
+                },
+                "order": {
+                  "column": "order"
+                },
+                "questionId": {
+                  "column": "questionId"
+                },
+                "text": {
+                  "column": "text"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Option"
+            }
+          },
+          "Question": {
+            "fields": {
+              "difficulty": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Difficulty",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "explanation": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isTestItem": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "order": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "points": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "topicId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "attempts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "questionId"
+                  ]
+                },
+                "to": {
+                  "model": "QuizAttempt",
+                  "namespace": "public"
+                }
+              },
+              "options": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "questionId"
+                  ]
+                },
+                "to": {
+                  "model": "Option",
+                  "namespace": "public"
+                }
+              },
+              "testAnswers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "questionId"
+                  ]
+                },
+                "to": {
+                  "model": "TestAnswer",
+                  "namespace": "public"
+                }
+              },
+              "topic": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "topicId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Topic",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "difficulty": {
+                  "column": "difficulty"
+                },
+                "explanation": {
+                  "column": "explanation"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isTestItem": {
+                  "column": "isTestItem"
+                },
+                "order": {
+                  "column": "order"
+                },
+                "points": {
+                  "column": "points"
+                },
+                "text": {
+                  "column": "text"
+                },
+                "topicId": {
+                  "column": "topicId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Question"
+            }
+          },
+          "QuizAttempt": {
+            "fields": {
+              "attemptNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
-              "xp": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isCorrect": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "pointsEarned": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "questionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "selectedOptionId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "timeSpentMs": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -291,14 +505,215 @@
               }
             },
             "relations": {
-              "results": {
+              "question": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "questionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Question",
+                  "namespace": "public"
+                }
+              },
+              "selectedOption": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "selectedOptionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Option",
+                  "namespace": "public"
+                }
+              },
+              "student": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "attemptNumber": {
+                  "column": "attemptNumber"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isCorrect": {
+                  "column": "isCorrect"
+                },
+                "pointsEarned": {
+                  "column": "pointsEarned"
+                },
+                "questionId": {
+                  "column": "questionId"
+                },
+                "selectedOptionId": {
+                  "column": "selectedOptionId"
+                },
+                "studentId": {
+                  "column": "studentId"
+                },
+                "timeSpentMs": {
+                  "column": "timeSpentMs"
+                }
+              },
+              "namespaceId": "public",
+              "table": "QuizAttempt"
+            }
+          },
+          "Student": {
+            "fields": {
+              "bestStreak": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "currentStreak": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "grade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "group": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Group",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "level": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "totalPoints": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "attempts": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "userId"
+                    "studentId"
+                  ]
+                },
+                "to": {
+                  "model": "QuizAttempt",
+                  "namespace": "public"
+                }
+              },
+              "badges": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studentId"
+                  ]
+                },
+                "to": {
+                  "model": "StudentBadge",
+                  "namespace": "public"
+                }
+              },
+              "sessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studentId"
+                  ]
+                },
+                "to": {
+                  "model": "StudySession",
+                  "namespace": "public"
+                }
+              },
+              "testResults": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studentId"
                   ]
                 },
                 "to": {
@@ -309,11 +724,17 @@
             },
             "storage": {
               "fields": {
+                "bestStreak": {
+                  "column": "bestStreak"
+                },
                 "code": {
                   "column": "code"
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currentStreak": {
+                  "column": "currentStreak"
                 },
                 "grade": {
                   "column": "grade"
@@ -324,33 +745,463 @@
                 "id": {
                   "column": "id"
                 },
-                "name": {
-                  "column": "name"
+                "level": {
+                  "column": "level"
                 },
-                "postTestScore": {
-                  "column": "postTestScore"
-                },
-                "preTestScore": {
-                  "column": "preTestScore"
-                },
-                "role": {
-                  "column": "role"
-                },
-                "stage": {
-                  "column": "stage"
-                },
-                "streakDays": {
-                  "column": "streakDays"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                },
-                "xp": {
-                  "column": "xp"
+                "totalPoints": {
+                  "column": "totalPoints"
                 }
               },
               "namespaceId": "public",
-              "table": "users"
+              "table": "Student"
+            }
+          },
+          "StudentBadge": {
+            "fields": {
+              "badgeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "earnedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "badge": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "badgeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Badge",
+                  "namespace": "public"
+                }
+              },
+              "student": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "badgeId": {
+                  "column": "badgeId"
+                },
+                "earnedAt": {
+                  "column": "earnedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "studentId": {
+                  "column": "studentId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "StudentBadge"
+            }
+          },
+          "StudySession": {
+            "fields": {
+              "endedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "questionsAnswered": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "startedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "student": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "endedAt": {
+                  "column": "endedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "questionsAnswered": {
+                  "column": "questionsAnswered"
+                },
+                "startedAt": {
+                  "column": "startedAt"
+                },
+                "studentId": {
+                  "column": "studentId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "StudySession"
+            }
+          },
+          "TestAnswer": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isCorrect": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "questionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "selectedOptionId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "testResultId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "question": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "questionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Question",
+                  "namespace": "public"
+                }
+              },
+              "selectedOption": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "selectedOptionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Option",
+                  "namespace": "public"
+                }
+              },
+              "testResult": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "testResultId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "TestResult",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "isCorrect": {
+                  "column": "isCorrect"
+                },
+                "questionId": {
+                  "column": "questionId"
+                },
+                "selectedOptionId": {
+                  "column": "selectedOptionId"
+                },
+                "testResultId": {
+                  "column": "testResultId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TestAnswer"
+            }
+          },
+          "TestResult": {
+            "fields": {
+              "completedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "durationMs": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxScore": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "score": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TestType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "answers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "testResultId"
+                  ]
+                },
+                "to": {
+                  "model": "TestAnswer",
+                  "namespace": "public"
+                }
+              },
+              "student": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "durationMs": {
+                  "column": "durationMs"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "maxScore": {
+                  "column": "maxScore"
+                },
+                "score": {
+                  "column": "score"
+                },
+                "studentId": {
+                  "column": "studentId"
+                },
+                "type": {
+                  "column": "type"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TestResult"
+            }
+          },
+          "Topic": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "order": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "questions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "topicId"
+                  ]
+                },
+                "to": {
+                  "model": "Question",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "order": {
+                  "column": "order"
+                },
+                "title": {
+                  "column": "title"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Topic"
             }
           }
         }
@@ -362,14 +1213,225 @@
       "public": {
         "entries": {
           "table": {
-            "test_results": {
+            "Badge": {
               "columns": {
-                "answersJson": {
+                "criteria": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "icon": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Option": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "isCorrect": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "order": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "questionId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "questionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Option"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Question"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "questionId"
+                  ],
+                  "name": "Option_questionId_idx_fdb42076",
+                  "prefix": "Option_questionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Question": {
+              "checks": [
+                {
+                  "expression": "\"difficulty\" IN ('EASY', 'MEDIUM', 'HARD')",
+                  "name": "Question_difficulty_check_244bf003",
+                  "prefix": "Question_difficulty_check"
+                }
+              ],
+              "columns": {
+                "difficulty": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "MEDIUM"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Difficulty",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "explanation": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
                 },
-                "completedAt": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "isTestItem": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "order": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "points": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 10
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "topicId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "topicId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Question"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Topic"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "topicId"
+                  ],
+                  "name": "Question_topicId_idx_6f05808f",
+                  "prefix": "Question_topicId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "QuizAttempt": {
+              "columns": {
+                "attemptNumber": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
@@ -378,94 +1440,155 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
-                "correctCount": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
                 },
-                "score": {
-                  "codecId": "pg/float8@1",
-                  "nativeType": "float8",
+                "isCorrect": {
+                  "codecId": "pg/bool@1",
+                  "nativeType": "bool",
                   "nullable": false
                 },
-                "testType": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "totalQuestions": {
+                "pointsEarned": {
                   "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nativeType": "int4",
                   "nullable": false
                 },
-                "userId": {
+                "questionId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": false
+                },
+                "selectedOptionId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "studentId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "timeSpentMs": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "name": "test_results_userId_fkey",
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "userId"
+                      "studentId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "test_results"
+                    "tableName": "QuizAttempt"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "users"
+                    "tableName": "Student"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "questionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "QuizAttempt"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Question"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "selectedOptionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "QuizAttempt"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Option"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "userId"
+                    "createdAt"
                   ],
-                  "name": "test_results_userId_idx_a489d58a",
-                  "prefix": "test_results_userId_idx",
+                  "name": "QuizAttempt_createdAt_idx_9575dbd7",
+                  "prefix": "QuizAttempt_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "questionId"
+                  ],
+                  "name": "QuizAttempt_questionId_idx_fdb42076",
+                  "prefix": "QuizAttempt_questionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "selectedOptionId"
+                  ],
+                  "name": "QuizAttempt_selectedOptionId_idx_945b4851",
+                  "prefix": "QuizAttempt_selectedOptionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "studentId"
+                  ],
+                  "name": "QuizAttempt_studentId_idx_bf255322",
+                  "prefix": "QuizAttempt_studentId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ],
-                "name": "test_results_pkey"
+                ]
               },
               "uniques": []
             },
-            "users": {
+            "Student": {
               "checks": [
                 {
-                  "expression": "\"group\" IN ('experimental', 'control')",
-                  "name": "users_group_check_ae511ce8",
-                  "prefix": "users_group_check"
-                },
-                {
-                  "expression": "\"role\" IN ('student', 'admin')",
-                  "name": "users_role_check_c46a9f7b",
-                  "prefix": "users_role_check"
-                },
-                {
-                  "expression": "\"stage\" IN ('courses', 'pre_test', 'study', 'post_test', 'completed')",
-                  "name": "users_stage_check_22396b1e",
-                  "prefix": "users_stage_check"
+                  "expression": "\"group\" IN ('EXPERIMENTAL', 'CONTROL')",
+                  "name": "Student_group_check_b55269eb",
+                  "prefix": "Student_group_check"
                 }
               ],
               "columns": {
+                "bestStreak": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
                 "code": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -480,26 +1603,35 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
-                "grade": {
-                  "codecId": "pg/text@1",
+                "currentStreak": {
+                  "codecId": "pg/int4@1",
                   "default": {
                     "kind": "literal",
-                    "value": "10-А"
+                    "value": 0
                   },
-                  "nativeType": "text",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "grade": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 10
+                  },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "group": {
                   "codecId": "pg/text@1",
                   "default": {
                     "kind": "literal",
-                    "value": "experimental"
+                    "value": "EXPERIMENTAL"
                   },
                   "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
-                    "entityName": "UserGroup",
+                    "entityName": "Group",
                     "namespaceId": "public",
                     "plane": "storage"
                   }
@@ -509,52 +1641,7 @@
                   "nativeType": "text",
                   "nullable": false
                 },
-                "name": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "postTestScore": {
-                  "codecId": "pg/float8@1",
-                  "nativeType": "float8",
-                  "nullable": true
-                },
-                "preTestScore": {
-                  "codecId": "pg/float8@1",
-                  "nativeType": "float8",
-                  "nullable": true
-                },
-                "role": {
-                  "codecId": "pg/text@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": "student"
-                  },
-                  "nativeType": "text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "Role",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "stage": {
-                  "codecId": "pg/text@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": "courses"
-                  },
-                  "nativeType": "text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "StudyStage",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "streakDays": {
+                "level": {
                   "codecId": "pg/int4@1",
                   "default": {
                     "kind": "literal",
@@ -563,12 +1650,7 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "xp": {
+                "totalPoints": {
                   "codecId": "pg/int4@1",
                   "default": {
                     "kind": "literal",
@@ -582,44 +1664,457 @@
               "indexes": [
                 {
                   "columns": [
-                    "code"
+                    "group"
                   ],
-                  "name": "users_code_key",
-                  "unique": true
+                  "name": "Student_group_idx_c7ec2205",
+                  "prefix": "Student_group_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ],
-                "name": "users_pkey"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "code"
+                  ]
+                }
+              ]
+            },
+            "StudentBadge": {
+              "columns": {
+                "badgeId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "earnedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "studentId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "studentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StudentBadge"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Student"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "badgeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StudentBadge"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Badge"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "badgeId"
+                  ],
+                  "name": "StudentBadge_badgeId_idx_e78e6f52",
+                  "prefix": "StudentBadge_badgeId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "studentId"
+                  ],
+                  "name": "StudentBadge_studentId_idx_bf255322",
+                  "prefix": "StudentBadge_studentId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "studentId",
+                    "badgeId"
+                  ]
+                }
+              ]
+            },
+            "StudySession": {
+              "columns": {
+                "endedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "questionsAnswered": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "startedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "studentId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "studentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StudySession"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Student"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "studentId"
+                  ],
+                  "name": "StudySession_studentId_idx_bf255322",
+                  "prefix": "StudySession_studentId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "TestAnswer": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "isCorrect": {
+                  "codecId": "pg/bool@1",
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "questionId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "selectedOptionId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "testResultId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "testResultId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TestAnswer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TestResult"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "questionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TestAnswer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Question"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "selectedOptionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TestAnswer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Option"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "questionId"
+                  ],
+                  "name": "TestAnswer_questionId_idx_fdb42076",
+                  "prefix": "TestAnswer_questionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "selectedOptionId"
+                  ],
+                  "name": "TestAnswer_selectedOptionId_idx_945b4851",
+                  "prefix": "TestAnswer_selectedOptionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "testResultId"
+                  ],
+                  "name": "TestAnswer_testResultId_idx_5830e6b6",
+                  "prefix": "TestAnswer_testResultId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "TestResult": {
+              "checks": [
+                {
+                  "expression": "\"type\" IN ('PRE_TEST', 'POST_TEST')",
+                  "name": "TestResult_type_check_77fc3a4a",
+                  "prefix": "TestResult_type_check"
+                }
+              ],
+              "columns": {
+                "completedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "durationMs": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "maxScore": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "score": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "studentId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "type": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TestType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "studentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TestResult"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Student"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "studentId"
+                  ],
+                  "name": "TestResult_studentId_idx_bf255322",
+                  "prefix": "TestResult_studentId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "type"
+                  ],
+                  "name": "TestResult_type_idx_b6b604ea",
+                  "prefix": "TestResult_type_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Topic": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "order": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "order"
+                  ],
+                  "name": "Topic_order_idx_0202ea31",
+                  "prefix": "Topic_order_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             }
           },
           "valueSet": {
-            "Role": {
+            "Difficulty": {
               "kind": "valueSet",
               "values": [
-                "student",
-                "admin"
+                "EASY",
+                "MEDIUM",
+                "HARD"
               ]
             },
-            "StudyStage": {
+            "Group": {
               "kind": "valueSet",
               "values": [
-                "courses",
-                "pre_test",
-                "study",
-                "post_test",
-                "completed"
+                "EXPERIMENTAL",
+                "CONTROL"
               ]
             },
-            "UserGroup": {
+            "TestType": {
               "kind": "valueSet",
               "values": [
-                "experimental",
-                "control"
+                "PRE_TEST",
+                "POST_TEST"
               ]
             }
           }
@@ -628,10 +2123,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c146b55791965f2eef02b2a6ae9f0544f37adbc8a0cacb1ac73935e7dca26794"
+    "storageHash": "99cb7bedc3d33b2bbbf296713b2aae8a42f7c753faec385c5eace53dc6c4e31e"
   },
   "execution": {
-    "executionHash": "81eb28fb6388d1cc2eedc0615c0a80457ba96109226cb79b20982e288adb2c56",
+    "executionHash": "5432926a6ed0d6822d9f52b03c75ec0cd79f9e7500a3c20c8033e0bd587c5cbc",
     "mutations": {
       "defaults": [
         {
@@ -640,7 +2135,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "test_results",
+            "entry": "Badge",
             "field": "id",
             "namespace": "public"
           }
@@ -651,23 +2146,96 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "users",
+            "entry": "Option",
             "field": "id",
             "namespace": "public"
           }
         },
         {
           "onCreate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "instantNow",
+            "id": "cuid2",
             "kind": "generator"
           },
           "ref": {
-            "entry": "users",
-            "field": "updatedAt",
+            "entry": "Question",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "QuizAttempt",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Student",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "StudentBadge",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "StudySession",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "TestAnswer",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "TestResult",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Topic",
+            "field": "id",
             "namespace": "public"
           }
         }

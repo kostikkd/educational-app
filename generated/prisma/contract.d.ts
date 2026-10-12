@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c146b55791965f2eef02b2a6ae9f0544f37adbc8a0cacb1ac73935e7dca26794'>;
+  StorageHashBase<'99cb7bedc3d33b2bbbf296713b2aae8a42f7c753faec385c5eace53dc6c4e31e'>;
 export type ExecutionHash =
-  ExecutionHashBase<'81eb28fb6388d1cc2eedc0615c0a80457ba96109226cb79b20982e288adb2c56'>;
+  ExecutionHashBase<'5432926a6ed0d6822d9f52b03c75ec0cd79f9e7500a3c20c8033e0bd587c5cbc'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -250,157 +250,470 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 
 export type FieldOutputTypes = {
   readonly public: {
-    readonly TestResult: {
-      readonly answersJson: CodecTypes['pg/text@1']['output'] | null;
-      readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly correctCount: CodecTypes['pg/int4@1']['output'];
-      readonly id: CodecTypes['pg/text@1']['output'];
-      readonly score: CodecTypes['pg/float8@1']['output'];
-      readonly testType: CodecTypes['pg/text@1']['output'];
-      readonly totalQuestions: CodecTypes['pg/int4@1']['output'];
-      readonly userId: CodecTypes['pg/text@1']['output'];
-    };
-    readonly User: {
-      readonly code: CodecTypes['pg/text@1']['output'];
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly grade: CodecTypes['pg/text@1']['output'];
-      readonly group: 'experimental' | 'control';
+    readonly Badge: {
+      readonly criteria: CodecTypes['pg/text@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'];
+      readonly icon: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
-      readonly postTestScore: CodecTypes['pg/float8@1']['output'] | null;
-      readonly preTestScore: CodecTypes['pg/float8@1']['output'] | null;
-      readonly role: 'student' | 'admin';
-      readonly stage: 'courses' | 'pre_test' | 'study' | 'post_test' | 'completed';
-      readonly streakDays: CodecTypes['pg/int4@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly xp: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly Option: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['output'];
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly text: CodecTypes['pg/text@1']['output'];
+    };
+    readonly Question: {
+      readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+      readonly explanation: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isTestItem: CodecTypes['pg/bool@1']['output'];
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly points: CodecTypes['pg/int4@1']['output'];
+      readonly text: CodecTypes['pg/text@1']['output'];
+      readonly topicId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly QuizAttempt: {
+      readonly attemptNumber: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['output'];
+      readonly pointsEarned: CodecTypes['pg/int4@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+      readonly studentId: CodecTypes['pg/text@1']['output'];
+      readonly timeSpentMs: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly Student: {
+      readonly bestStreak: CodecTypes['pg/int4@1']['output'];
+      readonly code: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly currentStreak: CodecTypes['pg/int4@1']['output'];
+      readonly grade: CodecTypes['pg/int4@1']['output'];
+      readonly group: 'EXPERIMENTAL' | 'CONTROL';
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly level: CodecTypes['pg/int4@1']['output'];
+      readonly totalPoints: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly StudentBadge: {
+      readonly badgeId: CodecTypes['pg/text@1']['output'];
+      readonly earnedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly studentId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly StudySession: {
+      readonly endedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly questionsAnswered: CodecTypes['pg/int4@1']['output'];
+      readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly studentId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly TestAnswer: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+      readonly testResultId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly TestResult: {
+      readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly durationMs: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly maxScore: CodecTypes['pg/int4@1']['output'];
+      readonly score: CodecTypes['pg/int4@1']['output'];
+      readonly studentId: CodecTypes['pg/text@1']['output'];
+      readonly type: 'PRE_TEST' | 'POST_TEST';
+    };
+    readonly Topic: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly title: CodecTypes['pg/text@1']['output'];
     };
   };
 };
 export type FieldInputTypes = {
   readonly public: {
-    readonly TestResult: {
-      readonly answersJson: CodecTypes['pg/text@1']['input'] | null;
-      readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly correctCount: CodecTypes['pg/int4@1']['input'];
-      readonly id: CodecTypes['pg/text@1']['input'];
-      readonly score: CodecTypes['pg/float8@1']['input'];
-      readonly testType: CodecTypes['pg/text@1']['input'];
-      readonly totalQuestions: CodecTypes['pg/int4@1']['input'];
-      readonly userId: CodecTypes['pg/text@1']['input'];
-    };
-    readonly User: {
-      readonly code: CodecTypes['pg/text@1']['input'];
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly grade: CodecTypes['pg/text@1']['input'];
-      readonly group: 'experimental' | 'control';
+    readonly Badge: {
+      readonly criteria: CodecTypes['pg/text@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'];
+      readonly icon: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
-      readonly postTestScore: CodecTypes['pg/float8@1']['input'] | null;
-      readonly preTestScore: CodecTypes['pg/float8@1']['input'] | null;
-      readonly role: 'student' | 'admin';
-      readonly stage: 'courses' | 'pre_test' | 'study' | 'post_test' | 'completed';
-      readonly streakDays: CodecTypes['pg/int4@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly xp: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly Option: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['input'];
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly text: CodecTypes['pg/text@1']['input'];
+    };
+    readonly Question: {
+      readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+      readonly explanation: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isTestItem: CodecTypes['pg/bool@1']['input'];
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly points: CodecTypes['pg/int4@1']['input'];
+      readonly text: CodecTypes['pg/text@1']['input'];
+      readonly topicId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly QuizAttempt: {
+      readonly attemptNumber: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['input'];
+      readonly pointsEarned: CodecTypes['pg/int4@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly selectedOptionId: CodecTypes['pg/text@1']['input'] | null;
+      readonly studentId: CodecTypes['pg/text@1']['input'];
+      readonly timeSpentMs: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly Student: {
+      readonly bestStreak: CodecTypes['pg/int4@1']['input'];
+      readonly code: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly currentStreak: CodecTypes['pg/int4@1']['input'];
+      readonly grade: CodecTypes['pg/int4@1']['input'];
+      readonly group: 'EXPERIMENTAL' | 'CONTROL';
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly level: CodecTypes['pg/int4@1']['input'];
+      readonly totalPoints: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly StudentBadge: {
+      readonly badgeId: CodecTypes['pg/text@1']['input'];
+      readonly earnedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly studentId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly StudySession: {
+      readonly endedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly questionsAnswered: CodecTypes['pg/int4@1']['input'];
+      readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly studentId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly TestAnswer: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly selectedOptionId: CodecTypes['pg/text@1']['input'] | null;
+      readonly testResultId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly TestResult: {
+      readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly durationMs: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly maxScore: CodecTypes['pg/int4@1']['input'];
+      readonly score: CodecTypes['pg/int4@1']['input'];
+      readonly studentId: CodecTypes['pg/text@1']['input'];
+      readonly type: 'PRE_TEST' | 'POST_TEST';
+    };
+    readonly Topic: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly title: CodecTypes['pg/text@1']['input'];
     };
   };
 };
 export type StorageColumnTypes = {
   readonly public: {
-    readonly test_results: {
-      readonly answersJson: CodecTypes['pg/text@1']['output'] | null;
-      readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly correctCount: CodecTypes['pg/int4@1']['output'];
-      readonly id: CodecTypes['pg/text@1']['output'];
-      readonly score: CodecTypes['pg/float8@1']['output'];
-      readonly testType: CodecTypes['pg/text@1']['output'];
-      readonly totalQuestions: CodecTypes['pg/int4@1']['output'];
-      readonly userId: CodecTypes['pg/text@1']['output'];
-    };
-    readonly users: {
-      readonly code: CodecTypes['pg/text@1']['output'];
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly grade: CodecTypes['pg/text@1']['output'];
-      readonly group: 'experimental' | 'control';
+    readonly Badge: {
+      readonly criteria: CodecTypes['pg/text@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'];
+      readonly icon: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
-      readonly postTestScore: CodecTypes['pg/float8@1']['output'] | null;
-      readonly preTestScore: CodecTypes['pg/float8@1']['output'] | null;
-      readonly role: 'student' | 'admin';
-      readonly stage: 'courses' | 'pre_test' | 'study' | 'post_test' | 'completed';
-      readonly streakDays: CodecTypes['pg/int4@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly xp: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly Option: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['output'];
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly text: CodecTypes['pg/text@1']['output'];
+    };
+    readonly Question: {
+      readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+      readonly explanation: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isTestItem: CodecTypes['pg/bool@1']['output'];
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly points: CodecTypes['pg/int4@1']['output'];
+      readonly text: CodecTypes['pg/text@1']['output'];
+      readonly topicId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly QuizAttempt: {
+      readonly attemptNumber: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['output'];
+      readonly pointsEarned: CodecTypes['pg/int4@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+      readonly studentId: CodecTypes['pg/text@1']['output'];
+      readonly timeSpentMs: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly Student: {
+      readonly bestStreak: CodecTypes['pg/int4@1']['output'];
+      readonly code: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly currentStreak: CodecTypes['pg/int4@1']['output'];
+      readonly grade: CodecTypes['pg/int4@1']['output'];
+      readonly group: 'EXPERIMENTAL' | 'CONTROL';
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly level: CodecTypes['pg/int4@1']['output'];
+      readonly totalPoints: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly StudentBadge: {
+      readonly badgeId: CodecTypes['pg/text@1']['output'];
+      readonly earnedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly studentId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly StudySession: {
+      readonly endedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly questionsAnswered: CodecTypes['pg/int4@1']['output'];
+      readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly studentId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly TestAnswer: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+      readonly testResultId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly TestResult: {
+      readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly durationMs: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly maxScore: CodecTypes['pg/int4@1']['output'];
+      readonly score: CodecTypes['pg/int4@1']['output'];
+      readonly studentId: CodecTypes['pg/text@1']['output'];
+      readonly type: 'PRE_TEST' | 'POST_TEST';
+    };
+    readonly Topic: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly title: CodecTypes['pg/text@1']['output'];
     };
   };
 };
 export type StorageColumnInputTypes = {
   readonly public: {
-    readonly test_results: {
-      readonly answersJson: CodecTypes['pg/text@1']['input'] | null;
-      readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly correctCount: CodecTypes['pg/int4@1']['input'];
-      readonly id: CodecTypes['pg/text@1']['input'];
-      readonly score: CodecTypes['pg/float8@1']['input'];
-      readonly testType: CodecTypes['pg/text@1']['input'];
-      readonly totalQuestions: CodecTypes['pg/int4@1']['input'];
-      readonly userId: CodecTypes['pg/text@1']['input'];
-    };
-    readonly users: {
-      readonly code: CodecTypes['pg/text@1']['input'];
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly grade: CodecTypes['pg/text@1']['input'];
-      readonly group: 'experimental' | 'control';
+    readonly Badge: {
+      readonly criteria: CodecTypes['pg/text@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'];
+      readonly icon: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
-      readonly postTestScore: CodecTypes['pg/float8@1']['input'] | null;
-      readonly preTestScore: CodecTypes['pg/float8@1']['input'] | null;
-      readonly role: 'student' | 'admin';
-      readonly stage: 'courses' | 'pre_test' | 'study' | 'post_test' | 'completed';
-      readonly streakDays: CodecTypes['pg/int4@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly xp: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly Option: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['input'];
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly text: CodecTypes['pg/text@1']['input'];
+    };
+    readonly Question: {
+      readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+      readonly explanation: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isTestItem: CodecTypes['pg/bool@1']['input'];
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly points: CodecTypes['pg/int4@1']['input'];
+      readonly text: CodecTypes['pg/text@1']['input'];
+      readonly topicId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly QuizAttempt: {
+      readonly attemptNumber: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['input'];
+      readonly pointsEarned: CodecTypes['pg/int4@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly selectedOptionId: CodecTypes['pg/text@1']['input'] | null;
+      readonly studentId: CodecTypes['pg/text@1']['input'];
+      readonly timeSpentMs: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly Student: {
+      readonly bestStreak: CodecTypes['pg/int4@1']['input'];
+      readonly code: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly currentStreak: CodecTypes['pg/int4@1']['input'];
+      readonly grade: CodecTypes['pg/int4@1']['input'];
+      readonly group: 'EXPERIMENTAL' | 'CONTROL';
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly level: CodecTypes['pg/int4@1']['input'];
+      readonly totalPoints: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly StudentBadge: {
+      readonly badgeId: CodecTypes['pg/text@1']['input'];
+      readonly earnedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly studentId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly StudySession: {
+      readonly endedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly questionsAnswered: CodecTypes['pg/int4@1']['input'];
+      readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly studentId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly TestAnswer: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly selectedOptionId: CodecTypes['pg/text@1']['input'] | null;
+      readonly testResultId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly TestResult: {
+      readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly durationMs: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly maxScore: CodecTypes['pg/int4@1']['input'];
+      readonly score: CodecTypes['pg/int4@1']['input'];
+      readonly studentId: CodecTypes['pg/text@1']['input'];
+      readonly type: 'PRE_TEST' | 'POST_TEST';
+    };
+    readonly Topic: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly title: CodecTypes['pg/text@1']['input'];
     };
   };
 };
 
 export namespace Models {
-  export type public_TestResult = {
-    answersJson: CodecTypes['pg/text@1']['output'] | null;
-    completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    correctCount: CodecTypes['pg/int4@1']['output'];
-    id: CodecTypes['pg/text@1']['output'];
-    score: CodecTypes['pg/float8@1']['output'];
-    testType: CodecTypes['pg/text@1']['output'];
-    totalQuestions: CodecTypes['pg/int4@1']['output'];
-    userId: CodecTypes['pg/text@1']['output'];
-    user: public_User;
-    readonly [RelationKeys]?: 'user';
-  };
-  export type public_User = {
-    code: CodecTypes['pg/text@1']['output'];
-    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    grade: CodecTypes['pg/text@1']['output'];
-    group: 'experimental' | 'control';
+  export type public_Badge = {
+    criteria: CodecTypes['pg/text@1']['output'];
+    description: CodecTypes['pg/text@1']['output'];
+    icon: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
-    postTestScore: CodecTypes['pg/float8@1']['output'] | null;
-    preTestScore: CodecTypes['pg/float8@1']['output'] | null;
-    role: 'student' | 'admin';
-    stage: 'courses' | 'pre_test' | 'study' | 'post_test' | 'completed';
-    streakDays: CodecTypes['pg/int4@1']['output'];
-    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    xp: CodecTypes['pg/int4@1']['output'];
-    results: public_TestResult[];
-    readonly [RelationKeys]?: 'results';
+    students: public_StudentBadge[];
+    readonly [RelationKeys]?: 'students';
+  };
+  export type public_Option = {
+    id: CodecTypes['pg/text@1']['output'];
+    isCorrect: CodecTypes['pg/bool@1']['output'];
+    order: CodecTypes['pg/int4@1']['output'];
+    questionId: CodecTypes['pg/text@1']['output'];
+    text: CodecTypes['pg/text@1']['output'];
+    attempts: public_QuizAttempt[];
+    question: public_Question;
+    testAnswers: public_TestAnswer[];
+    readonly [RelationKeys]?: 'attempts' | 'question' | 'testAnswers';
+  };
+  export type public_Question = {
+    difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+    explanation: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    isTestItem: CodecTypes['pg/bool@1']['output'];
+    order: CodecTypes['pg/int4@1']['output'];
+    points: CodecTypes['pg/int4@1']['output'];
+    text: CodecTypes['pg/text@1']['output'];
+    topicId: CodecTypes['pg/text@1']['output'];
+    attempts: public_QuizAttempt[];
+    options: public_Option[];
+    testAnswers: public_TestAnswer[];
+    topic: public_Topic;
+    readonly [RelationKeys]?: 'attempts' | 'options' | 'testAnswers' | 'topic';
+  };
+  export type public_QuizAttempt = {
+    attemptNumber: CodecTypes['pg/int4@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    isCorrect: CodecTypes['pg/bool@1']['output'];
+    pointsEarned: CodecTypes['pg/int4@1']['output'];
+    questionId: CodecTypes['pg/text@1']['output'];
+    selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+    studentId: CodecTypes['pg/text@1']['output'];
+    timeSpentMs: CodecTypes['pg/int4@1']['output'];
+    question: public_Question;
+    selectedOption: public_Option | null;
+    student: public_Student;
+    readonly [RelationKeys]?: 'question' | 'selectedOption' | 'student';
+  };
+  export type public_Student = {
+    bestStreak: CodecTypes['pg/int4@1']['output'];
+    code: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    currentStreak: CodecTypes['pg/int4@1']['output'];
+    grade: CodecTypes['pg/int4@1']['output'];
+    group: 'EXPERIMENTAL' | 'CONTROL';
+    id: CodecTypes['pg/text@1']['output'];
+    level: CodecTypes['pg/int4@1']['output'];
+    totalPoints: CodecTypes['pg/int4@1']['output'];
+    attempts: public_QuizAttempt[];
+    badges: public_StudentBadge[];
+    sessions: public_StudySession[];
+    testResults: public_TestResult[];
+    readonly [RelationKeys]?: 'attempts' | 'badges' | 'sessions' | 'testResults';
+  };
+  export type public_StudentBadge = {
+    badgeId: CodecTypes['pg/text@1']['output'];
+    earnedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    studentId: CodecTypes['pg/text@1']['output'];
+    badge: public_Badge;
+    student: public_Student;
+    readonly [RelationKeys]?: 'badge' | 'student';
+  };
+  export type public_StudySession = {
+    endedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    questionsAnswered: CodecTypes['pg/int4@1']['output'];
+    startedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    studentId: CodecTypes['pg/text@1']['output'];
+    student: public_Student;
+    readonly [RelationKeys]?: 'student';
+  };
+  export type public_TestAnswer = {
+    id: CodecTypes['pg/text@1']['output'];
+    isCorrect: CodecTypes['pg/bool@1']['output'];
+    questionId: CodecTypes['pg/text@1']['output'];
+    selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+    testResultId: CodecTypes['pg/text@1']['output'];
+    question: public_Question;
+    selectedOption: public_Option | null;
+    testResult: public_TestResult;
+    readonly [RelationKeys]?: 'question' | 'selectedOption' | 'testResult';
+  };
+  export type public_TestResult = {
+    completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    durationMs: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    maxScore: CodecTypes['pg/int4@1']['output'];
+    score: CodecTypes['pg/int4@1']['output'];
+    studentId: CodecTypes['pg/text@1']['output'];
+    type: 'PRE_TEST' | 'POST_TEST';
+    answers: public_TestAnswer[];
+    student: public_Student;
+    readonly [RelationKeys]?: 'answers' | 'student';
+  };
+  export type public_Topic = {
+    id: CodecTypes['pg/text@1']['output'];
+    order: CodecTypes['pg/int4@1']['output'];
+    title: CodecTypes['pg/text@1']['output'];
+    questions: public_Question[];
+    readonly [RelationKeys]?: 'questions';
   };
 }
 
 export declare const models: {
   public: {
+    Badge: Models.public_Badge;
+    Option: Models.public_Option;
+    Question: Models.public_Question;
+    QuizAttempt: Models.public_QuizAttempt;
+    Student: Models.public_Student;
+    StudentBadge: Models.public_StudentBadge;
+    StudySession: Models.public_StudySession;
+    TestAnswer: Models.public_TestAnswer;
     TestResult: Models.public_TestResult;
-    User: Models.public_User;
+    Topic: Models.public_Topic;
   };
 };
 
@@ -422,106 +735,22 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
-            readonly test_results: {
+            readonly Badge: {
               columns: {
-                readonly answersJson: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly completedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly correctCount: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly id: {
+                readonly criteria: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
-                readonly score: {
-                  readonly nativeType: 'float8';
-                  readonly codecId: 'pg/float8@1';
-                  readonly nullable: false;
-                };
-                readonly testType: {
+                readonly description: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
-                readonly totalQuestions: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly userId: {
+                readonly icon: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id']; readonly name: 'test_results_pkey' };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'test_results_userId_idx_a489d58a';
-                  readonly prefix: 'test_results_userId_idx';
-                  readonly columns: readonly ['userId'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'test_results';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                  readonly name: 'test_results_userId_fkey';
-                },
-              ];
-            };
-            readonly users: {
-              columns: {
-                readonly code: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly grade: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', '10-А'>;
-                  };
-                };
-                readonly group: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'experimental'>;
-                  };
                 };
                 readonly id: {
                   readonly nativeType: 'text';
@@ -533,35 +762,152 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
-                readonly postTestScore: {
-                  readonly nativeType: 'float8';
-                  readonly codecId: 'pg/float8@1';
-                  readonly nullable: true;
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly Option: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                 };
-                readonly preTestScore: {
-                  readonly nativeType: 'float8';
-                  readonly codecId: 'pg/float8@1';
-                  readonly nullable: true;
+                readonly isCorrect: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                 };
-                readonly role: {
+                readonly order: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly questionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly text: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Option_questionId_idx_fdb42076';
+                  readonly prefix: 'Option_questionId_idx';
+                  readonly columns: readonly ['questionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Option';
+                    readonly columns: readonly ['questionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Question';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Question: {
+              columns: {
+                readonly difficulty: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'student'>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'MEDIUM'>;
                   };
                 };
-                readonly stage: {
+                readonly explanation: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly isTestItem: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'courses'>;
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                 };
-                readonly streakDays: {
+                readonly order: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly points: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                  };
+                };
+                readonly text: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly topicId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Question_topicId_idx_6f05808f';
+                  readonly prefix: 'Question_topicId_idx';
+                  readonly columns: readonly ['topicId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Question';
+                    readonly columns: readonly ['topicId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Topic';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly QuizAttempt: {
+              columns: {
+                readonly attemptNumber: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -570,12 +916,183 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
                   };
                 };
-                readonly updatedAt: {
+                readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                 };
-                readonly xp: {
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly isCorrect: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                };
+                readonly pointsEarned: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly questionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly selectedOptionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly studentId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly timeSpentMs: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'QuizAttempt_createdAt_idx_9575dbd7';
+                  readonly prefix: 'QuizAttempt_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'QuizAttempt_questionId_idx_fdb42076';
+                  readonly prefix: 'QuizAttempt_questionId_idx';
+                  readonly columns: readonly ['questionId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'QuizAttempt_selectedOptionId_idx_945b4851';
+                  readonly prefix: 'QuizAttempt_selectedOptionId_idx';
+                  readonly columns: readonly ['selectedOptionId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'QuizAttempt_studentId_idx_bf255322';
+                  readonly prefix: 'QuizAttempt_studentId_idx';
+                  readonly columns: readonly ['studentId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'QuizAttempt';
+                    readonly columns: readonly ['studentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Student';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'QuizAttempt';
+                    readonly columns: readonly ['questionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Question';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'QuizAttempt';
+                    readonly columns: readonly ['selectedOptionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Option';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Student: {
+              columns: {
+                readonly bestStreak: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly code: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly currentStreak: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly grade: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                  };
+                };
+                readonly group: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'EXPERIMENTAL'>;
+                  };
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly level: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                };
+                readonly totalPoints: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -585,30 +1102,345 @@ type ContractBase = Omit<
                   };
                 };
               };
-              primaryKey: { readonly columns: readonly ['id']; readonly name: 'users_pkey' };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['code'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Student_group_idx_c7ec2205';
+                  readonly prefix: 'Student_group_idx';
+                  readonly columns: readonly ['group'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly StudentBadge: {
+              columns: {
+                readonly badgeId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly earnedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly studentId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['studentId', 'badgeId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'StudentBadge_badgeId_idx_e78e6f52';
+                  readonly prefix: 'StudentBadge_badgeId_idx';
+                  readonly columns: readonly ['badgeId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'StudentBadge_studentId_idx_bf255322';
+                  readonly prefix: 'StudentBadge_studentId_idx';
+                  readonly columns: readonly ['studentId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'StudentBadge';
+                    readonly columns: readonly ['studentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Student';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'StudentBadge';
+                    readonly columns: readonly ['badgeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Badge';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly StudySession: {
+              columns: {
+                readonly endedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly questionsAnswered: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly startedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly studentId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'users_code_key';
-                  readonly columns: readonly ['code'];
-                  readonly unique: true;
+                  readonly name: 'StudySession_studentId_idx_bf255322';
+                  readonly prefix: 'StudySession_studentId_idx';
+                  readonly columns: readonly ['studentId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'StudySession';
+                    readonly columns: readonly ['studentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Student';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly TestAnswer: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly isCorrect: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                };
+                readonly questionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly selectedOptionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly testResultId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'TestAnswer_questionId_idx_fdb42076';
+                  readonly prefix: 'TestAnswer_questionId_idx';
+                  readonly columns: readonly ['questionId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TestAnswer_selectedOptionId_idx_945b4851';
+                  readonly prefix: 'TestAnswer_selectedOptionId_idx';
+                  readonly columns: readonly ['selectedOptionId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TestAnswer_testResultId_idx_5830e6b6';
+                  readonly prefix: 'TestAnswer_testResultId_idx';
+                  readonly columns: readonly ['testResultId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TestAnswer';
+                    readonly columns: readonly ['testResultId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TestResult';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TestAnswer';
+                    readonly columns: readonly ['questionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Question';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TestAnswer';
+                    readonly columns: readonly ['selectedOptionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Option';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly TestResult: {
+              columns: {
+                readonly completedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly durationMs: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly maxScore: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly score: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly studentId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'TestResult_studentId_idx_bf255322';
+                  readonly prefix: 'TestResult_studentId_idx';
+                  readonly columns: readonly ['studentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TestResult_type_idx_b6b604ea';
+                  readonly prefix: 'TestResult_type_idx';
+                  readonly columns: readonly ['type'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TestResult';
+                    readonly columns: readonly ['studentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Student';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Topic: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly order: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly title: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Topic_order_idx_0202ea31';
+                  readonly prefix: 'Topic_order_idx';
+                  readonly columns: readonly ['order'];
+                  readonly unique: false;
                 },
               ];
               foreignKeys: readonly [];
             };
           };
           readonly valueSet: {
-            readonly Role: {
+            readonly Difficulty: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['student', 'admin'];
+              readonly values: readonly ['EASY', 'MEDIUM', 'HARD'];
             };
-            readonly StudyStage: {
+            readonly Group: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['courses', 'pre_test', 'study', 'post_test', 'completed'];
+              readonly values: readonly ['EXPERIMENTAL', 'CONTROL'];
             };
-            readonly UserGroup: {
+            readonly TestType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['experimental', 'control'];
+              readonly values: readonly ['PRE_TEST', 'POST_TEST'];
             };
           };
         };
@@ -621,98 +1453,47 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
-    readonly test_results: {
+    readonly Badge: { readonly namespace: 'public' & NamespaceId; readonly model: 'Badge' };
+    readonly Option: { readonly namespace: 'public' & NamespaceId; readonly model: 'Option' };
+    readonly Question: { readonly namespace: 'public' & NamespaceId; readonly model: 'Question' };
+    readonly QuizAttempt: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'QuizAttempt';
+    };
+    readonly Student: { readonly namespace: 'public' & NamespaceId; readonly model: 'Student' };
+    readonly StudentBadge: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'StudentBadge';
+    };
+    readonly StudySession: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'StudySession';
+    };
+    readonly TestAnswer: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TestAnswer';
+    };
+    readonly TestResult: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'TestResult';
     };
-    readonly users: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly Topic: { readonly namespace: 'public' & NamespaceId; readonly model: 'Topic' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
-          readonly TestResult: {
+          readonly Badge: {
             readonly fields: {
-              readonly answersJson: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly completedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly correctCount: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly id: {
+              readonly criteria: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly score: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
-              };
-              readonly testType: {
+              readonly description: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly totalQuestions: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly user: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'test_results';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly answersJson: { readonly column: 'answersJson' };
-                readonly completedAt: { readonly column: 'completedAt' };
-                readonly correctCount: { readonly column: 'correctCount' };
-                readonly id: { readonly column: 'id' };
-                readonly score: { readonly column: 'score' };
-                readonly testType: { readonly column: 'testType' };
-                readonly totalQuestions: { readonly column: 'totalQuestions' };
-                readonly userId: { readonly column: 'userId' };
-              };
-            };
-          };
-          readonly User: {
-            readonly fields: {
-              readonly code: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly grade: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly group: {
+              readonly icon: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -724,40 +1505,373 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly postTestScore: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+            };
+            readonly relations: {
+              readonly students: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StudentBadge';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['badgeId'];
+                };
               };
-              readonly preTestScore: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+            };
+            readonly storage: {
+              readonly table: 'Badge';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly criteria: { readonly column: 'criteria' };
+                readonly description: { readonly column: 'description' };
+                readonly icon: { readonly column: 'icon' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
               };
-              readonly role: {
+            };
+          };
+          readonly Option: {
+            readonly fields: {
+              readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly stage: {
+              readonly isCorrect: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
-              readonly streakDays: {
+              readonly order: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly updatedAt: {
+              readonly questionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly text: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly attempts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'QuizAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['selectedOptionId'];
+                };
+              };
+              readonly question: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Question';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['questionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly testAnswers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TestAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['selectedOptionId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Option';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly isCorrect: { readonly column: 'isCorrect' };
+                readonly order: { readonly column: 'order' };
+                readonly questionId: { readonly column: 'questionId' };
+                readonly text: { readonly column: 'text' };
+              };
+            };
+          };
+          readonly Question: {
+            readonly fields: {
+              readonly difficulty: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly explanation: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isTestItem: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly points: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly text: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topicId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly attempts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'QuizAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['questionId'];
+                };
+              };
+              readonly options: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Option';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['questionId'];
+                };
+              };
+              readonly testAnswers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TestAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['questionId'];
+                };
+              };
+              readonly topic: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Topic';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['topicId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Question';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly difficulty: { readonly column: 'difficulty' };
+                readonly explanation: { readonly column: 'explanation' };
+                readonly id: { readonly column: 'id' };
+                readonly isTestItem: { readonly column: 'isTestItem' };
+                readonly order: { readonly column: 'order' };
+                readonly points: { readonly column: 'points' };
+                readonly text: { readonly column: 'text' };
+                readonly topicId: { readonly column: 'topicId' };
+              };
+            };
+          };
+          readonly QuizAttempt: {
+            readonly fields: {
+              readonly attemptNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
-              readonly xp: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isCorrect: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly pointsEarned: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly questionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly selectedOptionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly studentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly timeSpentMs: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
-              readonly results: {
+              readonly question: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Question';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['questionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly selectedOption: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Option';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['selectedOptionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly student: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Student';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'QuizAttempt';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attemptNumber: { readonly column: 'attemptNumber' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly isCorrect: { readonly column: 'isCorrect' };
+                readonly pointsEarned: { readonly column: 'pointsEarned' };
+                readonly questionId: { readonly column: 'questionId' };
+                readonly selectedOptionId: { readonly column: 'selectedOptionId' };
+                readonly studentId: { readonly column: 'studentId' };
+                readonly timeSpentMs: { readonly column: 'timeSpentMs' };
+              };
+            };
+          };
+          readonly Student: {
+            readonly fields: {
+              readonly bestStreak: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly code: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly currentStreak: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly grade: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly group: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly level: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly totalPoints: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly attempts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'QuizAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studentId'];
+                };
+              };
+              readonly badges: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StudentBadge';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studentId'];
+                };
+              };
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StudySession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studentId'];
+                };
+              };
+              readonly testResults: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'TestResult';
@@ -765,54 +1879,346 @@ type ContractBase = Omit<
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
+                  readonly targetFields: readonly ['studentId'];
                 };
               };
             };
             readonly storage: {
-              readonly table: 'users';
+              readonly table: 'Student';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly bestStreak: { readonly column: 'bestStreak' };
                 readonly code: { readonly column: 'code' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currentStreak: { readonly column: 'currentStreak' };
                 readonly grade: { readonly column: 'grade' };
                 readonly group: { readonly column: 'group' };
                 readonly id: { readonly column: 'id' };
-                readonly name: { readonly column: 'name' };
-                readonly postTestScore: { readonly column: 'postTestScore' };
-                readonly preTestScore: { readonly column: 'preTestScore' };
-                readonly role: { readonly column: 'role' };
-                readonly stage: { readonly column: 'stage' };
-                readonly streakDays: { readonly column: 'streakDays' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-                readonly xp: { readonly column: 'xp' };
+                readonly level: { readonly column: 'level' };
+                readonly totalPoints: { readonly column: 'totalPoints' };
+              };
+            };
+          };
+          readonly StudentBadge: {
+            readonly fields: {
+              readonly badgeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly earnedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly studentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly badge: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Badge';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['badgeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly student: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Student';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'StudentBadge';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly badgeId: { readonly column: 'badgeId' };
+                readonly earnedAt: { readonly column: 'earnedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly studentId: { readonly column: 'studentId' };
+              };
+            };
+          };
+          readonly StudySession: {
+            readonly fields: {
+              readonly endedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly questionsAnswered: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly startedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly studentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly student: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Student';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'StudySession';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly endedAt: { readonly column: 'endedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly questionsAnswered: { readonly column: 'questionsAnswered' };
+                readonly startedAt: { readonly column: 'startedAt' };
+                readonly studentId: { readonly column: 'studentId' };
+              };
+            };
+          };
+          readonly TestAnswer: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isCorrect: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly questionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly selectedOptionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly testResultId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly question: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Question';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['questionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly selectedOption: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Option';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['selectedOptionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly testResult: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TestResult';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['testResultId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'TestAnswer';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly isCorrect: { readonly column: 'isCorrect' };
+                readonly questionId: { readonly column: 'questionId' };
+                readonly selectedOptionId: { readonly column: 'selectedOptionId' };
+                readonly testResultId: { readonly column: 'testResultId' };
+              };
+            };
+          };
+          readonly TestResult: {
+            readonly fields: {
+              readonly completedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly durationMs: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly maxScore: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly score: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly studentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly answers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TestAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['testResultId'];
+                };
+              };
+              readonly student: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Student';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'TestResult';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly durationMs: { readonly column: 'durationMs' };
+                readonly id: { readonly column: 'id' };
+                readonly maxScore: { readonly column: 'maxScore' };
+                readonly score: { readonly column: 'score' };
+                readonly studentId: { readonly column: 'studentId' };
+                readonly type: { readonly column: 'type' };
+              };
+            };
+          };
+          readonly Topic: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly questions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Question';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['topicId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Topic';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly order: { readonly column: 'order' };
+                readonly title: { readonly column: 'title' };
               };
             };
           };
         };
         readonly enum: {
-          readonly Role: {
+          readonly Difficulty: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
-              { readonly name: 'student'; readonly value: 'student' },
-              { readonly name: 'admin'; readonly value: 'admin' },
+              { readonly name: 'EASY'; readonly value: 'EASY' },
+              { readonly name: 'MEDIUM'; readonly value: 'MEDIUM' },
+              { readonly name: 'HARD'; readonly value: 'HARD' },
             ];
           };
-          readonly StudyStage: {
+          readonly Group: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
-              { readonly name: 'courses'; readonly value: 'courses' },
-              { readonly name: 'pre_test'; readonly value: 'pre_test' },
-              { readonly name: 'study'; readonly value: 'study' },
-              { readonly name: 'post_test'; readonly value: 'post_test' },
-              { readonly name: 'completed'; readonly value: 'completed' },
+              { readonly name: 'EXPERIMENTAL'; readonly value: 'EXPERIMENTAL' },
+              { readonly name: 'CONTROL'; readonly value: 'CONTROL' },
             ];
           };
-          readonly UserGroup: {
+          readonly TestType: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
-              { readonly name: 'experimental'; readonly value: 'experimental' },
-              { readonly name: 'control'; readonly value: 'control' },
+              { readonly name: 'PRE_TEST'; readonly value: 'PRE_TEST' },
+              { readonly name: 'POST_TEST'; readonly value: 'POST_TEST' },
             ];
           };
         };
@@ -847,7 +2253,7 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'test_results';
+            readonly entry: 'Badge';
             readonly field: 'id';
             readonly namespace: 'public';
           };
@@ -855,17 +2261,72 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'users';
+            readonly entry: 'Option';
             readonly field: 'id';
             readonly namespace: 'public';
           };
         },
         {
-          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'users';
-            readonly field: 'updatedAt';
+            readonly entry: 'Question';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'QuizAttempt';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Student';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'StudentBadge';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'StudySession';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TestAnswer';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TestResult';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Topic';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

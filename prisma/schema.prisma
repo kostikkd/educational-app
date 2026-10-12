@@ -1,0 +1,192 @@
+// use prisma-8
+
+// ============================================================
+// PRISMA SCHEMA — Гейміфікований освітній застосунок
+// ============================================================
+// Структура закладає одразу дві речі:
+//   1. Ігрові механіки (бали, рівні, бейджі, рейтинг)
+//   2. Дані для наукового дослідження (групи, pre/post-тест, лог спроб)
+// ============================================================
+
+// ============================================================
+// УЧАСНИК ДОСЛІДЖЕННЯ
+// ============================================================
+model Student {
+  id        String   @id @default(cuid(2))
+  code      String   @unique // анонімний код учня (не ПІБ!) — напр. "S-042"
+  grade     Int      @default(10) // клас: 10 або 11
+  group     Group    @default(EXPERIMENTAL) // контрольна чи експериментальна група
+  createdAt DateTime @default(now())
+
+  // Гейміфікація
+  totalPoints   Int @default(0)
+  level         Int @default(1)
+  currentStreak Int @default(0) // поспіль правильних відповідей
+  bestStreak    Int @default(0)
+
+  // Зв'язки
+  attempts    QuizAttempt[]
+  testResults TestResult[]
+  badges      StudentBadge[]
+  sessions    StudySession[]
+
+  @@index([group])
+}
+
+enum Group {
+  EXPERIMENTAL // навчається через гейміфікований застосунок
+  CONTROL // навчається традиційним способом (для порівняння результатів)
+}
+
+// ============================================================
+// НАВЧАЛЬНИЙ КОНТЕНТ
+// ============================================================
+model Topic {
+  id        String     @id @default(cuid(2))
+  title     String // напр. "Тема 1. Основи ..."
+  order     Int // порядок показу
+  questions Question[]
+
+  @@index([order])
+}
+
+model Question {
+  id          String     @id @default(cuid(2))
+  topicId     String
+  topic       Topic      @relation(fields: [topicId], references: [id])
+  text        String
+  explanation String? // пояснення правильної відповіді (показується після)
+  difficulty  Difficulty @default(MEDIUM)
+  points      Int        @default(10) // базові бали за правильну відповідь
+  order       Int
+  isTestItem  Boolean    @default(false) // true = використовується у pre/post-тесті
+
+  options     Option[]
+  attempts    QuizAttempt[]
+  testAnswers TestAnswer[]
+
+  @@index([topicId])
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model Option {
+  id         String   @id @default(cuid(2))
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id])
+  text       String
+  isCorrect  Boolean  @default(false)
+  order      Int
+
+  attempts    QuizAttempt[]
+  testAnswers TestAnswer[]
+
+  @@index([questionId])
+}
+
+// ============================================================
+// ЛОГ СПРОБ У ГЕЙМІФІКОВАНОМУ КВІЗІ (практика, не контрольний тест)
+// Саме ці дані стануть графіками в практичній частині роботи:
+// кількість спроб, час виконання, динаміка результатів у часі.
+// ============================================================
+model QuizAttempt {
+  id               String   @id @default(cuid(2))
+  studentId        String
+  student          Student  @relation(fields: [studentId], references: [id])
+  questionId       String
+  question         Question @relation(fields: [questionId], references: [id])
+  selectedOptionId String?
+  selectedOption   Option?  @relation(fields: [selectedOptionId], references: [id])
+  isCorrect        Boolean
+  attemptNumber    Int      @default(1) // спроба №1, №2... по цьому питанню
+  timeSpentMs      Int // час на відповідь у мілісекундах
+  pointsEarned     Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  @@index([studentId])
+  @@index([questionId])
+  @@index([createdAt])
+}
+
+// ============================================================
+// PRE/POST ТЕСТУВАННЯ (контрольний замір знань)
+// Окремо від практичних спроб — саме ці дані дають порівняння
+// "до/після" та "експериментальна/контрольна група" для висновків.
+// ============================================================
+model TestResult {
+  id          String   @id @default(cuid(2))
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id])
+  type        TestType
+  score       Int // кількість правильних відповідей
+  maxScore    Int // максимально можливий бал
+  durationMs  Int // загальний час проходження тесту
+  completedAt DateTime @default(now())
+
+  answers TestAnswer[]
+
+  @@index([studentId])
+  @@index([type])
+}
+
+enum TestType {
+  PRE_TEST
+  POST_TEST
+}
+
+model TestAnswer {
+  id               String     @id @default(cuid(2))
+  testResultId     String
+  testResult       TestResult @relation(fields: [testResultId], references: [id])
+  questionId       String
+  question         Question   @relation(fields: [questionId], references: [id])
+  selectedOptionId String?
+  selectedOption   Option?    @relation(fields: [selectedOptionId], references: [id])
+  isCorrect        Boolean
+
+  @@index([testResultId])
+}
+
+// ============================================================
+// ДОСЯГНЕННЯ (бейджи)
+// ============================================================
+model Badge {
+  id          String   @id @default(cuid(2))
+  name        String // напр. "Без помилок"
+  description String // напр. "5 правильних відповідей поспіль"
+  icon        String // emoji або назва іконки
+  criteria    String // текстовий опис умови (для довідки розробника)
+
+  students StudentBadge[]
+}
+
+model StudentBadge {
+  id        String   @id @default(cuid(2))
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  badgeId   String
+  badge     Badge    @relation(fields: [badgeId], references: [id])
+  earnedAt  DateTime @default(now())
+
+  @@unique([studentId, badgeId])
+}
+
+// ============================================================
+// СЕСІЇ (для метрики "активність/залученість")
+// Фіксує кожен вхід у застосунок — скільки разів заходив,
+// скільки часу провів. Дані для розділу "залученість" у роботі.
+// ============================================================
+model StudySession {
+  id                String    @id @default(cuid(2))
+  studentId         String
+  student           Student   @relation(fields: [studentId], references: [id])
+  startedAt         DateTime  @default(now())
+  endedAt           DateTime?
+  questionsAnswered Int       @default(0)
+
+  @@index([studentId])
+}

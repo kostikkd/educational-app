@@ -3,9 +3,6 @@ import type { Contract } from "../../generated/prisma/contract.d";
 import contractJson from "../../generated/prisma/contract.json";
 
 // Prisma 8 client singleton
-// Query API: db.orm.public.User, db.orm.public.TestResult etc.
-// Docs: https://www.prisma.io/docs/orm/reference/orm-client
-
 const globalForDb = globalThis as unknown as {
   db: ReturnType<typeof postgres<Contract>> | undefined;
 };

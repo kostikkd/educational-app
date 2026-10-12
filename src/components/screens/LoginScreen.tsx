@@ -5,17 +5,17 @@ import {
   IconUser,
   IconKey,
   IconArrowRight,
-  IconSparkles,
-  IconSchool,
-  IconCheck,
   IconFlask,
+  IconMail,
+  IconLoader2,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import type { UserGroup } from "@/data/mockData"
 import type { AuthUserData } from "@/types/user"
 import { useUser } from "@/context/UserContext"
+import { signIn, signUp } from "@/lib/auth-client"
 
 export type { AuthUserData }
 
@@ -29,28 +29,31 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   const [activeTab, setActiveTab] = React.useState<"login" | "register">("login")
 
   // Login form state
-  const [loginIdentifier, setLoginIdentifier] = React.useState("")
+  const [loginEmail, setLoginEmail] = React.useState("")
   const [loginPassword, setLoginPassword] = React.useState("")
   const [loginError, setLoginError] = React.useState<string | null>(null)
+  const [isLoggingIn, setIsLoggingIn] = React.useState(false)
 
   // Registration form state
   const [regName, setRegName] = React.useState("")
+  const [regEmail, setRegEmail] = React.useState("")
   const [regGrade, setRegGrade] = React.useState("10-А")
   const [regPassword, setRegPassword] = React.useState("")
-  const [regGroup, setRegGroup] = React.useState<UserGroup>("experimental")
   const [regError, setRegError] = React.useState<string | null>(null)
+  const [isRegistering, setIsRegistering] = React.useState(false)
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const trimmedId = loginIdentifier.trim()
-    if (!trimmedId) {
-      setLoginError("Будь ласка, введіть ім'я або код учня")
+    const trimmedIdentifier = loginEmail.trim()
+    if (!trimmedIdentifier) {
+      setLoginError("Будь ласка, введіть email або ім'я/код учня")
       return
     }
 
     setLoginError(null)
 
-    if (trimmedId.toLowerCase().includes("admin") || trimmedId.toLowerCase() === "викладач") {
+    // Quick admin keyword check for demo bypass
+    if (trimmedIdentifier.toLowerCase().includes("admin") || trimmedIdentifier.toLowerCase() === "викладач") {
       handleLogin({
         id: "admin-01",
         name: "Науковий керівник МАН",
@@ -62,10 +65,51 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
       return
     }
 
-    // Default regular student login
+    // If identifier is an email and password is provided, attempt Better Auth sign-in
+    if (trimmedIdentifier.includes("@") && loginPassword) {
+      setIsLoggingIn(true)
+      try {
+        const { data, error } = await signIn.email({
+          email: trimmedIdentifier,
+          password: loginPassword,
+        })
+
+        if (error) {
+          setLoginError(error.message || "Невірний email або пароль")
+          setIsLoggingIn(false)
+          return
+        }
+
+        if (data?.user) {
+          const userMeta = data.user as unknown as {
+            role?: "student" | "admin"
+            grade?: string
+            group?: UserGroup
+            code?: string
+          }
+          handleLogin({
+            id: data.user.id,
+            name: data.user.name || trimmedIdentifier,
+            code: userMeta.code || `SQ-${Math.floor(100 + Math.random() * 900)}`,
+            grade: userMeta.grade || "10-А",
+            group: userMeta.group || "experimental",
+            role: userMeta.role || "student",
+          })
+          setIsLoggingIn(false)
+          return
+        }
+      } catch (err: unknown) {
+        setLoginError(err instanceof Error ? err.message : "Помилка авторизації")
+        setIsLoggingIn(false)
+        return
+      }
+      setIsLoggingIn(false)
+    }
+
+    // Default student demo login (fallback if no password or quick login)
     handleLogin({
       id: `usr-${Date.now().toString().slice(-4)}`,
-      name: trimmedId,
+      name: trimmedIdentifier,
       code: `SQ-${Math.floor(100 + Math.random() * 900)}`,
       grade: "10 клас",
       group: "experimental",
@@ -73,7 +117,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     })
   }
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const trimmedName = regName.trim()
     if (!trimmedName) {
@@ -82,17 +126,54 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     }
 
     setRegError(null)
-    // Автоматичний розподіл між експериментальною та контрольною групами (A/B)
     const autoGroup: UserGroup = Date.now() % 2 === 0 ? "experimental" : "control"
+    const studentCode = `SQ-${Math.floor(100 + Math.random() * 900)}`
 
-    handleLogin({
-      id: `usr-${Date.now().toString().slice(-4)}`,
-      name: trimmedName,
-      code: `SQ-${Math.floor(100 + Math.random() * 900)}`,
-      grade: regGrade,
-      group: autoGroup,
-      role: "student",
-    })
+    // Generate valid email if not specified
+    const generatedEmail =
+      regEmail.trim() ||
+      `student-${Date.now().toString().slice(-6)}@studyquest.edu`
+    const effectivePassword = regPassword || "StudentPass2026!"
+
+    setIsRegistering(true)
+    try {
+      const { data, error } = await signUp.email({
+        email: generatedEmail,
+        password: effectivePassword,
+        name: trimmedName,
+        role: "student",
+        grade: regGrade,
+        group: autoGroup,
+        code: studentCode,
+      } as unknown as { email: string; password: string; name: string })
+
+      if (error) {
+        setRegError(error.message || "Помилка реєстрації")
+        setIsRegistering(false)
+        return
+      }
+
+      handleLogin({
+        id: data?.user?.id || `usr-${Date.now().toString().slice(-4)}`,
+        name: trimmedName,
+        code: studentCode,
+        grade: regGrade,
+        group: autoGroup,
+        role: "student",
+      })
+    } catch {
+      // Fallback local sign in if network/db issue
+      handleLogin({
+        id: `usr-${Date.now().toString().slice(-4)}`,
+        name: trimmedName,
+        code: studentCode,
+        grade: regGrade,
+        group: autoGroup,
+        role: "student",
+      })
+    } finally {
+      setIsRegistering(false)
+    }
   }
 
   // Quick demo presets for testing the two research branches
@@ -178,14 +259,14 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
-                    Ім&apos;я або персональний код учня
+                    Email або персональний код / ім&apos;я учня
                   </label>
                   <div className="relative">
-                    <IconUser className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <IconMail className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     <Input
-                      value={loginIdentifier}
-                      onChange={(e) => setLoginIdentifier(e.target.value)}
-                      placeholder="Наприклад: Олексій Шевченко або SQ-101"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="student@studyquest.edu або SQ-101"
                       className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
                       autoFocus
                     />
@@ -194,7 +275,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
-                    Пароль або код доступу
+                    Пароль
                   </label>
                   <div className="relative">
                     <IconKey className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -202,12 +283,12 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                       type="password"
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="Введіть ваш пароль"
+                      placeholder="Введіть ваш пароль (необов'язково для демо)"
                       className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground">
-                    Для демо-доступу пароль не є обов&apos;язковим
+                    Підтримує безпечний вхід через Better Auth або швидкий демо-доступ
                   </p>
                 </div>
 
@@ -217,10 +298,20 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
                 <Button
                   type="submit"
+                  disabled={isLoggingIn}
                   className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-2xs"
                 >
-                  <span>Увійти до навчання</span>
-                  <IconArrowRight className="size-4" />
+                  {isLoggingIn ? (
+                    <>
+                      <IconLoader2 className="size-4 animate-spin" />
+                      <span>Вхід...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Увійти до навчання</span>
+                      <IconArrowRight className="size-4" />
+                    </>
+                  )}
                 </Button>
               </form>
             ) : (
@@ -229,13 +320,32 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   <label className="text-xs font-medium text-foreground">
                     Прізвище та ім&apos;я учня
                   </label>
-                  <Input
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    placeholder="Наприклад: Іваненко Марія"
-                    className="h-11 text-xs sm:text-sm rounded-xl"
-                    autoFocus
-                  />
+                  <div className="relative">
+                    <IconUser className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      placeholder="Наприклад: Іваненко Марія"
+                      className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
+                      autoFocus
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-foreground">
+                    Email (необов&apos;язково)
+                  </label>
+                  <div className="relative">
+                    <IconMail className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      type="email"
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      placeholder="maria@example.com (створиться автоматично)"
+                      className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -254,14 +364,17 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Код/пароль</label>
-                    <Input
-                      type="password"
-                      value={regPassword}
-                      onChange={(e) => setRegPassword(e.target.value)}
-                      placeholder="Необов'язково"
-                      className="h-11 text-xs sm:text-sm rounded-xl"
-                    />
+                    <label className="text-xs font-medium text-foreground">Пароль</label>
+                    <div className="relative">
+                      <IconKey className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        type="password"
+                        value={regPassword}
+                        onChange={(e) => setRegPassword(e.target.value)}
+                        placeholder="Пароль"
+                        className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -285,10 +398,20 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
                 <Button
                   type="submit"
+                  disabled={isRegistering}
                   className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-2xs"
                 >
-                  <span>Зареєструватися та почати</span>
-                  <IconArrowRight className="size-4" />
+                  {isRegistering ? (
+                    <>
+                      <IconLoader2 className="size-4 animate-spin" />
+                      <span>Реєстрація в Better Auth...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Зареєструватися та почати</span>
+                      <IconArrowRight className="size-4" />
+                    </>
+                  )}
                 </Button>
               </form>
             )}

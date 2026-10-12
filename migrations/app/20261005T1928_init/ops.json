@@ -1,0 +1,1621 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Badge",
+    "label": "Create table \"Badge\"",
+    "summary": "Creates table \"Badge\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Badge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Badge\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Badge\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Badge\"",
+        "sql": "CREATE TABLE \"public\".\"Badge\" (\n  \"criteria\" text NOT NULL,\n  \"description\" text NOT NULL,\n  \"icon\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Badge\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Badge\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Option",
+    "label": "Create table \"Option\"",
+    "summary": "Creates table \"Option\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Option"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Option\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Option\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Option\"",
+        "sql": "CREATE TABLE \"public\".\"Option\" (\n  \"id\" text NOT NULL,\n  \"isCorrect\" bool DEFAULT false NOT NULL,\n  \"order\" int4 NOT NULL,\n  \"questionId\" text NOT NULL,\n  \"text\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Option\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Option\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Question",
+    "label": "Create table \"Question\"",
+    "summary": "Creates table \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Question\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Question\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Question\"",
+        "sql": "CREATE TABLE \"public\".\"Question\" (\n  \"difficulty\" text DEFAULT 'MEDIUM' NOT NULL,\n  \"explanation\" text,\n  \"id\" text NOT NULL,\n  \"isTestItem\" bool DEFAULT false NOT NULL,\n  \"order\" int4 NOT NULL,\n  \"points\" int4 DEFAULT 10 NOT NULL,\n  \"text\" text NOT NULL,\n  \"topicId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Question_difficulty_check_244bf003\" CHECK (\"difficulty\" IN ('EASY', 'MEDIUM', 'HARD'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Question\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Question\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.QuizAttempt",
+    "label": "Create table \"QuizAttempt\"",
+    "summary": "Creates table \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"QuizAttempt\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"QuizAttempt\"",
+        "sql": "CREATE TABLE \"public\".\"QuizAttempt\" (\n  \"attemptNumber\" int4 DEFAULT 1 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"isCorrect\" bool NOT NULL,\n  \"pointsEarned\" int4 DEFAULT 0 NOT NULL,\n  \"questionId\" text NOT NULL,\n  \"selectedOptionId\" text,\n  \"studentId\" text NOT NULL,\n  \"timeSpentMs\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"QuizAttempt\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Student",
+    "label": "Create table \"Student\"",
+    "summary": "Creates table \"Student\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Student\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Student\"",
+        "sql": "CREATE TABLE \"public\".\"Student\" (\n  \"bestStreak\" int4 DEFAULT 0 NOT NULL,\n  \"code\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"currentStreak\" int4 DEFAULT 0 NOT NULL,\n  \"grade\" int4 DEFAULT 10 NOT NULL,\n  \"group\" text DEFAULT 'EXPERIMENTAL' NOT NULL,\n  \"id\" text NOT NULL,\n  \"level\" int4 DEFAULT 1 NOT NULL,\n  \"totalPoints\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Student_group_check_b55269eb\" CHECK (\"group\" IN ('EXPERIMENTAL', 'CONTROL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Student\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.StudentBadge",
+    "label": "Create table \"StudentBadge\"",
+    "summary": "Creates table \"StudentBadge\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StudentBadge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StudentBadge\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudentBadge\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StudentBadge\"",
+        "sql": "CREATE TABLE \"public\".\"StudentBadge\" (\n  \"badgeId\" text NOT NULL,\n  \"earnedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"studentId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StudentBadge\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudentBadge\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.StudySession",
+    "label": "Create table \"StudySession\"",
+    "summary": "Creates table \"StudySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StudySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StudySession\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudySession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StudySession\"",
+        "sql": "CREATE TABLE \"public\".\"StudySession\" (\n  \"endedAt\" timestamptz,\n  \"id\" text NOT NULL,\n  \"questionsAnswered\" int4 DEFAULT 0 NOT NULL,\n  \"startedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"studentId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StudySession\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudySession\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.TestAnswer",
+    "label": "Create table \"TestAnswer\"",
+    "summary": "Creates table \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TestAnswer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestAnswer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TestAnswer\"",
+        "sql": "CREATE TABLE \"public\".\"TestAnswer\" (\n  \"id\" text NOT NULL,\n  \"isCorrect\" bool NOT NULL,\n  \"questionId\" text NOT NULL,\n  \"selectedOptionId\" text,\n  \"testResultId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TestAnswer\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestAnswer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.TestResult",
+    "label": "Create table \"TestResult\"",
+    "summary": "Creates table \"TestResult\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TestResult"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TestResult\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestResult\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TestResult\"",
+        "sql": "CREATE TABLE \"public\".\"TestResult\" (\n  \"completedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"durationMs\" int4 NOT NULL,\n  \"id\" text NOT NULL,\n  \"maxScore\" int4 NOT NULL,\n  \"score\" int4 NOT NULL,\n  \"studentId\" text NOT NULL,\n  \"type\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"TestResult_type_check_77fc3a4a\" CHECK (\"type\" IN ('PRE_TEST', 'POST_TEST'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TestResult\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestResult\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Topic",
+    "label": "Create table \"Topic\"",
+    "summary": "Creates table \"Topic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Topic\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Topic\"",
+        "sql": "CREATE TABLE \"public\".\"Topic\" (\n  \"id\" text NOT NULL,\n  \"order\" int4 NOT NULL,\n  \"title\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Topic\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Student.Student_code_key",
+    "label": "Add unique constraint on \"Student\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Student_code_key",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Student_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Student_code_key",
+          "public",
+          "\"public\".\"Student\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Student_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" ADD CONSTRAINT \"Student_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Student_code_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Student_code_key",
+          "public",
+          "\"public\".\"Student\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.StudentBadge.StudentBadge_studentId_badgeId_key",
+    "label": "Add unique constraint on \"StudentBadge\" (studentId, badgeId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "StudentBadge_studentId_badgeId_key",
+        "table": "StudentBadge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"StudentBadge_studentId_badgeId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudentBadge_studentId_badgeId_key",
+          "public",
+          "\"public\".\"StudentBadge\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"StudentBadge_studentId_badgeId_key\"",
+        "sql": "ALTER TABLE \"public\".\"StudentBadge\" ADD CONSTRAINT \"StudentBadge_studentId_badgeId_key\" UNIQUE (\"studentId\", \"badgeId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"StudentBadge_studentId_badgeId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudentBadge_studentId_badgeId_key",
+          "public",
+          "\"public\".\"StudentBadge\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Option.Option_questionId_idx_fdb42076",
+    "label": "Create index \"Option_questionId_idx_fdb42076\" on \"Option\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Option_questionId_idx_fdb42076",
+        "table": "Option"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Option_questionId_idx_fdb42076\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Option_questionId_idx_fdb42076\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Option_questionId_idx_fdb42076\"",
+        "sql": "CREATE INDEX \"Option_questionId_idx_fdb42076\" ON \"public\".\"Option\" (\"questionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Option_questionId_idx_fdb42076\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Option_questionId_idx_fdb42076\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Question.Question_topicId_idx_6f05808f",
+    "label": "Create index \"Question_topicId_idx_6f05808f\" on \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Question_topicId_idx_6f05808f",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Question_topicId_idx_6f05808f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Question_topicId_idx_6f05808f\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Question_topicId_idx_6f05808f\"",
+        "sql": "CREATE INDEX \"Question_topicId_idx_6f05808f\" ON \"public\".\"Question\" (\"topicId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Question_topicId_idx_6f05808f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Question_topicId_idx_6f05808f\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QuizAttempt.QuizAttempt_createdAt_idx_9575dbd7",
+    "label": "Create index \"QuizAttempt_createdAt_idx_9575dbd7\" on \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "QuizAttempt_createdAt_idx_9575dbd7",
+        "table": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"QuizAttempt_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"QuizAttempt_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"QuizAttempt_createdAt_idx_9575dbd7\" ON \"public\".\"QuizAttempt\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"QuizAttempt_createdAt_idx_9575dbd7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QuizAttempt.QuizAttempt_questionId_idx_fdb42076",
+    "label": "Create index \"QuizAttempt_questionId_idx_fdb42076\" on \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "QuizAttempt_questionId_idx_fdb42076",
+        "table": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"QuizAttempt_questionId_idx_fdb42076\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt_questionId_idx_fdb42076\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"QuizAttempt_questionId_idx_fdb42076\"",
+        "sql": "CREATE INDEX \"QuizAttempt_questionId_idx_fdb42076\" ON \"public\".\"QuizAttempt\" (\"questionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"QuizAttempt_questionId_idx_fdb42076\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt_questionId_idx_fdb42076\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QuizAttempt.QuizAttempt_selectedOptionId_idx_945b4851",
+    "label": "Create index \"QuizAttempt_selectedOptionId_idx_945b4851\" on \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "QuizAttempt_selectedOptionId_idx_945b4851",
+        "table": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"QuizAttempt_selectedOptionId_idx_945b4851\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt_selectedOptionId_idx_945b4851\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"QuizAttempt_selectedOptionId_idx_945b4851\"",
+        "sql": "CREATE INDEX \"QuizAttempt_selectedOptionId_idx_945b4851\" ON \"public\".\"QuizAttempt\" (\"selectedOptionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"QuizAttempt_selectedOptionId_idx_945b4851\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt_selectedOptionId_idx_945b4851\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QuizAttempt.QuizAttempt_studentId_idx_bf255322",
+    "label": "Create index \"QuizAttempt_studentId_idx_bf255322\" on \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "QuizAttempt_studentId_idx_bf255322",
+        "table": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"QuizAttempt_studentId_idx_bf255322\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt_studentId_idx_bf255322\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"QuizAttempt_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"QuizAttempt_studentId_idx_bf255322\" ON \"public\".\"QuizAttempt\" (\"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"QuizAttempt_studentId_idx_bf255322\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizAttempt_studentId_idx_bf255322\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Student.Student_group_idx_c7ec2205",
+    "label": "Create index \"Student_group_idx_c7ec2205\" on \"Student\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Student_group_idx_c7ec2205",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Student_group_idx_c7ec2205\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student_group_idx_c7ec2205\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Student_group_idx_c7ec2205\"",
+        "sql": "CREATE INDEX \"Student_group_idx_c7ec2205\" ON \"public\".\"Student\" (\"group\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Student_group_idx_c7ec2205\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student_group_idx_c7ec2205\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StudentBadge.StudentBadge_badgeId_idx_e78e6f52",
+    "label": "Create index \"StudentBadge_badgeId_idx_e78e6f52\" on \"StudentBadge\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StudentBadge_badgeId_idx_e78e6f52",
+        "table": "StudentBadge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StudentBadge_badgeId_idx_e78e6f52\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudentBadge_badgeId_idx_e78e6f52\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StudentBadge_badgeId_idx_e78e6f52\"",
+        "sql": "CREATE INDEX \"StudentBadge_badgeId_idx_e78e6f52\" ON \"public\".\"StudentBadge\" (\"badgeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StudentBadge_badgeId_idx_e78e6f52\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudentBadge_badgeId_idx_e78e6f52\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StudentBadge.StudentBadge_studentId_idx_bf255322",
+    "label": "Create index \"StudentBadge_studentId_idx_bf255322\" on \"StudentBadge\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StudentBadge_studentId_idx_bf255322",
+        "table": "StudentBadge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StudentBadge_studentId_idx_bf255322\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudentBadge_studentId_idx_bf255322\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StudentBadge_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"StudentBadge_studentId_idx_bf255322\" ON \"public\".\"StudentBadge\" (\"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StudentBadge_studentId_idx_bf255322\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudentBadge_studentId_idx_bf255322\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StudySession.StudySession_studentId_idx_bf255322",
+    "label": "Create index \"StudySession_studentId_idx_bf255322\" on \"StudySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StudySession_studentId_idx_bf255322",
+        "table": "StudySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StudySession_studentId_idx_bf255322\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudySession_studentId_idx_bf255322\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StudySession_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"StudySession_studentId_idx_bf255322\" ON \"public\".\"StudySession\" (\"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StudySession_studentId_idx_bf255322\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudySession_studentId_idx_bf255322\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TestAnswer.TestAnswer_questionId_idx_fdb42076",
+    "label": "Create index \"TestAnswer_questionId_idx_fdb42076\" on \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TestAnswer_questionId_idx_fdb42076",
+        "table": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TestAnswer_questionId_idx_fdb42076\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestAnswer_questionId_idx_fdb42076\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TestAnswer_questionId_idx_fdb42076\"",
+        "sql": "CREATE INDEX \"TestAnswer_questionId_idx_fdb42076\" ON \"public\".\"TestAnswer\" (\"questionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TestAnswer_questionId_idx_fdb42076\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestAnswer_questionId_idx_fdb42076\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TestAnswer.TestAnswer_selectedOptionId_idx_945b4851",
+    "label": "Create index \"TestAnswer_selectedOptionId_idx_945b4851\" on \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TestAnswer_selectedOptionId_idx_945b4851",
+        "table": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TestAnswer_selectedOptionId_idx_945b4851\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestAnswer_selectedOptionId_idx_945b4851\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TestAnswer_selectedOptionId_idx_945b4851\"",
+        "sql": "CREATE INDEX \"TestAnswer_selectedOptionId_idx_945b4851\" ON \"public\".\"TestAnswer\" (\"selectedOptionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TestAnswer_selectedOptionId_idx_945b4851\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestAnswer_selectedOptionId_idx_945b4851\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TestAnswer.TestAnswer_testResultId_idx_5830e6b6",
+    "label": "Create index \"TestAnswer_testResultId_idx_5830e6b6\" on \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TestAnswer_testResultId_idx_5830e6b6",
+        "table": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TestAnswer_testResultId_idx_5830e6b6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestAnswer_testResultId_idx_5830e6b6\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TestAnswer_testResultId_idx_5830e6b6\"",
+        "sql": "CREATE INDEX \"TestAnswer_testResultId_idx_5830e6b6\" ON \"public\".\"TestAnswer\" (\"testResultId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TestAnswer_testResultId_idx_5830e6b6\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestAnswer_testResultId_idx_5830e6b6\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TestResult.TestResult_studentId_idx_bf255322",
+    "label": "Create index \"TestResult_studentId_idx_bf255322\" on \"TestResult\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TestResult_studentId_idx_bf255322",
+        "table": "TestResult"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TestResult_studentId_idx_bf255322\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestResult_studentId_idx_bf255322\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TestResult_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"TestResult_studentId_idx_bf255322\" ON \"public\".\"TestResult\" (\"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TestResult_studentId_idx_bf255322\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestResult_studentId_idx_bf255322\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TestResult.TestResult_type_idx_b6b604ea",
+    "label": "Create index \"TestResult_type_idx_b6b604ea\" on \"TestResult\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TestResult_type_idx_b6b604ea",
+        "table": "TestResult"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TestResult_type_idx_b6b604ea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestResult_type_idx_b6b604ea\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TestResult_type_idx_b6b604ea\"",
+        "sql": "CREATE INDEX \"TestResult_type_idx_b6b604ea\" ON \"public\".\"TestResult\" (\"type\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TestResult_type_idx_b6b604ea\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TestResult_type_idx_b6b604ea\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Topic.Topic_order_idx_0202ea31",
+    "label": "Create index \"Topic_order_idx_0202ea31\" on \"Topic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Topic_order_idx_0202ea31",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Topic_order_idx_0202ea31\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_order_idx_0202ea31\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Topic_order_idx_0202ea31\"",
+        "sql": "CREATE INDEX \"Topic_order_idx_0202ea31\" ON \"public\".\"Topic\" (\"order\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Topic_order_idx_0202ea31\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Topic_order_idx_0202ea31\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Option.Option_questionId_fkey",
+    "label": "Add foreign key \"Option_questionId_fkey\" on \"Option\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Option_questionId_fkey",
+        "table": "Option"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Option_questionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Option_questionId_fkey",
+          "public",
+          "\"public\".\"Option\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Option_questionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Option\"\nADD CONSTRAINT \"Option_questionId_fkey\"\nFOREIGN KEY (\"questionId\")\nREFERENCES \"public\".\"Question\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Option_questionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Option_questionId_fkey",
+          "public",
+          "\"public\".\"Option\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Question.Question_topicId_fkey",
+    "label": "Add foreign key \"Question_topicId_fkey\" on \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Question_topicId_fkey",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Question_topicId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_topicId_fkey",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Question_topicId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Question\"\nADD CONSTRAINT \"Question_topicId_fkey\"\nFOREIGN KEY (\"topicId\")\nREFERENCES \"public\".\"Topic\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Question_topicId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_topicId_fkey",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.QuizAttempt.QuizAttempt_studentId_fkey",
+    "label": "Add foreign key \"QuizAttempt_studentId_fkey\" on \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "QuizAttempt_studentId_fkey",
+        "table": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"QuizAttempt_studentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuizAttempt_studentId_fkey",
+          "public",
+          "\"public\".\"QuizAttempt\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"QuizAttempt_studentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"QuizAttempt\"\nADD CONSTRAINT \"QuizAttempt_studentId_fkey\"\nFOREIGN KEY (\"studentId\")\nREFERENCES \"public\".\"Student\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"QuizAttempt_studentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuizAttempt_studentId_fkey",
+          "public",
+          "\"public\".\"QuizAttempt\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.QuizAttempt.QuizAttempt_questionId_fkey",
+    "label": "Add foreign key \"QuizAttempt_questionId_fkey\" on \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "QuizAttempt_questionId_fkey",
+        "table": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"QuizAttempt_questionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuizAttempt_questionId_fkey",
+          "public",
+          "\"public\".\"QuizAttempt\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"QuizAttempt_questionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"QuizAttempt\"\nADD CONSTRAINT \"QuizAttempt_questionId_fkey\"\nFOREIGN KEY (\"questionId\")\nREFERENCES \"public\".\"Question\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"QuizAttempt_questionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuizAttempt_questionId_fkey",
+          "public",
+          "\"public\".\"QuizAttempt\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.QuizAttempt.QuizAttempt_selectedOptionId_fkey",
+    "label": "Add foreign key \"QuizAttempt_selectedOptionId_fkey\" on \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "QuizAttempt_selectedOptionId_fkey",
+        "table": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"QuizAttempt_selectedOptionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuizAttempt_selectedOptionId_fkey",
+          "public",
+          "\"public\".\"QuizAttempt\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"QuizAttempt_selectedOptionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"QuizAttempt\"\nADD CONSTRAINT \"QuizAttempt_selectedOptionId_fkey\"\nFOREIGN KEY (\"selectedOptionId\")\nREFERENCES \"public\".\"Option\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"QuizAttempt_selectedOptionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuizAttempt_selectedOptionId_fkey",
+          "public",
+          "\"public\".\"QuizAttempt\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StudentBadge.StudentBadge_studentId_fkey",
+    "label": "Add foreign key \"StudentBadge_studentId_fkey\" on \"StudentBadge\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StudentBadge_studentId_fkey",
+        "table": "StudentBadge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StudentBadge_studentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudentBadge_studentId_fkey",
+          "public",
+          "\"public\".\"StudentBadge\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StudentBadge_studentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StudentBadge\"\nADD CONSTRAINT \"StudentBadge_studentId_fkey\"\nFOREIGN KEY (\"studentId\")\nREFERENCES \"public\".\"Student\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StudentBadge_studentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudentBadge_studentId_fkey",
+          "public",
+          "\"public\".\"StudentBadge\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StudentBadge.StudentBadge_badgeId_fkey",
+    "label": "Add foreign key \"StudentBadge_badgeId_fkey\" on \"StudentBadge\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StudentBadge_badgeId_fkey",
+        "table": "StudentBadge"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StudentBadge_badgeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudentBadge_badgeId_fkey",
+          "public",
+          "\"public\".\"StudentBadge\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StudentBadge_badgeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StudentBadge\"\nADD CONSTRAINT \"StudentBadge_badgeId_fkey\"\nFOREIGN KEY (\"badgeId\")\nREFERENCES \"public\".\"Badge\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StudentBadge_badgeId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudentBadge_badgeId_fkey",
+          "public",
+          "\"public\".\"StudentBadge\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StudySession.StudySession_studentId_fkey",
+    "label": "Add foreign key \"StudySession_studentId_fkey\" on \"StudySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StudySession_studentId_fkey",
+        "table": "StudySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StudySession_studentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudySession_studentId_fkey",
+          "public",
+          "\"public\".\"StudySession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StudySession_studentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StudySession\"\nADD CONSTRAINT \"StudySession_studentId_fkey\"\nFOREIGN KEY (\"studentId\")\nREFERENCES \"public\".\"Student\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StudySession_studentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudySession_studentId_fkey",
+          "public",
+          "\"public\".\"StudySession\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TestAnswer.TestAnswer_testResultId_fkey",
+    "label": "Add foreign key \"TestAnswer_testResultId_fkey\" on \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TestAnswer_testResultId_fkey",
+        "table": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TestAnswer_testResultId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TestAnswer_testResultId_fkey",
+          "public",
+          "\"public\".\"TestAnswer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TestAnswer_testResultId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TestAnswer\"\nADD CONSTRAINT \"TestAnswer_testResultId_fkey\"\nFOREIGN KEY (\"testResultId\")\nREFERENCES \"public\".\"TestResult\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TestAnswer_testResultId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TestAnswer_testResultId_fkey",
+          "public",
+          "\"public\".\"TestAnswer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TestAnswer.TestAnswer_questionId_fkey",
+    "label": "Add foreign key \"TestAnswer_questionId_fkey\" on \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TestAnswer_questionId_fkey",
+        "table": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TestAnswer_questionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TestAnswer_questionId_fkey",
+          "public",
+          "\"public\".\"TestAnswer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TestAnswer_questionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TestAnswer\"\nADD CONSTRAINT \"TestAnswer_questionId_fkey\"\nFOREIGN KEY (\"questionId\")\nREFERENCES \"public\".\"Question\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TestAnswer_questionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TestAnswer_questionId_fkey",
+          "public",
+          "\"public\".\"TestAnswer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TestAnswer.TestAnswer_selectedOptionId_fkey",
+    "label": "Add foreign key \"TestAnswer_selectedOptionId_fkey\" on \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TestAnswer_selectedOptionId_fkey",
+        "table": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TestAnswer_selectedOptionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TestAnswer_selectedOptionId_fkey",
+          "public",
+          "\"public\".\"TestAnswer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TestAnswer_selectedOptionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TestAnswer\"\nADD CONSTRAINT \"TestAnswer_selectedOptionId_fkey\"\nFOREIGN KEY (\"selectedOptionId\")\nREFERENCES \"public\".\"Option\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TestAnswer_selectedOptionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TestAnswer_selectedOptionId_fkey",
+          "public",
+          "\"public\".\"TestAnswer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TestResult.TestResult_studentId_fkey",
+    "label": "Add foreign key \"TestResult_studentId_fkey\" on \"TestResult\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TestResult_studentId_fkey",
+        "table": "TestResult"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TestResult_studentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TestResult_studentId_fkey",
+          "public",
+          "\"public\".\"TestResult\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TestResult_studentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TestResult\"\nADD CONSTRAINT \"TestResult_studentId_fkey\"\nFOREIGN KEY (\"studentId\")\nREFERENCES \"public\".\"Student\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TestResult_studentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TestResult_studentId_fkey",
+          "public",
+          "\"public\".\"TestResult\""
+        ]
+      }
+    ]
+  }
+]

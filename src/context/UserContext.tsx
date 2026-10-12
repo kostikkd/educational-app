@@ -4,6 +4,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import type { UserGroup, StudyStage } from "@/data/mockData"
 import type { AuthUserData } from "@/types/user"
+import { authClient, useSession } from "@/lib/auth-client"
 
 interface UserContextType {
   isAuthenticated: boolean
@@ -35,6 +36,8 @@ const UserContext = React.createContext<UserContextType | undefined>(undefined)
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
+  const { data: sessionData, isPending } = useSession()
+
   const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(true)
   const [userName, setUserName] = React.useState<string>("Олександр Ш.")
   const [userCode, setUserCode] = React.useState<string>("SQ-101")
@@ -48,6 +51,26 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [userStreak, setUserStreak] = React.useState<number>(1)
   const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
+
+  // Sync state when Better Auth session is loaded
+  React.useEffect(() => {
+    if (!isPending && sessionData?.user) {
+      const u = sessionData.user as unknown as {
+        name?: string
+        email?: string
+        role?: "student" | "admin"
+        grade?: string
+        group?: UserGroup
+        code?: string
+      }
+      setIsAuthenticated(true)
+      if (u.name) setUserName(u.name)
+      if (u.code) setUserCode(u.code)
+      if (u.grade) setUserGrade(u.grade)
+      if (u.group) setUserGroup(u.group)
+      if (u.role) setRole(u.role)
+    }
+  }, [sessionData, isPending])
 
   const showToast = React.useCallback((msg: string) => {
     setToastMessage(msg)
@@ -91,7 +114,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     [router, showToast]
   )
 
-  const logout = React.useCallback(() => {
+  const logout = React.useCallback(async () => {
+    try {
+      await authClient.signOut()
+    } catch {
+      // ignore
+    }
     setIsAuthenticated(false)
     setUserName("Гість")
     setUserCode("")
