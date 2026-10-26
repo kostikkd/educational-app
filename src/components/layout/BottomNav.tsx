@@ -13,13 +13,14 @@ import { useUser } from "@/context/UserContext"
 
 export function BottomNav() {
   const pathname = usePathname()
-  const { userStreak, userGroup, isAuthenticated } = useUser()
+  const { userStreak, userGroup, role, isAuthenticated } = useUser()
 
   if (!isAuthenticated || pathname === "/login") {
     return null
   }
 
   const isGamified = userGroup === "experimental"
+  const isTeacher = role === "admin"
 
   const items: {
     href: string
@@ -28,25 +29,25 @@ export function BottomNav() {
     badge?: string | number
   }[] = [
     {
+      href: "/",
+      label: "Головна",
+      icon: IconLayoutDashboard,
+    },
+    {
       href: "/courses",
-      label: "Курси",
+      label: "Навчання",
       icon: IconBook,
     },
     {
       href: "/study",
-      label: "Навчання",
+      label: "Практика",
       icon: IconCheckbox,
       badge: isGamified && userStreak > 0 ? `🔥${userStreak}` : undefined,
     },
     {
-      href: "/profile",
-      label: "Профіль",
-      icon: IconUser,
-    },
-    {
-      href: "/admin",
-      label: "Панель",
-      icon: IconLayoutDashboard,
+      href: isTeacher ? "/admin" : "/profile",
+      label: isTeacher ? "Панель" : "Кабінет",
+      icon: isTeacher ? IconLayoutDashboard : IconUser,
     },
   ]
 

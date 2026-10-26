@@ -15,44 +15,55 @@ import { useUser } from "@/context/UserContext"
 
 export function LeftSidebar() {
   const pathname = usePathname()
-  const { userName, userCode, userGroup, logout } = useUser()
+  const { userName, userCode, userGroup, role, logout } = useUser()
 
   const initial = (userName[0] || "U").toUpperCase()
   const isGamified = userGroup === "experimental"
+  const isTeacher = role === "admin"
 
   const mainNav: {
     href: string
     label: string
     icon: React.ComponentType<{ className?: string }>
     badge?: string
+    teacherOnly?: boolean
   }[] = [
     {
-      href: "/courses",
-      label: "Курси",
-      icon: IconBook,
-      badge: "МАН",
-    },
-    {
-      href: "/study",
-      label: "Навчання",
-      icon: IconCheckbox,
+      href: "/",
+      label: "Головна",
+      icon: IconLayoutDashboard,
     },
     {
       href: "/profile",
-      label: "Профіль",
+      label: "Кабінет",
       icon: IconUser,
     },
     {
-      href: "/leaderboard",
-      label: "Рейтинг",
-      icon: IconTrophy,
+      href: "/courses",
+      label: "Навчання",
+      icon: IconBook,
     },
     {
-      href: "/admin",
-      label: "Панель викладача",
-      icon: IconLayoutDashboard,
-      badge: "CSV",
+      href: "/study",
+      label: "Практика",
+      icon: IconCheckbox,
     },
+    {
+      href: "/leaderboard",
+      label: "Результати",
+      icon: IconTrophy,
+    },
+    ...(isTeacher
+      ? [
+          {
+            href: "/admin",
+            label: "Панель викладача",
+            icon: IconLayoutDashboard,
+            badge: "CSV",
+            teacherOnly: true,
+          },
+        ]
+      : []),
   ]
 
   return (
@@ -60,9 +71,27 @@ export function LeftSidebar() {
       {/* Navigation Groups */}
       <div className="space-y-6">
         <div>
-          <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Навігація
-          </p>
+          <Link href="/" className="flex items-center gap-2.5 px-3 mb-5 group">
+            <div className="flex size-7 items-center justify-center rounded-lg bg-[#154D3F] text-white">
+              <svg
+                className="size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="2" y="6" width="20" height="12" rx="4" />
+                <path d="M6 12h4m-2-2v4" />
+                <line x1="15" y1="11" x2="15.01" y2="11" />
+                <line x1="18" y1="13" x2="18.01" y2="13" />
+              </svg>
+            </div>
+            <span className="font-bold text-foreground text-sm tracking-tight group-hover:text-primary transition-colors">
+              GameLearning
+            </span>
+          </Link>
 
           <div className="space-y-1">
             {mainNav.map((item) => {
@@ -75,7 +104,7 @@ export function LeftSidebar() {
                   href={item.href}
                   className={`w-full group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 ${
                     isActive
-                      ? "bg-foreground text-background font-semibold shadow-xs"
+                      ? "bg-primary/10 text-primary font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   }`}
                 >

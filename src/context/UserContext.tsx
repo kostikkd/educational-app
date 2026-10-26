@@ -52,6 +52,23 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
 
+  // Initialize theme from localStorage / system preference on mount
+  React.useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem("gamelearning-theme")
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+      if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+        setIsDarkMode(true)
+        document.documentElement.classList.add("dark")
+      } else {
+        setIsDarkMode(false)
+        document.documentElement.classList.remove("dark")
+      }
+    } catch {
+      // ignore SSR/storage error
+    }
+  }, [])
+
   // Sync state when Better Auth session is loaded
   React.useEffect(() => {
     if (!isPending && sessionData?.user) {
@@ -82,8 +99,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       const next = !prev
       if (next) {
         document.documentElement.classList.add("dark")
+        try {
+          localStorage.setItem("gamelearning-theme", "dark")
+        } catch {}
       } else {
         document.documentElement.classList.remove("dark")
+        try {
+          localStorage.setItem("gamelearning-theme", "light")
+        } catch {}
       }
       return next
     })

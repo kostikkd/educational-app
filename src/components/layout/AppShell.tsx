@@ -11,8 +11,13 @@ import { IconCheck } from "@tabler/icons-react"
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { isAuthenticated, toastMessage } = useUser()
+  const isLandingPage = pathname === "/"
   const isLoginPage = pathname === "/login"
-  const isUserLoggedIn = isAuthenticated && !isLoginPage
+  const isUserLoggedIn = isAuthenticated && !isLoginPage && !isLandingPage
+
+  if (isLandingPage) {
+    return <main className="min-h-screen bg-background text-foreground">{children}</main>
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-foreground/10 font-sans transition-colors overflow-x-hidden">
