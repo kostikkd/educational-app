@@ -37,7 +37,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   // Registration form state
   const [regName, setRegName] = React.useState("")
   const [regEmail, setRegEmail] = React.useState("")
-  const [regGrade, setRegGrade] = React.useState("10-А")
+  const [regGrade, setRegGrade] = React.useState("11-А")
   const [regPassword, setRegPassword] = React.useState("")
   const [regError, setRegError] = React.useState<string | null>(null)
   const [isRegistering, setIsRegistering] = React.useState(false)
@@ -120,26 +120,50 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const trimmedName = regName.trim()
+    const trimmedEmail = regEmail.trim()
+    const trimmedPassword = regPassword.trim()
+
     if (!trimmedName) {
       setRegError("Вкажіть прізвище та ім'я учня")
       return
     }
 
-    setRegError(null)
-    const autoGroup: UserGroup = Date.now() % 2 === 0 ? "experimental" : "control"
-    const studentCode = `SQ-${Math.floor(100 + Math.random() * 900)}`
+    if (!trimmedEmail) {
+      setRegError("Електронна пошта є обов'язковою для реєстрації")
+      return
+    }
 
-    // Generate valid email if not specified
-    const generatedEmail =
-      regEmail.trim() ||
-      `student-${Date.now().toString().slice(-6)}@studyquest.edu`
-    const effectivePassword = regPassword || "StudentPass2026!"
+    // Email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(trimmedEmail)) {
+      setRegError("Будь ласка, введіть коректну адресу електронної пошти")
+      return
+    }
+
+    if (!trimmedPassword || trimmedPassword.length < 6) {
+      setRegError("Пароль повинен містити щонайменше 6 символів")
+      return
+    }
+
+    setRegError(null)
+    
+    // Balanced automatic A/B group allocation (Experimental vs Control)
+    let autoGroup: UserGroup = "experimental"
+    try {
+      const storedLastGroup = localStorage.getItem("gamelearning_last_assigned_group")
+      autoGroup = storedLastGroup === "experimental" ? "control" : "experimental"
+      localStorage.setItem("gamelearning_last_assigned_group", autoGroup)
+    } catch {
+      autoGroup = Math.random() < 0.5 ? "experimental" : "control"
+    }
+
+    const studentCode = `SQ-${Math.floor(100 + Math.random() * 900)}`
 
     setIsRegistering(true)
     try {
       const { data, error } = await signUp.email({
-        email: generatedEmail,
-        password: effectivePassword,
+        email: trimmedEmail,
+        password: trimmedPassword,
         name: trimmedName,
         role: "student",
         grade: regGrade,
@@ -334,15 +358,16 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
-                    Email (необов&apos;язково)
+                    Email <span className="text-destructive">*</span>
                   </label>
                   <div className="relative">
                     <IconMail className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       type="email"
+                      required
                       value={regEmail}
                       onChange={(e) => setRegEmail(e.target.value)}
-                      placeholder="maria@example.com (створиться автоматично)"
+                      placeholder="student@example.com"
                       className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
                     />
                   </div>
@@ -350,28 +375,34 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Клас</label>
+                    <label className="text-xs font-medium text-foreground">
+                      Клас <span className="text-destructive">*</span>
+                    </label>
                     <select
                       value={regGrade}
                       onChange={(e) => setRegGrade(e.target.value)}
-                      className="w-full h-11 px-3 rounded-xl border border-input bg-card text-foreground text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="w-full h-11 px-3 rounded-xl border border-input bg-card text-foreground text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring font-medium"
                     >
-                      <option value="10-А">10-А клас</option>
-                      <option value="10-Б">10-Б клас</option>
                       <option value="11-А">11-А клас</option>
                       <option value="11-Б">11-Б клас</option>
+                      <option value="11-В">11-В клас</option>
+                      <option value="11-Г">11-Г клас</option>
+                      <option value="11-Д">11-Д клас</option>
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Пароль</label>
+                    <label className="text-xs font-medium text-foreground">
+                      Пароль <span className="text-destructive">*</span>
+                    </label>
                     <div className="relative">
                       <IconKey className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         type="password"
+                        required
                         value={regPassword}
                         onChange={(e) => setRegPassword(e.target.value)}
-                        placeholder="Пароль"
+                        placeholder="Мінімум 6 символів"
                         className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
                       />
                     </div>

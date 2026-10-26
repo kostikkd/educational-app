@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'99cb7bedc3d33b2bbbf296713b2aae8a42f7c753faec385c5eace53dc6c4e31e'>;
+  StorageHashBase<'c8e156e655c1a4f23fc120e9e8154b3ee95ee65bff660f7e582fbbc6e97beb19'>;
 export type ExecutionHash =
-  ExecutionHashBase<'5432926a6ed0d6822d9f52b03c75ec0cd79f9e7500a3c20c8033e0bd587c5cbc'>;
+  ExecutionHashBase<'91149e5be98bc169d192056c896918a7bbd1b92876ef5c055135c52eff3b90a2'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -290,11 +290,12 @@ export type FieldOutputTypes = {
       readonly code: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly currentStreak: CodecTypes['pg/int4@1']['output'];
-      readonly grade: CodecTypes['pg/int4@1']['output'];
+      readonly grade: CodecTypes['pg/text@1']['output'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly level: CodecTypes['pg/int4@1']['output'];
       readonly totalPoints: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly StudentBadge: {
       readonly badgeId: CodecTypes['pg/text@1']['output'];
@@ -329,6 +330,13 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly order: CodecTypes['pg/int4@1']['output'];
       readonly title: CodecTypes['pg/text@1']['output'];
+    };
+    readonly User: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly email: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly role: CodecTypes['pg/text@1']['output'];
     };
   };
 };
@@ -374,11 +382,12 @@ export type FieldInputTypes = {
       readonly code: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly currentStreak: CodecTypes['pg/int4@1']['input'];
-      readonly grade: CodecTypes['pg/int4@1']['input'];
+      readonly grade: CodecTypes['pg/text@1']['input'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly level: CodecTypes['pg/int4@1']['input'];
       readonly totalPoints: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly StudentBadge: {
       readonly badgeId: CodecTypes['pg/text@1']['input'];
@@ -413,6 +422,13 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly order: CodecTypes['pg/int4@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
+    };
+    readonly User: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly email: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly role: CodecTypes['pg/text@1']['input'];
     };
   };
 };
@@ -458,11 +474,12 @@ export type StorageColumnTypes = {
       readonly code: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly currentStreak: CodecTypes['pg/int4@1']['output'];
-      readonly grade: CodecTypes['pg/int4@1']['output'];
+      readonly grade: CodecTypes['pg/text@1']['output'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly level: CodecTypes['pg/int4@1']['output'];
       readonly totalPoints: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly StudentBadge: {
       readonly badgeId: CodecTypes['pg/text@1']['output'];
@@ -497,6 +514,13 @@ export type StorageColumnTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly order: CodecTypes['pg/int4@1']['output'];
       readonly title: CodecTypes['pg/text@1']['output'];
+    };
+    readonly User: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly email: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly role: CodecTypes['pg/text@1']['output'];
     };
   };
 };
@@ -542,11 +566,12 @@ export type StorageColumnInputTypes = {
       readonly code: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly currentStreak: CodecTypes['pg/int4@1']['input'];
-      readonly grade: CodecTypes['pg/int4@1']['input'];
+      readonly grade: CodecTypes['pg/text@1']['input'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly level: CodecTypes['pg/int4@1']['input'];
       readonly totalPoints: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly StudentBadge: {
       readonly badgeId: CodecTypes['pg/text@1']['input'];
@@ -581,6 +606,13 @@ export type StorageColumnInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly order: CodecTypes['pg/int4@1']['input'];
       readonly title: CodecTypes['pg/text@1']['input'];
+    };
+    readonly User: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly email: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly role: CodecTypes['pg/text@1']['input'];
     };
   };
 };
@@ -641,16 +673,18 @@ export namespace Models {
     code: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     currentStreak: CodecTypes['pg/int4@1']['output'];
-    grade: CodecTypes['pg/int4@1']['output'];
+    grade: CodecTypes['pg/text@1']['output'];
     group: 'EXPERIMENTAL' | 'CONTROL';
     id: CodecTypes['pg/text@1']['output'];
     level: CodecTypes['pg/int4@1']['output'];
     totalPoints: CodecTypes['pg/int4@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'] | null;
     attempts: public_QuizAttempt[];
     badges: public_StudentBadge[];
     sessions: public_StudySession[];
     testResults: public_TestResult[];
-    readonly [RelationKeys]?: 'attempts' | 'badges' | 'sessions' | 'testResults';
+    user: public_User | null;
+    readonly [RelationKeys]?: 'attempts' | 'badges' | 'sessions' | 'testResults' | 'user';
   };
   export type public_StudentBadge = {
     badgeId: CodecTypes['pg/text@1']['output'];
@@ -700,6 +734,15 @@ export namespace Models {
     questions: public_Question[];
     readonly [RelationKeys]?: 'questions';
   };
+  export type public_User = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    email: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    name: CodecTypes['pg/text@1']['output'];
+    role: CodecTypes['pg/text@1']['output'];
+    student: public_Student | null;
+    readonly [RelationKeys]?: 'student';
+  };
 }
 
 export declare const models: {
@@ -714,6 +757,7 @@ export declare const models: {
     TestAnswer: Models.public_TestAnswer;
     TestResult: Models.public_TestResult;
     Topic: Models.public_Topic;
+    User: Models.public_User;
   };
 };
 
@@ -1061,12 +1105,12 @@ type ContractBase = Omit<
                   };
                 };
                 readonly grade: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', '11-А'>;
                   };
                 };
                 readonly group: {
@@ -1101,9 +1145,17 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
                 };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['code'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['userId'] },
+                { readonly columns: readonly ['code'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'Student_group_idx_c7ec2205';
@@ -1112,7 +1164,20 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Student';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly StudentBadge: {
               columns: {
@@ -1428,6 +1493,44 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly User: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly email: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly name: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly role: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'student'>;
+                  };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
           };
           readonly valueSet: {
             readonly Difficulty: {
@@ -1478,6 +1581,7 @@ type ContractBase = Omit<
       readonly model: 'TestResult';
     };
     readonly Topic: { readonly namespace: 'public' & NamespaceId; readonly model: 'Topic' };
+    readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -1818,7 +1922,7 @@ type ContractBase = Omit<
               };
               readonly grade: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly group: {
                 readonly nullable: false;
@@ -1835,6 +1939,10 @@ type ContractBase = Omit<
               readonly totalPoints: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
@@ -1882,6 +1990,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['studentId'];
                 };
               };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Student';
@@ -1896,6 +2013,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly level: { readonly column: 'level' };
                 readonly totalPoints: { readonly column: 'totalPoints' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -2197,6 +2315,58 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly User: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly role: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly student: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Student';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'User';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly role: { readonly column: 'role' };
+              };
+            };
+          };
         };
         readonly enum: {
           readonly Difficulty: {
@@ -2326,6 +2496,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Topic';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'User';
             readonly field: 'id';
             readonly namespace: 'public';
           };

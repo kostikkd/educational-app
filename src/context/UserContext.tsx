@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation"
 import type { UserGroup, StudyStage } from "@/data/mockData"
 import type { AuthUserData } from "@/types/user"
 import { authClient, useSession } from "@/lib/auth-client"
+import { setCookie, getCookie, removeCookie } from "@/lib/cookies"
+
+const USER_COOKIE_KEY = "gamelearning_user"
 
 interface UserContextType {
   isAuthenticated: boolean
@@ -38,10 +41,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { data: sessionData, isPending } = useSession()
 
-  const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(true)
-  const [userName, setUserName] = React.useState<string>("Олександр Ш.")
-  const [userCode, setUserCode] = React.useState<string>("SQ-101")
-  const [userGrade, setUserGrade] = React.useState<string>("10-А клас")
+  const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(false)
+  const [userName, setUserName] = React.useState<string>("")
+  const [userCode, setUserCode] = React.useState<string>("")
+  const [userGrade, setUserGrade] = React.useState<string>("11-А")
   const [userGroup, setUserGroup] = React.useState<UserGroup>("experimental")
   const [role, setRole] = React.useState<"student" | "admin">("student")
   const [currentStage, setCurrentStageState] = React.useState<StudyStage>("courses")
@@ -52,7 +55,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
 
-  // Initialize theme from localStorage / system preference on mount
+  // Initialize theme & load stored user from Cookies on mount
   React.useEffect(() => {
     try {
       const savedTheme = localStorage.getItem("gamelearning-theme")
@@ -64,8 +67,20 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         setIsDarkMode(false)
         document.documentElement.classList.remove("dark")
       }
+
+      // Check cookie for saved session
+      const savedUserJson = getCookie(USER_COOKIE_KEY)
+      if (savedUserJson) {
+        const u = JSON.parse(savedUserJson) as AuthUserData
+        setIsAuthenticated(true)
+        setUserName(u.name || "Учень")
+        setUserCode(u.code || "")
+        setUserGrade(u.grade || "10-А")
+        setUserGroup(u.group || "experimental")
+        setRole(u.role || "student")
+      }
     } catch {
-      // ignore SSR/storage error
+      // ignore parsing error
     }
   }, [])
 
@@ -80,12 +95,23 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         group?: UserGroup
         code?: string
       }
+      const authUser: AuthUserData = {
+        id: sessionData.user.id,
+        name: u.name || "Учень",
+        code: u.code || `SQ-${Math.floor(100 + Math.random() * 900)}`,
+        grade: u.grade || "10-А",
+        group: u.group || "experimental",
+        role: u.role || "student",
+      }
       setIsAuthenticated(true)
-      if (u.name) setUserName(u.name)
-      if (u.code) setUserCode(u.code)
-      if (u.grade) setUserGrade(u.grade)
-      if (u.group) setUserGroup(u.group)
-      if (u.role) setRole(u.role)
+      setUserName(authUser.name)
+      setUserCode(authUser.code)
+      setUserGrade(authUser.grade)
+      setUserGroup(authUser.group)
+      setRole(authUser.role)
+
+      // Save cookie
+      setCookie(USER_COOKIE_KEY, JSON.stringify(authUser), 30)
     }
   }, [sessionData, isPending])
 
@@ -121,6 +147,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setUserGroup(userData.group)
       setRole(userData.role)
 
+      // Persist user in cookies (30 days)
+      setCookie(USER_COOKIE_KEY, JSON.stringify(userData), 30)
+
       if (userData.role === "admin") {
         showToast("Успішний вхід у панель викладача / дослідника МАН")
         router.push("/admin")
@@ -143,6 +172,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    removeCookie(USER_COOKIE_KEY)
     setIsAuthenticated(false)
     setUserName("Гість")
     setUserCode("")

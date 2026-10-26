@@ -21,7 +21,7 @@ export const auth = betterAuth({
       },
       grade: {
         type: "string",
-        defaultValue: "10-А",
+        defaultValue: "11-А",
         input: true,
       },
       group: {

@@ -21,8 +21,9 @@ enum StudyStage {
 model User {
   id            String         @id(map: "users_pkey") @default(cuid(2))
   name          String
+  email         String?
   code          String
-  grade         String         @default("10-А")
+  grade         String         @default("11-А")
   group         UserGroup      @default(experimental)
   role          Role           @default(student)
   stage         StudyStage     @default(courses)
@@ -32,10 +33,25 @@ model User {
   postTestScore Float?
   createdAt     DateTime       @default(now())
   updatedAt     temporal.updatedAt()
+  student       Student?
   results       TestResult[]
 
   @@index([code], map: "users_code_key", unique: true)
   @@map("users")
+}
+
+model Student {
+  id            String         @id(map: "students_pkey") @default(cuid(2))
+  userId        String?
+  user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade, map: "students_userId_fkey")
+  code          String
+  grade         String         @default("11-А")
+  group         UserGroup      @default(experimental)
+  createdAt     DateTime       @default(now())
+
+  @@index([userId], map: "students_userId_key", unique: true)
+  @@index([code], map: "students_code_key", unique: true)
+  @@map("students")
 }
 
 model TestResult {

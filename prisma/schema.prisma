@@ -9,12 +9,25 @@
 // ============================================================
 
 // ============================================================
-// УЧАСНИК ДОСЛІДЖЕННЯ
+// УЧАСНИК ДОСЛІДЖЕННЯ ТА КОРИСТУВАЧ
 // ============================================================
+model User {
+  id            String    @id @default(cuid(2))
+  name          String
+  email         String    @unique
+  role          String    @default("student") // "student" | "admin"
+  createdAt     DateTime  @default(now())
+
+  // Зв'язок 1-до-1 зі студентом
+  student       Student?
+}
+
 model Student {
   id        String   @id @default(cuid(2))
-  code      String   @unique // анонімний код учня (не ПІБ!) — напр. "S-042"
-  grade     Int      @default(10) // клас: 10 або 11
+  userId    String?  @unique // зв'язок з акаунтом користувача
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String   @unique // анонімний код учня (не ПІБ!) — напр. "S-042" / "SQ-101"
+  grade     String   @default("11-А") // клас: 11-А, 11-Б, 11-В, 11-Г, 11-Д
   group     Group    @default(EXPERIMENTAL) // контрольна чи експериментальна група
   createdAt DateTime @default(now())
 
