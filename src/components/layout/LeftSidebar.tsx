@@ -12,7 +12,6 @@ import {
   IconLogout,
 } from "@tabler/icons-react"
 import { useUser } from "@/context/UserContext"
-import { Logo } from "@/components/ui/logo"
 
 export function LeftSidebar() {
   const pathname = usePathname()
@@ -72,13 +71,6 @@ export function LeftSidebar() {
       {/* Navigation Groups */}
       <div className="space-y-6">
         <div>
-          <Link href="/" className="flex items-center gap-2.5 px-3 mb-5 group">
-            <Logo size={28} />
-            <span className="font-bold text-foreground text-sm tracking-tight group-hover:text-primary transition-colors">
-              GameLearning
-            </span>
-          </Link>
-
           <div className="space-y-1">
             {mainNav.map((item) => {
               const Icon = item.icon
