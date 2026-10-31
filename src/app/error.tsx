@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { Logo } from "@/components/ui/logo"
-import { IconRotateClockwise, IconHome, IconAlertTriangle } from "@tabler/icons-react"
+import { IconHome, IconRotateClockwise } from "@tabler/icons-react"
 
 export default function ErrorPage({
   error,
@@ -17,48 +17,51 @@ export default function ErrorPage({
   }, [error])
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center min-h-[75vh] px-4 py-12 text-center animate-in fade-in duration-300">
-      <div className="max-w-md w-full space-y-6">
-        <div className="flex justify-center">
-          <Link href="/" className="inline-flex transition-transform active:scale-95">
-            <Logo size={56} />
-          </Link>
+    <div className="flex flex-1 flex-col items-center justify-center min-h-[calc(100vh-3.5rem)] px-4 py-12 text-center animate-in fade-in duration-300">
+      <div className="max-w-lg w-full flex flex-col items-center space-y-6">
+        <Link href="/" className="inline-flex transition-transform active:scale-95">
+          <Logo size={52} />
+        </Link>
+
+        {/* Великий номер помилки */}
+        <div className="relative select-none">
+          <span className="text-8xl sm:text-9xl md:text-[10rem] font-black tracking-tighter leading-none bg-gradient-to-b from-destructive via-destructive/80 to-destructive/30 bg-clip-text text-transparent">
+            500
+          </span>
         </div>
 
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-destructive/10 text-destructive text-xs font-semibold border border-destructive/20">
-            <IconAlertTriangle className="size-3.5" />
-            <span>Помилка 500</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+        {/* Заголовок та детальне пояснення */}
+        <div className="space-y-3">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Щось пішло не так
           </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            На сервері або під час виконання виникла непередбачувана помилка. Ми вже працюємо над її вирішенням.
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-md mx-auto">
+            На сервері або під час виконання сталася непередбачувана помилка. Спробуйте оновити стан або поверніться на головну.
           </p>
         </div>
 
         {error?.digest && (
-          <div className="p-3 rounded-xl bg-muted/60 border border-border text-[11px] font-mono text-muted-foreground select-all">
+          <div className="p-2.5 rounded-xl bg-muted/60 border border-border text-[11px] font-mono text-muted-foreground select-all">
             Код події (Digest): {error.digest}
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <button
-            onClick={() => reset()}
-            className="w-full sm:w-auto inline-flex items-center justify-center h-11 px-6 rounded-xl font-semibold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs cursor-pointer"
-          >
-            <IconRotateClockwise className="size-4" />
-            <span>Спробувати знову</span>
-          </button>
+        {/* Кнопки */}
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm">
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center h-11 px-6 rounded-xl font-medium gap-2 border border-border bg-card text-foreground hover:bg-muted transition-colors shadow-xs"
+            className="w-full sm:w-auto flex-1 inline-flex items-center justify-center h-12 px-6 rounded-2xl font-semibold gap-2.5 bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-md shadow-primary/20 active:scale-98"
           >
-            <IconHome className="size-4" />
+            <IconHome className="size-5" />
             <span>На головну</span>
           </Link>
+          <button
+            onClick={() => reset()}
+            className="w-full sm:w-auto flex-1 inline-flex items-center justify-center h-12 px-6 rounded-2xl font-medium gap-2 border border-border bg-card text-foreground hover:bg-muted transition-colors shadow-xs cursor-pointer active:scale-98"
+          >
+            <IconRotateClockwise className="size-5" />
+            <span>Спробувати знову</span>
+          </button>
         </div>
       </div>
     </div>
