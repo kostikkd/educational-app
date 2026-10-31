@@ -13,7 +13,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, toastMessage } = useUser()
   const isLandingPage = pathname === "/"
   const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/logout"
-  const isErrorPage = pathname === "/404" || pathname === "/403" || pathname === "/500"
+  const knownValidPaths = [
+    "/",
+    "/login",
+    "/register",
+    "/logout",
+    "/courses",
+    "/study",
+    "/leaderboard",
+    "/profile",
+    "/admin",
+  ]
+  const isExplicitErrorPage = pathname === "/404" || pathname === "/403" || pathname === "/500"
+  const isUnknownPath = !knownValidPaths.includes(pathname)
+  const isErrorPage = isExplicitErrorPage || isUnknownPath
+
   const isUserLoggedIn = isAuthenticated && !isAuthPage && !isLandingPage && !isErrorPage
 
   if (isLandingPage) {
