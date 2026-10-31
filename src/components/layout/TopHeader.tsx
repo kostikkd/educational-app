@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { useUser } from "@/context/UserContext"
+import { Logo } from "@/components/ui/logo"
 
 export function TopHeader() {
   const {
@@ -56,22 +57,7 @@ export function TopHeader() {
               href="/"
               className="flex items-center gap-2.5 group text-left transition-transform active:scale-95"
             >
-              <div className="flex size-9 items-center justify-center rounded-xl bg-[#154D3F] text-white shadow-sm group-hover:bg-[#154D3F]/90 transition-colors">
-                <svg
-                  className="size-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="2" y="6" width="20" height="12" rx="4" />
-                  <path d="M6 12h4m-2-2v4" />
-                  <line x1="15" y1="11" x2="15.01" y2="11" />
-                  <line x1="18" y1="13" x2="18.01" y2="13" />
-                </svg>
-              </div>
+              <Logo size={36} />
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <span className="text-base font-bold tracking-tight text-foreground">
