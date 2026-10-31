@@ -3,6 +3,7 @@
 import * as React from "react"
 import { usePathname } from "next/navigation"
 import { TopHeader } from "./TopHeader"
+import { LeftSidebar } from "./LeftSidebar"
 import { BottomNav } from "./BottomNav"
 import { useUser } from "@/context/UserContext"
 import { IconCheck } from "@tabler/icons-react"
@@ -24,12 +25,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Top Navigation Header */}
       <TopHeader />
 
-      {/* Main Container: Full width Page Canvas */}
+      {/* Main Container: Sidebar + Page Canvas */}
       <div className="flex-1 flex w-full">
+        {/* Desktop Sidebar */}
+        {isUserLoggedIn && <LeftSidebar />}
+
         {/* Dynamic Route Canvas */}
         <main
           className={`flex-1 flex flex-col min-w-0 bg-background overflow-y-auto ${
-            isUserLoggedIn ? "pb-20 md:pb-8" : "pb-8"
+            isUserLoggedIn ? "pb-24 md:pb-8" : "pb-8"
           }`}
         >
           {children}
