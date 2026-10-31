@@ -4,8 +4,21 @@ import { UserProvider } from "@/context/UserContext"
 import { AppShell } from "@/components/layout/AppShell"
 
 export const metadata: Metadata = {
-  title: "StudyQuest — Платформа навчання та тестів (МАН)",
+  title: "GameLearning — Платформа навчання та тестів (МАН)",
   description: "Академічна платформа для дослідницької роботи МАН з гейміфікованим та контрольним режимами",
+  icons: {
+    icon: [
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icon.png" },
+      { url: "/favicon.ico" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+    shortcut: ["/favicon.ico"],
+  },
+  manifest: "/site.webmanifest",
 }
 
 export default function RootLayout({
