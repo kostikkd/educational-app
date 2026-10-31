@@ -68,6 +68,29 @@ export function TopHeader() {
             </Link>
           </div>
 
+          {/* Desktop Navigation Links */}
+          {isAuthenticated && (
+            <nav className="hidden md:flex items-center gap-1">
+              {navItems
+                .filter((item) => !item.teacherOnly || isTeacher)
+                .map((item) => {
+                  const isActive = pathname === item.href
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                        isActive
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  )
+                })}
+            </nav>
+          )}
 
           {/* Right Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
