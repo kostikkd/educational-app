@@ -11,6 +11,7 @@ const USER_COOKIE_KEY = "gamelearning_user"
 
 interface UserContextType {
   isAuthenticated: boolean
+  isLoadingAuth: boolean
   userName: string
   userCode: string
   userGrade: string
@@ -41,6 +42,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { data: sessionData, isPending } = useSession()
 
+  const [isLoadingAuth, setIsLoadingAuth] = React.useState<boolean>(true)
   const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(false)
   const [userName, setUserName] = React.useState<string>("")
   const [userCode, setUserCode] = React.useState<string>("")
@@ -81,6 +83,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // ignore parsing error
+    } finally {
+      setIsLoadingAuth(false)
     }
   }, [])
 
@@ -224,6 +228,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     <UserContext.Provider
       value={{
         isAuthenticated,
+        isLoadingAuth,
         userName,
         userCode,
         userGrade,
