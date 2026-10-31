@@ -15,7 +15,8 @@ export function BottomNav() {
   const pathname = usePathname()
   const { userStreak, userGroup, role, isAuthenticated } = useUser()
 
-  if (!isAuthenticated || pathname === "/login") {
+  const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/logout"
+  if (!isAuthenticated || isAuthPage) {
     return null
   }
 

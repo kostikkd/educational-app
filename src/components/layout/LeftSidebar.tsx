@@ -173,14 +173,13 @@ export function LeftSidebar() {
           </div>
         </Link>
 
-        <button
-          type="button"
-          onClick={logout}
+        <Link
+          href="/logout"
           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors"
         >
           <IconLogout className="size-3.5" />
           <span>Вийти з акаунта</span>
-        </button>
+        </Link>
       </div>
     </aside>
   )

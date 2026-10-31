@@ -276,17 +276,14 @@ export function TopHeader() {
             </div>
 
             <div className="pt-4 border-t border-border">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsUserMenuOpen(false)
-                  logout()
-                }}
+              <Link
+                href="/logout"
+                onClick={() => setIsUserMenuOpen(false)}
                 className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors"
               >
                 <IconLogout className="size-4" />
                 <span>Вийти з акаунта</span>
-              </button>
+              </Link>
             </div>
           </div>
         </div>

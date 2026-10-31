@@ -26,11 +26,34 @@ import {
 import { MOCK_STUDENTS, type StudentResult } from "@/data/mockData"
 
 export function AdminScreen() {
-  const [data] = React.useState<StudentResult[]>(MOCK_STUDENTS)
+  const [data, setData] = React.useState<StudentResult[]>(MOCK_STUDENTS)
   const [search, setSearch] = React.useState("")
   const [selectedGroup, setSelectedGroup] = React.useState<string>("all")
   const [isExporting, setIsExporting] = React.useState(false)
   const [exportNotice, setExportNotice] = React.useState<string | null>(null)
+  const [isLoading, setIsLoading] = React.useState(true)
+
+  // Fetch real students from DB
+  React.useEffect(() => {
+    let isMounted = true
+    async function fetchStudents() {
+      try {
+        const res = await fetch("/api/admin/students")
+        const json = await res.json()
+        if (isMounted && json.ok && Array.isArray(json.students) && json.students.length > 0) {
+          setData(json.students)
+        }
+      } catch (err) {
+        console.warn("Could not fetch students from API, using fallback data:", err)
+      } finally {
+        if (isMounted) setIsLoading(false)
+      }
+    }
+    fetchStudents()
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   // Filtered dataset
   const filteredData = React.useMemo(() => {

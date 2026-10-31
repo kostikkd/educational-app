@@ -12,8 +12,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { isAuthenticated, toastMessage } = useUser()
   const isLandingPage = pathname === "/"
-  const isLoginPage = pathname === "/login"
-  const isUserLoggedIn = isAuthenticated && !isLoginPage && !isLandingPage
+  const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/logout"
+  const isUserLoggedIn = isAuthenticated && !isAuthPage && !isLandingPage
 
   if (isLandingPage) {
     return <main className="min-h-screen bg-background text-foreground">{children}</main>
