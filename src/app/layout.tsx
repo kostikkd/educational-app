@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import "./globals.css"
+import { Analytics } from "@vercel/analytics/react"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import { UserProvider } from "@/context/UserContext"
 import { AppShell } from "@/components/layout/AppShell"
 
@@ -32,6 +34,8 @@ export default function RootLayout({
         <UserProvider>
           <AppShell>{children}</AppShell>
         </UserProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )

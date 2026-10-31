@@ -16,6 +16,8 @@
     "@prisma/composer-prisma-cloud": "^0.26.0",
     "@prisma/orm-postgres": "^8.0.0-rc.14",
     "@tabler/icons-react": "^3.48.0",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.0.0",
     "better-auth": "^1.7.7",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
