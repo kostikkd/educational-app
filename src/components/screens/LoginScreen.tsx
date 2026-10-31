@@ -17,6 +17,7 @@ import type { UserGroup } from "@/data/mockData"
 import type { AuthUserData } from "@/types/user"
 import { useUser } from "@/context/UserContext"
 import { signIn } from "@/lib/auth-client"
+import { Logo } from "@/components/ui/logo"
 
 export type { AuthUserData }
 
@@ -144,7 +145,13 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     <div className="flex flex-1 flex-col items-center justify-center p-3.5 sm:p-6 md:p-10 animate-in fade-in duration-300">
       <div className="w-full max-w-md space-y-6">
         {/* Brand & Academic Header */}
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <Link href="/" className="inline-flex items-center gap-2 transition-transform active:scale-95">
+              <Logo size={44} />
+            </Link>
+          </div>
+
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
             <IconFlask className="size-3.5" />
             <span>Дослідження МАН України</span>
