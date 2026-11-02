@@ -83,6 +83,51 @@
               }
             ]
           },
+          "QuestionType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "SINGLE_CHOICE",
+                "value": "SINGLE_CHOICE"
+              },
+              {
+                "name": "MULTIPLE_CHOICE",
+                "value": "MULTIPLE_CHOICE"
+              },
+              {
+                "name": "MATCHING",
+                "value": "MATCHING"
+              },
+              {
+                "name": "SEQUENCE",
+                "value": "SEQUENCE"
+              },
+              {
+                "name": "TEXT_INPUT",
+                "value": "TEXT_INPUT"
+              },
+              {
+                "name": "NUMERIC_INPUT",
+                "value": "NUMERIC_INPUT"
+              },
+              {
+                "name": "NUMBER_COMBINATION",
+                "value": "NUMBER_COMBINATION"
+              },
+              {
+                "name": "SOURCE_ANALYSIS",
+                "value": "SOURCE_ANALYSIS"
+              },
+              {
+                "name": "IMAGE_BASED",
+                "value": "IMAGE_BASED"
+              },
+              {
+                "name": "COMPLEX",
+                "value": "COMPLEX"
+              }
+            ]
+          },
           "TestType": {
             "codecId": "pg/text@1",
             "members": [
@@ -191,6 +236,27 @@
                   "kind": "scalar"
                 }
               },
+              "matchKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mediaUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "metadata": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "order": {
                 "nullable": false,
                 "type": {
@@ -200,6 +266,13 @@
               },
               "questionId": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subGroup": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -269,11 +342,23 @@
                 "isCorrect": {
                   "column": "isCorrect"
                 },
+                "matchKey": {
+                  "column": "matchKey"
+                },
+                "mediaUrl": {
+                  "column": "mediaUrl"
+                },
+                "metadata": {
+                  "column": "metadata"
+                },
                 "order": {
                   "column": "order"
                 },
                 "questionId": {
                   "column": "questionId"
+                },
+                "subGroup": {
+                  "column": "subGroup"
                 },
                 "text": {
                   "column": "text"
@@ -285,6 +370,13 @@
           },
           "Question": {
             "fields": {
+              "correctAnswers": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "difficulty": {
                 "nullable": false,
                 "type": {
@@ -312,10 +404,38 @@
                   "kind": "scalar"
                 }
               },
+              "instruction": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "isTestItem": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "mediaType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mediaUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "metadata": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
                   "kind": "scalar"
                 }
               },
@@ -333,6 +453,20 @@
                   "kind": "scalar"
                 }
               },
+              "sourceAuthor": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceText": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "text": {
                 "nullable": false,
                 "type": {
@@ -345,6 +479,19 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "QuestionType",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               }
             },
@@ -413,6 +560,9 @@
             },
             "storage": {
               "fields": {
+                "correctAnswers": {
+                  "column": "correctAnswers"
+                },
                 "difficulty": {
                   "column": "difficulty"
                 },
@@ -422,8 +572,20 @@
                 "id": {
                   "column": "id"
                 },
+                "instruction": {
+                  "column": "instruction"
+                },
                 "isTestItem": {
                   "column": "isTestItem"
+                },
+                "mediaType": {
+                  "column": "mediaType"
+                },
+                "mediaUrl": {
+                  "column": "mediaUrl"
+                },
+                "metadata": {
+                  "column": "metadata"
                 },
                 "order": {
                   "column": "order"
@@ -431,11 +593,20 @@
                 "points": {
                   "column": "points"
                 },
+                "sourceAuthor": {
+                  "column": "sourceAuthor"
+                },
+                "sourceText": {
+                  "column": "sourceText"
+                },
                 "text": {
                   "column": "text"
                 },
                 "topicId": {
                   "column": "topicId"
+                },
+                "type": {
+                  "column": "type"
                 }
               },
               "namespaceId": "public",
@@ -444,6 +615,13 @@
           },
           "QuizAttempt": {
             "fields": {
+              "answer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "attemptNumber": {
                 "nullable": false,
                 "type": {
@@ -560,6 +738,9 @@
             },
             "storage": {
               "fields": {
+                "answer": {
+                  "column": "answer"
+                },
                 "attemptNumber": {
                   "column": "attemptNumber"
                 },
@@ -950,6 +1131,13 @@
           },
           "TestAnswer": {
             "fields": {
+              "answer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -961,6 +1149,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "pointsAwarded": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -1038,11 +1233,17 @@
             },
             "storage": {
               "fields": {
+                "answer": {
+                  "column": "answer"
+                },
                 "id": {
                   "column": "id"
                 },
                 "isCorrect": {
                   "column": "isCorrect"
+                },
+                "pointsAwarded": {
+                  "column": "pointsAwarded"
                 },
                 "questionId": {
                   "column": "questionId"
@@ -1179,6 +1380,13 @@
           },
           "Topic": {
             "fields": {
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1220,6 +1428,9 @@
             },
             "storage": {
               "fields": {
+                "description": {
+                  "column": "description"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -1374,6 +1585,21 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "matchKey": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "mediaUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "metadata": {
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
+                  "nullable": true
+                },
                 "order": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
@@ -1383,6 +1609,11 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "subGroup": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "text": {
                   "codecId": "pg/text@1",
@@ -1431,9 +1662,19 @@
                   "expression": "\"difficulty\" IN ('EASY', 'MEDIUM', 'HARD')",
                   "name": "Question_difficulty_check_244bf003",
                   "prefix": "Question_difficulty_check"
+                },
+                {
+                  "expression": "\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'MATCHING', 'SEQUENCE', 'TEXT_INPUT', 'NUMERIC_INPUT', 'NUMBER_COMBINATION', 'SOURCE_ANALYSIS', 'IMAGE_BASED', 'COMPLEX')",
+                  "name": "Question_type_check_d4d3f4f8",
+                  "prefix": "Question_type_check"
                 }
               ],
               "columns": {
+                "correctAnswers": {
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
+                  "nullable": true
+                },
                 "difficulty": {
                   "codecId": "pg/text@1",
                   "default": {
@@ -1459,6 +1700,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "instruction": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "isTestItem": {
                   "codecId": "pg/bool@1",
                   "default": {
@@ -1467,6 +1713,21 @@
                   },
                   "nativeType": "bool",
                   "nullable": false
+                },
+                "mediaType": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "mediaUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "metadata": {
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
+                  "nullable": true
                 },
                 "order": {
                   "codecId": "pg/int4@1",
@@ -1482,6 +1743,16 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
+                "sourceAuthor": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "sourceText": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "text": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1491,6 +1762,21 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "type": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "SINGLE_CHOICE"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "QuestionType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 }
               },
               "foreignKeys": [
@@ -1519,6 +1805,14 @@
                   "name": "Question_topicId_idx_6f05808f",
                   "prefix": "Question_topicId_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "type"
+                  ],
+                  "name": "Question_type_idx_b6b604ea",
+                  "prefix": "Question_type_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -1530,6 +1824,11 @@
             },
             "QuizAttempt": {
               "columns": {
+                "answer": {
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
+                  "nullable": true
+                },
                 "attemptNumber": {
                   "codecId": "pg/int4@1",
                   "default": {
@@ -1986,6 +2285,11 @@
             },
             "TestAnswer": {
               "columns": {
+                "answer": {
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1994,6 +2298,15 @@
                 "isCorrect": {
                   "codecId": "pg/bool@1",
                   "nativeType": "bool",
+                  "nullable": false
+                },
+                "pointsAwarded": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "questionId": {
@@ -2195,6 +2508,11 @@
             },
             "Topic": {
               "columns": {
+                "description": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -2297,6 +2615,21 @@
                 "CONTROL"
               ]
             },
+            "QuestionType": {
+              "kind": "valueSet",
+              "values": [
+                "SINGLE_CHOICE",
+                "MULTIPLE_CHOICE",
+                "MATCHING",
+                "SEQUENCE",
+                "TEXT_INPUT",
+                "NUMERIC_INPUT",
+                "NUMBER_COMBINATION",
+                "SOURCE_ANALYSIS",
+                "IMAGE_BASED",
+                "COMPLEX"
+              ]
+            },
             "TestType": {
               "kind": "valueSet",
               "values": [
@@ -2310,7 +2643,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c8e156e655c1a4f23fc120e9e8154b3ee95ee65bff660f7e582fbbc6e97beb19"
+    "storageHash": "a1cda3ab3b0485e24f4c3f0e81d0c0392db9710e9247e56cdd6668943b614043"
   },
   "execution": {
     "executionHash": "91149e5be98bc169d192056c896918a7bbd1b92876ef5c055135c52eff3b90a2",

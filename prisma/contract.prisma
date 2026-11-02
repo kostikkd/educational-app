@@ -1,69 +1,209 @@
 // use prisma-8
+// Printed from prisma/schema.prisma by `prisma contract print`.
 
-enum UserGroup {
-  experimental = "experimental"
-  control       = "control"
+enum Group {
+  EXPERIMENTAL = "EXPERIMENTAL"
+  CONTROL = "CONTROL"
+  @@type("pg/text@1")
 }
 
-enum Role {
-  student = "student"
-  admin   = "admin"
+enum QuestionType {
+  SINGLE_CHOICE = "SINGLE_CHOICE"
+  MULTIPLE_CHOICE = "MULTIPLE_CHOICE"
+  MATCHING = "MATCHING"
+  SEQUENCE = "SEQUENCE"
+  TEXT_INPUT = "TEXT_INPUT"
+  NUMERIC_INPUT = "NUMERIC_INPUT"
+  NUMBER_COMBINATION = "NUMBER_COMBINATION"
+  SOURCE_ANALYSIS = "SOURCE_ANALYSIS"
+  IMAGE_BASED = "IMAGE_BASED"
+  COMPLEX = "COMPLEX"
+  @@type("pg/text@1")
 }
 
-enum StudyStage {
-  courses   = "courses"
-  pre_test  = "pre_test"
-  study     = "study"
-  post_test = "post_test"
-  completed = "completed"
+enum Difficulty {
+  EASY = "EASY"
+  MEDIUM = "MEDIUM"
+  HARD = "HARD"
+  @@type("pg/text@1")
 }
 
-model User {
-  id            String         @id(map: "users_pkey") @default(cuid(2))
-  name          String
-  email         String?
-  code          String
-  grade         String         @default("11-А")
-  group         UserGroup      @default(experimental)
-  role          Role           @default(student)
-  stage         StudyStage     @default(courses)
-  xp            Int            @default(0)
-  streakDays    Int            @default(1)
-  preTestScore  Float?
-  postTestScore Float?
-  createdAt     DateTime       @default(now())
-  updatedAt     temporal.updatedAt()
-  student       Student?
-  results       TestResult[]
-
-  @@index([code], map: "users_code_key", unique: true)
-  @@map("users")
+enum TestType {
+  PRE_TEST = "PRE_TEST"
+  POST_TEST = "POST_TEST"
+  @@type("pg/text@1")
 }
 
-model Student {
-  id            String         @id(map: "students_pkey") @default(cuid(2))
-  userId        String?
-  user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade, map: "students_userId_fkey")
-  code          String
-  grade         String         @default("11-А")
-  group         UserGroup      @default(experimental)
-  createdAt     DateTime       @default(now())
+namespace public {
+  model Badge {
+    id          String         @id @default(cuid(2))
+    name        String
+    description String
+    icon        String
+    criteria    String
+    students    StudentBadge[]
+  }
 
-  @@index([userId], map: "students_userId_key", unique: true)
-  @@index([code], map: "students_code_key", unique: true)
-  @@map("students")
-}
+  model Topic {
+    id          String     @id @default(cuid(2))
+    title       String
+    description String?
+    order       Int
+    questions   Question[]
 
-model TestResult {
-  id             String   @id(map: "test_results_pkey") @default(cuid(2))
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "test_results_userId_fkey")
-  testType       String
-  score          Float
-  totalQuestions Int
-  correctCount   Int
-  answersJson    String?
-  completedAt    DateTime @default(now())
+    @@index([order], name: "Topic_order_idx")
+  }
 
-  @@map("test_results")
+  model Question {
+    id             String        @id @default(cuid(2))
+    topicId        String
+    type           QuestionType  @default(SINGLE_CHOICE)
+    text           String
+    instruction    String?
+    mediaUrl       String?
+    mediaType      String?
+    sourceText     String?
+    sourceAuthor   String?
+    correctAnswers Jsonb?
+    explanation    String?
+    difficulty     Difficulty    @default(MEDIUM)
+    points         Int           @default(10)
+    order          Int
+    isTestItem     Boolean       @default(false)
+    metadata       Jsonb?
+    attempts       QuizAttempt[]
+    options        Option[]
+    testAnswers    TestAnswer[]
+    topic          Topic         @relation(fields: [topicId], references: [id], index: false)
+
+    @@index([topicId], name: "Question_topicId_idx")
+    @@index([type], name: "Question_type_idx")
+  }
+
+  model Option {
+    id          String        @id @default(cuid(2))
+    questionId  String
+    text        String
+    isCorrect   Boolean       @default(false)
+    order       Int
+    subGroup    String?
+    matchKey    String?
+    mediaUrl    String?
+    metadata    Jsonb?
+    attempts    QuizAttempt[]
+    testAnswers TestAnswer[]
+    question    Question      @relation(fields: [questionId], references: [id], index: false)
+
+    @@index([questionId], name: "Option_questionId_idx")
+  }
+
+  model User {
+    id        String      @id @default(cuid(2))
+    name      String
+    email     String
+    role      String      @default("student")
+    createdAt Timestamptz @default(now())
+    student   Student?
+
+    @@unique([email])
+  }
+
+  model Student {
+    id            String         @id @default(cuid(2))
+    userId        String?
+    code          String
+    grade         String         @default("11-А")
+    group         Group          @default(EXPERIMENTAL)
+    createdAt     Timestamptz    @default(now())
+    totalPoints   Int            @default(0)
+    level         Int            @default(1)
+    currentStreak Int            @default(0)
+    bestStreak    Int            @default(0)
+    attempts      QuizAttempt[]
+    badges        StudentBadge[]
+    sessions      StudySession[]
+    testResults   TestResult[]
+    user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade, index: false)
+
+    @@unique([userId])
+    @@unique([code])
+    @@index([group], name: "Student_group_idx")
+  }
+
+  model QuizAttempt {
+    id               String      @id @default(cuid(2))
+    studentId        String
+    questionId       String
+    selectedOptionId String?
+    answer           Jsonb?
+    isCorrect        Boolean
+    attemptNumber    Int         @default(1)
+    timeSpentMs      Int
+    pointsEarned     Int         @default(0)
+    createdAt        Timestamptz @default(now())
+    student          Student     @relation(fields: [studentId], references: [id], index: false)
+    question         Question    @relation(fields: [questionId], references: [id], index: false)
+    selectedOption   Option?     @relation(fields: [selectedOptionId], references: [id], index: false)
+
+    @@index([studentId], name: "QuizAttempt_studentId_idx")
+    @@index([questionId], name: "QuizAttempt_questionId_idx")
+    @@index([createdAt], name: "QuizAttempt_createdAt_idx")
+    @@index([selectedOptionId], name: "QuizAttempt_selectedOptionId_idx")
+  }
+
+  model StudentBadge {
+    id        String      @id @default(cuid(2))
+    studentId String
+    badgeId   String
+    earnedAt  Timestamptz @default(now())
+    student   Student     @relation(fields: [studentId], references: [id], index: false)
+    badge     Badge       @relation(fields: [badgeId], references: [id], index: false)
+
+    @@unique([studentId, badgeId])
+    @@index([studentId], name: "StudentBadge_studentId_idx")
+    @@index([badgeId], name: "StudentBadge_badgeId_idx")
+  }
+
+  model StudySession {
+    id                String       @id @default(cuid(2))
+    studentId         String
+    startedAt         Timestamptz  @default(now())
+    endedAt           Timestamptz?
+    questionsAnswered Int          @default(0)
+    student           Student      @relation(fields: [studentId], references: [id], index: false)
+
+    @@index([studentId], name: "StudySession_studentId_idx")
+  }
+
+  model TestResult {
+    id          String       @id @default(cuid(2))
+    studentId   String
+    type        TestType
+    score       Int
+    maxScore    Int
+    durationMs  Int
+    completedAt Timestamptz  @default(now())
+    answers     TestAnswer[]
+    student     Student      @relation(fields: [studentId], references: [id], index: false)
+
+    @@index([studentId], name: "TestResult_studentId_idx")
+    @@index([type], name: "TestResult_type_idx")
+  }
+
+  model TestAnswer {
+    id               String     @id @default(cuid(2))
+    testResultId     String
+    questionId       String
+    selectedOptionId String?
+    answer           Jsonb?
+    isCorrect        Boolean
+    pointsAwarded    Int        @default(0)
+    testResult       TestResult @relation(fields: [testResultId], references: [id], index: false)
+    question         Question   @relation(fields: [questionId], references: [id], index: false)
+    selectedOption   Option?    @relation(fields: [selectedOptionId], references: [id], index: false)
+
+    @@index([testResultId], name: "TestAnswer_testResultId_idx")
+    @@index([questionId], name: "TestAnswer_questionId_idx")
+    @@index([selectedOptionId], name: "TestAnswer_selectedOptionId_idx")
+  }
 }

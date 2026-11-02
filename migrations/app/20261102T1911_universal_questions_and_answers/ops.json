@@ -1,0 +1,1081 @@
+[
+  {
+    "id": "table.User",
+    "label": "Create table \"User\"",
+    "summary": "Creates table \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"User\"",
+        "sql": "CREATE TABLE \"public\".\"User\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"role\" text DEFAULT 'student' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Option.matchKey",
+    "label": "Add column \"matchKey\" to \"Option\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "matchKey",
+        "table": "Option"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"matchKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Option",
+          "matchKey"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"matchKey\"",
+        "sql": "ALTER TABLE \"public\".\"Option\" ADD COLUMN \"matchKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"matchKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Option",
+          "matchKey"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Option.mediaUrl",
+    "label": "Add column \"mediaUrl\" to \"Option\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mediaUrl",
+        "table": "Option"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mediaUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Option",
+          "mediaUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"mediaUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Option\" ADD COLUMN \"mediaUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mediaUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Option",
+          "mediaUrl"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Option.metadata",
+    "label": "Add column \"metadata\" to \"Option\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "metadata",
+        "table": "Option"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"metadata\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Option",
+          "metadata"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"metadata\"",
+        "sql": "ALTER TABLE \"public\".\"Option\" ADD COLUMN \"metadata\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"metadata\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Option",
+          "metadata"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Option.subGroup",
+    "label": "Add column \"subGroup\" to \"Option\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "subGroup",
+        "table": "Option"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"subGroup\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Option",
+          "subGroup"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"subGroup\"",
+        "sql": "ALTER TABLE \"public\".\"Option\" ADD COLUMN \"subGroup\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"subGroup\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Option",
+          "subGroup"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.correctAnswers",
+    "label": "Add column \"correctAnswers\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "correctAnswers",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"correctAnswers\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "correctAnswers"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"correctAnswers\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"correctAnswers\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"correctAnswers\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "correctAnswers"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.instruction",
+    "label": "Add column \"instruction\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "instruction",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"instruction\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "instruction"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"instruction\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"instruction\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"instruction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "instruction"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.mediaType",
+    "label": "Add column \"mediaType\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mediaType",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mediaType\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "mediaType"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"mediaType\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"mediaType\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mediaType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "mediaType"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.mediaUrl",
+    "label": "Add column \"mediaUrl\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mediaUrl",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mediaUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "mediaUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"mediaUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"mediaUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mediaUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "mediaUrl"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.metadata",
+    "label": "Add column \"metadata\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "metadata",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"metadata\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "metadata"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"metadata\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"metadata\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"metadata\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "metadata"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.sourceAuthor",
+    "label": "Add column \"sourceAuthor\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceAuthor",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceAuthor\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "sourceAuthor"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sourceAuthor\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"sourceAuthor\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceAuthor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "sourceAuthor"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.sourceText",
+    "label": "Add column \"sourceText\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceText",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceText\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "sourceText"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sourceText\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"sourceText\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceText\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "sourceText"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.type",
+    "label": "Add column \"type\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "type",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"type\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "type"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"type\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"type\" text DEFAULT 'SINGLE_CHOICE' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"type\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "type"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.QuizAttempt.answer",
+    "label": "Add column \"answer\" to \"QuizAttempt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "answer",
+        "table": "QuizAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"answer\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "QuizAttempt",
+          "answer"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"answer\"",
+        "sql": "ALTER TABLE \"public\".\"QuizAttempt\" ADD COLUMN \"answer\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"answer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "QuizAttempt",
+          "answer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Student.userId",
+    "label": "Add column \"userId\" to \"Student\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userId",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Student",
+          "userId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"userId\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" ADD COLUMN \"userId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Student",
+          "userId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.TestAnswer.answer",
+    "label": "Add column \"answer\" to \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "answer",
+        "table": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"answer\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TestAnswer",
+          "answer"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"answer\"",
+        "sql": "ALTER TABLE \"public\".\"TestAnswer\" ADD COLUMN \"answer\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"answer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TestAnswer",
+          "answer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.TestAnswer.pointsAwarded",
+    "label": "Add column \"pointsAwarded\" to \"TestAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pointsAwarded",
+        "table": "TestAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pointsAwarded\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TestAnswer",
+          "pointsAwarded"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pointsAwarded\"",
+        "sql": "ALTER TABLE \"public\".\"TestAnswer\" ADD COLUMN \"pointsAwarded\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pointsAwarded\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TestAnswer",
+          "pointsAwarded"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Topic.description",
+    "label": "Add column \"description\" to \"Topic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "description",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"description\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "description"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"description\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" ADD COLUMN \"description\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"description\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "description"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.typechange-Student-grade",
+    "label": "Data transform: typechange-Student-grade",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check typechange-Student-grade has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"Student\" WHERE \"grade\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run typechange-Student-grade",
+        "sql": "UPDATE \"public\".\"Student\" SET \"grade\" = $1 WHERE \"grade\" IS NULL",
+        "params": [
+          "11-А"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify typechange-Student-grade resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"Student\" WHERE \"grade\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ]
+  },
+  {
+    "id": "alterType.Student.grade",
+    "label": "Alter type of \"Student\".\"grade\" to text",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "grade",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"grade\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Student",
+          "grade"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"grade\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" ALTER COLUMN \"grade\" TYPE text USING \"grade\"::text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"grade\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Student",
+          "grade",
+          "text"
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  },
+  {
+    "id": "setDefault.Student.grade",
+    "label": "Set default on \"Student\".\"grade\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "grade",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"grade\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Student",
+          "grade"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "set default on \"grade\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" ALTER COLUMN \"grade\" SET DEFAULT '11-А'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"grade\" has a default",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Student",
+          "grade"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Question.Question_type_check_d4d3f4f8",
+    "label": "Add check constraint \"Question_type_check_d4d3f4f8\" on \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Question_type_check_d4d3f4f8",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Question_type_check_d4d3f4f8\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_type_check_d4d3f4f8",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Question_type_check_d4d3f4f8\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD CONSTRAINT \"Question_type_check_d4d3f4f8\" CHECK (\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'MATCHING', 'SEQUENCE', 'TEXT_INPUT', 'NUMERIC_INPUT', 'NUMBER_COMBINATION', 'SOURCE_ANALYSIS', 'IMAGE_BASED', 'COMPLEX'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Question_type_check_d4d3f4f8\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_type_check_d4d3f4f8",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Student.Student_userId_key",
+    "label": "Add unique constraint on \"Student\" (userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Student_userId_key",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Student_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Student_userId_key",
+          "public",
+          "\"public\".\"Student\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Student_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" ADD CONSTRAINT \"Student_userId_key\" UNIQUE (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Student_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Student_userId_key",
+          "public",
+          "\"public\".\"Student\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.User.User_email_key",
+    "label": "Add unique constraint on \"User\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "User_email_key",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"User\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"User_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"User_email_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"User\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Question.Question_type_idx_b6b604ea",
+    "label": "Create index \"Question_type_idx_b6b604ea\" on \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Question_type_idx_b6b604ea",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Question_type_idx_b6b604ea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Question_type_idx_b6b604ea\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Question_type_idx_b6b604ea\"",
+        "sql": "CREATE INDEX \"Question_type_idx_b6b604ea\" ON \"public\".\"Question\" (\"type\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Question_type_idx_b6b604ea\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Question_type_idx_b6b604ea\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Student.Student_userId_fkey",
+    "label": "Add foreign key \"Student_userId_fkey\" on \"Student\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Student_userId_fkey",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Student_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Student_userId_fkey",
+          "public",
+          "\"public\".\"Student\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Student_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Student\"\nADD CONSTRAINT \"Student_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Student_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Student_userId_fkey",
+          "public",
+          "\"public\".\"Student\""
+        ]
+      }
+    ]
+  }
+]

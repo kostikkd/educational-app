@@ -1,25 +1,27 @@
 // use prisma-8
 
 // ============================================================
-// PRISMA SCHEMA — Гейміфікований освітній застосунок
+// PRISMA SCHEMA — Гейміфікований освітній застосунок (МАН)
 // ============================================================
-// Структура закладає одразу дві речі:
-//   1. Ігрові механіки (бали, рівні, бейджі, рейтинг)
-//   2. Дані для наукового дослідження (групи, pre/post-тест, лог спроб)
+// 1. Універсальна підтримка тестових завдань будь-яких типів
+//    (вибір 1 або N, відповідності, послідовності, числовий/текстовий ввід,
+//    комбінації цифр, мультимедіа, історичні джерела, комплексні завдання)
+// 2. Ігрові механіки (XP, рівні, стріки, бейджі, рейтинг)
+// 3. Дані для наукового дослідження МАН (групи, pre/post-тест, аналітика)
 // ============================================================
 
 // ============================================================
 // УЧАСНИК ДОСЛІДЖЕННЯ ТА КОРИСТУВАЧ
 // ============================================================
 model User {
-  id            String    @id @default(cuid(2))
-  name          String
-  email         String    @unique
-  role          String    @default("student") // "student" | "admin"
-  createdAt     DateTime  @default(now())
+  id        String   @id @default(cuid(2))
+  name      String
+  email     String   @unique
+  role      String   @default("student") // "student" | "admin"
+  createdAt DateTime @default(now())
 
   // Зв'язок 1-до-1 зі студентом
-  student       Student?
+  student   Student?
 }
 
 model Student {
@@ -52,33 +54,74 @@ enum Group {
 }
 
 // ============================================================
-// НАВЧАЛЬНИЙ КОНТЕНТ
+// НАВЧАЛЬНИЙ КОНТЕНТ ТА УНІВЕРСАЛЬНА СИСТЕМА ЗАПИТАНЬ
 // ============================================================
 model Topic {
-  id        String     @id @default(cuid(2))
-  title     String // напр. "Тема 1. Основи ..."
-  order     Int // порядок показу
-  questions Question[]
+  id          String     @id @default(cuid(2))
+  title       String // напр. "Тема 1. Українська революція 1917–1921 рр."
+  description String?
+  order       Int // порядок показу
+  questions   Question[]
 
   @@index([order])
 }
 
-model Question {
-  id          String     @id @default(cuid(2))
-  topicId     String
-  topic       Topic      @relation(fields: [topicId], references: [id])
-  text        String
-  explanation String? // пояснення правильної відповіді (показується після)
-  difficulty  Difficulty @default(MEDIUM)
-  points      Int        @default(10) // базові бали за правильну відповідь
-  order       Int
-  isTestItem  Boolean    @default(false) // true = використовується у pre/post-тесті
+enum QuestionType {
+  SINGLE_CHOICE // Вибір однієї правильної відповіді (тест 1 із 4/5)
+  MULTIPLE_CHOICE // Вибір декількох правильних відповідей (напр., 3 із 7)
+  MATCHING // Встановлення відповідності (логічні пари: 1-А, 2-В, ...)
+  SEQUENCE // Встановлення хронологічної або логічної послідовності подій
+  TEXT_INPUT // Введення текстової відповіді (термін, прізвище, поняття)
+  NUMERIC_INPUT // Введення числової відповіді (рік, століття, розрахунок)
+  NUMBER_COMBINATION // Вибір/введення комбінації цифр (напр., "246")
+  SOURCE_ANALYSIS // Аналіз історичного джерела / фрагменту тексту
+  IMAGE_BASED // Завдання з картою, плакатом, портретом, схемою
+  COMPLEX // Комбіноване комплексне завдання
+}
 
+model Question {
+  id          String       @id @default(cuid(2))
+  topicId     String
+  topic       Topic        @relation(fields: [topicId], references: [id])
+  type        QuestionType @default(SINGLE_CHOICE)
+
+  // Зміст завдання
+  text        String // Основне формулювання запитання
+  instruction String? // Додаткова умова (напр., "Оберіть три правильні відповіді", "Встановіть відповідність")
+
+  // Мультимедіа та першоджерела
+  mediaUrl     String? // Зображення, карта, карикатура, схема, фото
+  mediaType    String? // "IMAGE" | "MAP" | "PHOTO" | "CHART" | "AUDIO"
+  sourceText   String? // Текст історичного джерела, цитата з документа
+  sourceAuthor String? // Автор джерела, назва універсалу, договору або збірника
+
+  // Правильні відповіді, оцінювання та пояснення
+  // correctAnswers — універсальний JSONB контейнер для будь-якого формату правильної відповіді:
+  //   SINGLE_CHOICE:      { "optionId": "opt-1" }
+  //   MULTIPLE_CHOICE:    { "optionIds": ["opt-1", "opt-3", "opt-5"] }
+  //   MATCHING:           { "pairs": [{ "leftId": "L1", "rightId": "R2" }] }
+  //   SEQUENCE:           { "sequence": ["item-2", "item-1", "item-4", "item-3"] }
+  //   TEXT_INPUT:         { "accepted": ["універсал", "перший універсал"], "caseSensitive": false }
+  //   NUMERIC_INPUT:      { "value": 1918, "tolerance": 0 }
+  //   NUMBER_COMBINATION: { "combination": "146" }
+  //   COMPLEX:            { "subQuestions": [...] }
+  correctAnswers Jsonb?
+  explanation    String? // Пояснення правильної відповіді (показується учневі після спроби)
+  difficulty     Difficulty   @default(MEDIUM)
+  points         Int          @default(10) // Базові бали за повністю правильну відповідь
+  order          Int
+  isTestItem     Boolean      @default(false) // true = контрольний замір знань (pre/post-тест)
+
+  // Метадані та конфігурація завдання (опціональні розширення)
+  metadata       Jsonb?
+
+  // Зв'язки
   options     Option[]
   attempts    QuizAttempt[]
   testAnswers TestAnswer[]
 
   @@index([topicId])
+  @@index([type])
 }
 
 enum Difficulty {
@@ -92,8 +135,14 @@ model Option {
   questionId String
   question   Question @relation(fields: [questionId], references: [id])
   text       String
-  isCorrect  Boolean  @default(false)
-  order      Int
+  isCorrect  Boolean  @default(false) // Швидкий прапорець для single/multiple choice
+  order      Int // Початковий порядок або індекс відображення
+
+  // Розширені властивості варіанта для відповідностей, медіа та підгруп
+  subGroup   String? // "LEFT" | "RIGHT" (для встановлення відповідності)
+  matchKey   String? // напр., "1", "2" для лівих і "A", "B" для правих
+  mediaUrl   String? // Зображення до конкретного варіанта (портрет, марка)
+  metadata   Jsonb? // Додаткові метадані варіанта
 
   attempts    QuizAttempt[]
   testAnswers TestAnswer[]
@@ -103,8 +152,8 @@ model Option {
 
 // ============================================================
 // ЛОГ СПРОБ У ГЕЙМІФІКОВАНОМУ КВІЗІ (практика, не контрольний тест)
-// Саме ці дані стануть графіками в практичній частині роботи:
-// кількість спроб, час виконання, динаміка результатів у часі.
+// Підтримує як простий вибір варіанта (зворотна сумісність),
+// так і універсальну відповідь учня (масив, послідовність, пари, текст)
 // ============================================================
 model QuizAttempt {
   id               String   @id @default(cuid(2))
@@ -112,12 +161,24 @@ model QuizAttempt {
   student          Student  @relation(fields: [studentId], references: [id])
   questionId       String
   question         Question @relation(fields: [questionId], references: [id])
+
+  // Зворотна сумісність для простих single-choice
   selectedOptionId String?
   selectedOption   Option?  @relation(fields: [selectedOptionId], references: [id])
+
+  // Універсальна відповідь учня для ВСІХ типів завдань:
+  //   { "selectedOptionIds": ["..."] }
+  //   { "pairs": [{ "leftId": "L1", "rightId": "R2" }] }
+  //   { "sequence": ["A", "C", "B", "D"] }
+  //   { "text": "Центральна Рада" }
+  //   { "numeric": 1917 }
+  //   { "combination": "246" }
+  answer           Jsonb?
+
   isCorrect        Boolean
   attemptNumber    Int      @default(1) // спроба №1, №2... по цьому питанню
-  timeSpentMs      Int // час на відповідь у мілісекундах
-  pointsEarned     Int      @default(0)
+  timeSpentMs      Int // час на відповідь у мілісекундах (наукова метрика швидкості реакції)
+  pointsEarned     Int      @default(0) // набрані XP / бали з урахуванням гейміфікації
   createdAt        DateTime @default(now())
 
   @@index([studentId])
@@ -126,21 +187,20 @@ model QuizAttempt {
 }
 
 // ============================================================
-// PRE/POST ТЕСТУВАННЯ (контрольний замір знань)
-// Окремо від практичних спроб — саме ці дані дають порівняння
-// "до/після" та "експериментальна/контрольна група" для висновків.
+// PRE/POST ТЕСТУВАННЯ (контрольний замір знань для МАН)
+// Порівняння результатів експериментальної та контрольної груп
 // ============================================================
 model TestResult {
   id          String   @id @default(cuid(2))
   studentId   String
   student     Student  @relation(fields: [studentId], references: [id])
   type        TestType
-  score       Int // кількість правильних відповідей
+  score       Int // кількість правильних відповідей / набрані тестові бали
   maxScore    Int // максимально можливий бал
   durationMs  Int // загальний час проходження тесту
   completedAt DateTime @default(now())
 
-  answers TestAnswer[]
+  answers     TestAnswer[]
 
   @@index([studentId])
   @@index([type])
@@ -157,11 +217,18 @@ model TestAnswer {
   testResult       TestResult @relation(fields: [testResultId], references: [id])
   questionId       String
   question         Question   @relation(fields: [questionId], references: [id])
+
+  // Зворотна сумісність
   selectedOptionId String?
   selectedOption   Option?    @relation(fields: [selectedOptionId], references: [id])
+
+  // Універсальна відповідь учня для контрольного тесту:
+  answer           Jsonb?
   isCorrect        Boolean
+  pointsAwarded    Int        @default(0) // Кількість зарахованих балів (напр., 0-4 для відповідностей)
 
   @@index([testResultId])
+  @@index([questionId])
 }
 
 // ============================================================
@@ -174,7 +241,7 @@ model Badge {
   icon        String // emoji або назва іконки
   criteria    String // текстовий опис умови (для довідки розробника)
 
-  students StudentBadge[]
+  students    StudentBadge[]
 }
 
 model StudentBadge {
@@ -189,9 +256,7 @@ model StudentBadge {
 }
 
 // ============================================================
-// СЕСІЇ (для метрики "активність/залученість")
-// Фіксує кожен вхід у застосунок — скільки разів заходив,
-// скільки часу провів. Дані для розділу "залученість" у роботі.
+// СЕСІЇ (для наукової метрики "активність/залученість")
 // ============================================================
 model StudySession {
   id                String    @id @default(cuid(2))
