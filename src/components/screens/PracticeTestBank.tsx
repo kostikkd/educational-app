@@ -8,7 +8,7 @@ import {
   IconArrowRight,
   IconArrowLeft,
   IconSparkles,
-  IconFlask,
+  IconBook,
   IconFlame,
   IconHelpCircle,
   IconLock,
@@ -23,6 +23,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useUser } from "@/context/UserContext"
+import {
+  getDifficultyLabel,
+  getDifficultyXpRate,
+  calculateXpForAnswer,
+} from "@/lib/quizEvaluator"
 
 interface QuestionOption {
   id: string
@@ -66,6 +71,7 @@ interface PracticeQuestion {
 export function PracticeTestBank() {
   const { userGroup, earnXP, showToast } = useUser()
   const isExperimental = userGroup === "experimental"
+  const isGamified = isExperimental
 
   const [questions, setQuestions] = React.useState<PracticeQuestion[]>([])
   const [loading, setLoading] = React.useState(true)
@@ -82,6 +88,7 @@ export function PracticeTestBank() {
   // State of current question attempt
   const [isSubmitted, setIsSubmitted] = React.useState(false)
   const [earnedPoints, setEarnedPoints] = React.useState(0)
+  const [earnedXp, setEarnedXp] = React.useState(0)
   const [filterType, setFilterType] = React.useState<string>("ALL")
 
   // Load questions from DB
@@ -134,6 +141,7 @@ export function PracticeTestBank() {
     setActiveLeftSelected(null)
     setIsSubmitted(false)
     setEarnedPoints(0)
+    setEarnedXp(0)
 
     if (currentQ?.type === "SEQUENCE") {
       setOrderedSequence(currentQ.options.map((o) => o.key || o.id))
@@ -146,7 +154,7 @@ export function PracticeTestBank() {
       <div className="max-w-2xl mx-auto p-4 sm:p-8 space-y-6 text-center animate-in fade-in duration-200">
         <Card className="border-border p-6 sm:p-8 space-y-4">
           <div className="size-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto border border-amber-500/20">
-            <IconFlask className="size-6" />
+            <IconBook className="size-6" />
           </div>
 
           <div className="space-y-2">
@@ -242,12 +250,39 @@ export function PracticeTestBank() {
       }
     }
 
+    const diffInfo = getDifficultyLabel(currentQ.difficulty)
+    const awardedXp = calculateXpForAnswer(pts, currentQ.difficulty)
+
     setEarnedPoints(pts)
+    setEarnedXp(awardedXp)
     setIsSubmitted(true)
 
-    if (pts > 0) {
-      earnXP(pts * 10)
-      showToast(`+${pts * 10} XP за відповідь!`)
+    if (pts > 0 && isGamified) {
+      earnXP(awardedXp)
+      showToast(`+${awardedXp} XP (${diffInfo.label} рівень, ${diffInfo.rate} XP/бал)!`)
+
+      // Asynchronously persist to backend PostgreSQL
+      const studentAnswer =
+        currentQ.type === "SINGLE_CHOICE"
+          ? { optionId: selectedSingle }
+          : currentQ.type === "MULTIPLE_CHOICE"
+          ? { optionIds: selectedMulti }
+          : currentQ.type === "MATCHING"
+          ? { pairs: matchingPairs }
+          : { orderedItemIds: orderedSequence }
+
+      fetch("/api/practice/attempt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          questionId: currentQ.id,
+          pointsEarned: pts,
+          isCorrect,
+          answer: studentAnswer,
+        }),
+      }).catch((err) => {
+        console.error("Failed to persist practice attempt:", err)
+      })
     }
   }
 
@@ -320,11 +355,14 @@ export function PracticeTestBank() {
               <Badge variant="outline" className="text-[10px] font-mono">
                 {currentQ.points || 1} {currentQ.points === 1 ? "бал" : "бали"}
               </Badge>
-              {currentQ.difficulty && (
-                <Badge variant="outline" className="text-[10px] uppercase font-mono">
-                  {currentQ.difficulty}
-                </Badge>
-              )}
+              {(() => {
+                const diff = getDifficultyLabel(currentQ.difficulty)
+                return (
+                  <Badge variant="outline" className={`text-[10px] font-semibold border ${diff.badgeClass}`}>
+                    {diff.label} • +{diff.rate} XP/бал
+                  </Badge>
+                )
+              })()}
             </div>
           </div>
 
@@ -617,9 +655,16 @@ export function PracticeTestBank() {
                   <IconHelpCircle className="size-4 text-primary" />
                   <span>Пояснення до відповіді:</span>
                 </span>
-                <Badge variant="outline" className={earnedPoints > 0 ? "text-emerald-600 border-emerald-500/30" : "text-destructive"}>
-                  {earnedPoints > 0 ? `+${earnedPoints} бал(и)` : "0 балів"}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className={earnedPoints > 0 ? "text-emerald-600 border-emerald-500/30" : "text-destructive"}>
+                    {earnedPoints > 0 ? `+${earnedPoints} бал(и)` : "0 балів"}
+                  </Badge>
+                  {isGamified && earnedPoints > 0 && (
+                    <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 font-bold">
+                      +{earnedXp} XP
+                    </Badge>
+                  )}
+                </div>
               </div>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {currentQ.explanation || "Правильна відповідь зафіксована у ключах програми підготовки до ЗНО."}

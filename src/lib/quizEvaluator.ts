@@ -277,3 +277,59 @@ export function evaluateUniversalAnswer(
       return evaluateSingleChoice(studentAnswer, ca as any);
   }
 }
+
+/**
+ * Розрахунок досвіду (XP) залежно від складності завдання:
+ * - EASY (легкий рівень): 10 XP за бал
+ * - MEDIUM (середній рівень: першоджерела, цитати, портрети): 20 XP за бал
+ * - HARD (складний рівень: відповідності, послідовності, вибір 3 з 5): 35 XP за бал
+ */
+export function getDifficultyXpRate(difficulty?: string | null): number {
+  switch (difficulty?.toUpperCase()) {
+    case "HARD":
+      return 35;
+    case "MEDIUM":
+      return 20;
+    case "EASY":
+    default:
+      return 10;
+  }
+}
+
+export function calculateXpForAnswer(
+  pointsAwarded: number,
+  difficulty?: string | null
+): number {
+  if (pointsAwarded <= 0) return 0;
+  const rate = getDifficultyXpRate(difficulty);
+  return pointsAwarded * rate;
+}
+
+export function getDifficultyLabel(difficulty?: string | null): {
+  label: string;
+  badgeClass: string;
+  rate: number;
+} {
+  const norm = (difficulty || "EASY").toUpperCase();
+  switch (norm) {
+    case "HARD":
+      return {
+        label: "Складне",
+        badgeClass: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30",
+        rate: 35,
+      };
+    case "MEDIUM":
+      return {
+        label: "Середнє",
+        badgeClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
+        rate: 20,
+      };
+    case "EASY":
+    default:
+      return {
+        label: "Легке",
+        badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+        rate: 10,
+      };
+  }
+}

@@ -90,7 +90,7 @@ export function LeftSidebar() {
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
                       className={`size-4.5 shrink-0 transition-transform group-hover:scale-105 ${
-                        isActive ? "text-background" : "text-muted-foreground group-hover:text-foreground"
+                        isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
                       }`}
                     />
                     <span className="truncate">{item.label}</span>
@@ -98,9 +98,9 @@ export function LeftSidebar() {
 
                   {item.badge && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md transition-colors ${
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors ${
                         isActive
-                          ? "bg-background/20 text-background"
+                          ? "bg-primary/20 text-primary border border-primary/30"
                           : "bg-muted text-muted-foreground border border-border/60"
                       }`}
                     >

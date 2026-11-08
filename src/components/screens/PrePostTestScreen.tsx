@@ -177,7 +177,11 @@ export function PrePostTestScreen({
           setCalculatedScore(json.percentage)
           setCalculatedCorrect(json.score)
           setIsFinished(true)
-          showToast(`Вхідний тест збережено в БД! Результат: ${json.percentage}% (${json.score}/${json.maxScore})`)
+          if (json.xpAwarded && json.xpAwarded > 0) {
+            showToast(`Вхідний тест збережено! Результат: ${json.percentage}%, +${json.xpAwarded} XP!`)
+          } else {
+            showToast(`Вхідний тест збережено в БД! Результат: ${json.percentage}% (${json.score}/${json.maxScore})`)
+          }
         } else {
           // Fallback local calculation
           const score = Math.round((7 / (activeQuestions.length || 10)) * 100)

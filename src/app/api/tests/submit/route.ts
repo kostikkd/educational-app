@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import crypto from "node:crypto";
 import { Pool } from "pg";
 import { auth } from "@/lib/auth";
-import { evaluateUniversalAnswer } from "@/lib/quizEvaluator";
+import { evaluateUniversalAnswer, calculateXpForAnswer } from "@/lib/quizEvaluator";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     }
 
     const qQuery = `
-      SELECT id, type, "correctAnswers", points
+      SELECT id, type, "correctAnswers", points, difficulty
       FROM "Question"
       WHERE id = ANY($1);
     `;
@@ -189,14 +189,22 @@ export async function POST(request: Request) {
       );
     }
 
-    // 6. If experimental group, reward XP
+    // 6. If experimental group, reward XP according to question difficulty
     let xpAwarded = 0;
     if (studentGroup === "EXPERIMENTAL") {
-      xpAwarded = totalScore * 10;
-      await pool.query(
-        `UPDATE "Student" SET "totalPoints" = "totalPoints" + $1 WHERE id = $2;`,
-        [xpAwarded, actualStudentId]
-      );
+      for (const ea of evaluatedAnswers) {
+        if (ea.pointsAwarded > 0) {
+          const q = qMap.get(ea.questionId);
+          xpAwarded += calculateXpForAnswer(ea.pointsAwarded, q?.difficulty);
+        }
+      }
+
+      if (xpAwarded > 0) {
+        await pool.query(
+          `UPDATE "Student" SET "totalPoints" = "totalPoints" + $1 WHERE id = $2;`,
+          [xpAwarded, actualStudentId]
+        );
+      }
     }
 
     const percentage = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
