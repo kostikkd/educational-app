@@ -16,6 +16,7 @@ import {
 } from "@tabler/icons-react"
 import { useUser } from "@/context/UserContext"
 import { Logo } from "@/components/ui/logo"
+import { HeroCanvasAnimation } from "@/components/ui/HeroCanvasAnimation"
 
 export default function LandingPage() {
   const { isDarkMode, toggleTheme, isAuthenticated } = useUser()
@@ -103,61 +104,9 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Floating Card Showcase */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-md">
-              <div className="rounded-3xl border border-border bg-card p-6 shadow-xl shadow-black/5 space-y-5">
-                {/* Mini card header */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Logo size={24} />
-                    <span className="text-xs font-bold text-foreground">GameLearning</span>
-                  </div>
-                  <span className="size-2 rounded-full bg-primary" />
-                </div>
-
-                {/* Progress Card Inside */}
-                <div className="p-4 rounded-2xl bg-muted border border-border space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-                    <span>Математика</span>
-                    <span className="text-primary font-bold">64%</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-card overflow-hidden">
-                    <div className="h-full bg-primary rounded-full w-[64%]" />
-                  </div>
-                </div>
-
-                {/* Topic mini detail */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-foreground">Квадратичні рівняння</span>
-                    <Link
-                      href="/courses"
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
-                    >
-                      <span>Продовжити</span>
-                      <IconArrowRight className="size-3" />
-                    </Link>
-                  </div>
-
-                  {/* 3 mini stats */}
-                  <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                    <div className="p-2.5 rounded-xl bg-card border border-border">
-                      <div className="text-base font-bold text-foreground">82%</div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">Точність</div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-card border border-border">
-                      <div className="text-base font-bold text-foreground">48</div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">Завдань</div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-card border border-border">
-                      <div className="text-base font-bold text-foreground">2г 14х</div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">Час</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Right Floating Canvas Animation Showcase */}
+          <div className="lg:col-span-5 flex justify-center w-full">
+            <HeroCanvasAnimation />
           </div>
         </div>
       </section>
