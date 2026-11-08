@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a1cda3ab3b0485e24f4c3f0e81d0c0392db9710e9247e56cdd6668943b614043'>;
+  StorageHashBase<'adb0c805c677c187d2606039398e4b0769f2ef8d6c57a4a7b0bf484b05779f36'>;
 export type ExecutionHash =
-  ExecutionHashBase<'91149e5be98bc169d192056c896918a7bbd1b92876ef5c055135c52eff3b90a2'>;
+  ExecutionHashBase<'f5551c84d5f7d72ca4ecb97cccdc1be6850ab0ec1cdbfec0a1fe92cd67a09e66'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -260,6 +260,8 @@ export type FieldOutputTypes = {
     readonly Option: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isCorrect: CodecTypes['pg/bool@1']['output'];
+      readonly key: CodecTypes['pg/text@1']['output'] | null;
+      readonly label: CodecTypes['pg/text@1']['output'] | null;
       readonly matchKey: CodecTypes['pg/text@1']['output'] | null;
       readonly mediaUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly metadata: CodecTypes['pg/jsonb@1']['output'] | null;
@@ -272,6 +274,7 @@ export type FieldOutputTypes = {
       readonly correctAnswers: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['output'] | null;
+      readonly externalId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly instruction: CodecTypes['pg/text@1']['output'] | null;
       readonly isTestItem: CodecTypes['pg/bool@1']['output'];
@@ -281,7 +284,12 @@ export type FieldOutputTypes = {
       readonly order: CodecTypes['pg/int4@1']['output'];
       readonly points: CodecTypes['pg/int4@1']['output'];
       readonly sourceAuthor: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceId: CodecTypes['pg/int4@1']['output'] | null;
       readonly sourceText: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly stimulusInstruction: CodecTypes['pg/text@1']['output'] | null;
+      readonly stimulusText: CodecTypes['pg/text@1']['output'] | null;
+      readonly stimulusType: CodecTypes['pg/text@1']['output'] | null;
       readonly text: CodecTypes['pg/text@1']['output'];
       readonly topicId: CodecTypes['pg/text@1']['output'];
       readonly type:
@@ -292,9 +300,19 @@ export type FieldOutputTypes = {
         | 'TEXT_INPUT'
         | 'NUMERIC_INPUT'
         | 'NUMBER_COMBINATION'
-        | 'SOURCE_ANALYSIS'
-        | 'IMAGE_BASED'
         | 'COMPLEX';
+    };
+    readonly QuestionMedia: {
+      readonly alt: CodecTypes['pg/text@1']['output'] | null;
+      readonly attribution: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly metadata: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly role: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly type: 'IMAGE' | 'PORTRAIT' | 'MAP' | 'PHOTO' | 'POSTER' | 'CHART' | 'DOCUMENT';
+      readonly url: CodecTypes['pg/text@1']['output'];
     };
     readonly QuizAttempt: {
       readonly answer: CodecTypes['pg/jsonb@1']['output'] | null;
@@ -378,6 +396,8 @@ export type FieldInputTypes = {
     readonly Option: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isCorrect: CodecTypes['pg/bool@1']['input'];
+      readonly key: CodecTypes['pg/text@1']['input'] | null;
+      readonly label: CodecTypes['pg/text@1']['input'] | null;
       readonly matchKey: CodecTypes['pg/text@1']['input'] | null;
       readonly mediaUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly metadata: CodecTypes['pg/jsonb@1']['input'] | null;
@@ -390,6 +410,7 @@ export type FieldInputTypes = {
       readonly correctAnswers: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['input'] | null;
+      readonly externalId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly instruction: CodecTypes['pg/text@1']['input'] | null;
       readonly isTestItem: CodecTypes['pg/bool@1']['input'];
@@ -399,7 +420,12 @@ export type FieldInputTypes = {
       readonly order: CodecTypes['pg/int4@1']['input'];
       readonly points: CodecTypes['pg/int4@1']['input'];
       readonly sourceAuthor: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceId: CodecTypes['pg/int4@1']['input'] | null;
       readonly sourceText: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly stimulusInstruction: CodecTypes['pg/text@1']['input'] | null;
+      readonly stimulusText: CodecTypes['pg/text@1']['input'] | null;
+      readonly stimulusType: CodecTypes['pg/text@1']['input'] | null;
       readonly text: CodecTypes['pg/text@1']['input'];
       readonly topicId: CodecTypes['pg/text@1']['input'];
       readonly type:
@@ -410,9 +436,19 @@ export type FieldInputTypes = {
         | 'TEXT_INPUT'
         | 'NUMERIC_INPUT'
         | 'NUMBER_COMBINATION'
-        | 'SOURCE_ANALYSIS'
-        | 'IMAGE_BASED'
         | 'COMPLEX';
+    };
+    readonly QuestionMedia: {
+      readonly alt: CodecTypes['pg/text@1']['input'] | null;
+      readonly attribution: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly metadata: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly role: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly type: 'IMAGE' | 'PORTRAIT' | 'MAP' | 'PHOTO' | 'POSTER' | 'CHART' | 'DOCUMENT';
+      readonly url: CodecTypes['pg/text@1']['input'];
     };
     readonly QuizAttempt: {
       readonly answer: CodecTypes['pg/jsonb@1']['input'] | null;
@@ -496,6 +532,8 @@ export type StorageColumnTypes = {
     readonly Option: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isCorrect: CodecTypes['pg/bool@1']['output'];
+      readonly key: CodecTypes['pg/text@1']['output'] | null;
+      readonly label: CodecTypes['pg/text@1']['output'] | null;
       readonly matchKey: CodecTypes['pg/text@1']['output'] | null;
       readonly mediaUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly metadata: CodecTypes['pg/jsonb@1']['output'] | null;
@@ -508,6 +546,7 @@ export type StorageColumnTypes = {
       readonly correctAnswers: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['output'] | null;
+      readonly externalId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly instruction: CodecTypes['pg/text@1']['output'] | null;
       readonly isTestItem: CodecTypes['pg/bool@1']['output'];
@@ -517,7 +556,12 @@ export type StorageColumnTypes = {
       readonly order: CodecTypes['pg/int4@1']['output'];
       readonly points: CodecTypes['pg/int4@1']['output'];
       readonly sourceAuthor: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceId: CodecTypes['pg/int4@1']['output'] | null;
       readonly sourceText: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly stimulusInstruction: CodecTypes['pg/text@1']['output'] | null;
+      readonly stimulusText: CodecTypes['pg/text@1']['output'] | null;
+      readonly stimulusType: CodecTypes['pg/text@1']['output'] | null;
       readonly text: CodecTypes['pg/text@1']['output'];
       readonly topicId: CodecTypes['pg/text@1']['output'];
       readonly type:
@@ -528,9 +572,19 @@ export type StorageColumnTypes = {
         | 'TEXT_INPUT'
         | 'NUMERIC_INPUT'
         | 'NUMBER_COMBINATION'
-        | 'SOURCE_ANALYSIS'
-        | 'IMAGE_BASED'
         | 'COMPLEX';
+    };
+    readonly QuestionMedia: {
+      readonly alt: CodecTypes['pg/text@1']['output'] | null;
+      readonly attribution: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly metadata: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly order: CodecTypes['pg/int4@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly role: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly type: 'IMAGE' | 'PORTRAIT' | 'MAP' | 'PHOTO' | 'POSTER' | 'CHART' | 'DOCUMENT';
+      readonly url: CodecTypes['pg/text@1']['output'];
     };
     readonly QuizAttempt: {
       readonly answer: CodecTypes['pg/jsonb@1']['output'] | null;
@@ -614,6 +668,8 @@ export type StorageColumnInputTypes = {
     readonly Option: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isCorrect: CodecTypes['pg/bool@1']['input'];
+      readonly key: CodecTypes['pg/text@1']['input'] | null;
+      readonly label: CodecTypes['pg/text@1']['input'] | null;
       readonly matchKey: CodecTypes['pg/text@1']['input'] | null;
       readonly mediaUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly metadata: CodecTypes['pg/jsonb@1']['input'] | null;
@@ -626,6 +682,7 @@ export type StorageColumnInputTypes = {
       readonly correctAnswers: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['input'] | null;
+      readonly externalId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly instruction: CodecTypes['pg/text@1']['input'] | null;
       readonly isTestItem: CodecTypes['pg/bool@1']['input'];
@@ -635,7 +692,12 @@ export type StorageColumnInputTypes = {
       readonly order: CodecTypes['pg/int4@1']['input'];
       readonly points: CodecTypes['pg/int4@1']['input'];
       readonly sourceAuthor: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceId: CodecTypes['pg/int4@1']['input'] | null;
       readonly sourceText: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly stimulusInstruction: CodecTypes['pg/text@1']['input'] | null;
+      readonly stimulusText: CodecTypes['pg/text@1']['input'] | null;
+      readonly stimulusType: CodecTypes['pg/text@1']['input'] | null;
       readonly text: CodecTypes['pg/text@1']['input'];
       readonly topicId: CodecTypes['pg/text@1']['input'];
       readonly type:
@@ -646,9 +708,19 @@ export type StorageColumnInputTypes = {
         | 'TEXT_INPUT'
         | 'NUMERIC_INPUT'
         | 'NUMBER_COMBINATION'
-        | 'SOURCE_ANALYSIS'
-        | 'IMAGE_BASED'
         | 'COMPLEX';
+    };
+    readonly QuestionMedia: {
+      readonly alt: CodecTypes['pg/text@1']['input'] | null;
+      readonly attribution: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly metadata: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly order: CodecTypes['pg/int4@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly role: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly type: 'IMAGE' | 'PORTRAIT' | 'MAP' | 'PHOTO' | 'POSTER' | 'CHART' | 'DOCUMENT';
+      readonly url: CodecTypes['pg/text@1']['input'];
     };
     readonly QuizAttempt: {
       readonly answer: CodecTypes['pg/jsonb@1']['input'] | null;
@@ -734,6 +806,8 @@ export namespace Models {
   export type public_Option = {
     id: CodecTypes['pg/text@1']['output'];
     isCorrect: CodecTypes['pg/bool@1']['output'];
+    key: CodecTypes['pg/text@1']['output'] | null;
+    label: CodecTypes['pg/text@1']['output'] | null;
     matchKey: CodecTypes['pg/text@1']['output'] | null;
     mediaUrl: CodecTypes['pg/text@1']['output'] | null;
     metadata: CodecTypes['pg/jsonb@1']['output'] | null;
@@ -750,6 +824,7 @@ export namespace Models {
     correctAnswers: CodecTypes['pg/jsonb@1']['output'] | null;
     difficulty: 'EASY' | 'MEDIUM' | 'HARD';
     explanation: CodecTypes['pg/text@1']['output'] | null;
+    externalId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     instruction: CodecTypes['pg/text@1']['output'] | null;
     isTestItem: CodecTypes['pg/bool@1']['output'];
@@ -759,7 +834,12 @@ export namespace Models {
     order: CodecTypes['pg/int4@1']['output'];
     points: CodecTypes['pg/int4@1']['output'];
     sourceAuthor: CodecTypes['pg/text@1']['output'] | null;
+    sourceId: CodecTypes['pg/int4@1']['output'] | null;
     sourceText: CodecTypes['pg/text@1']['output'] | null;
+    sourceUrl: CodecTypes['pg/text@1']['output'] | null;
+    stimulusInstruction: CodecTypes['pg/text@1']['output'] | null;
+    stimulusText: CodecTypes['pg/text@1']['output'] | null;
+    stimulusType: CodecTypes['pg/text@1']['output'] | null;
     text: CodecTypes['pg/text@1']['output'];
     topicId: CodecTypes['pg/text@1']['output'];
     type:
@@ -770,14 +850,27 @@ export namespace Models {
       | 'TEXT_INPUT'
       | 'NUMERIC_INPUT'
       | 'NUMBER_COMBINATION'
-      | 'SOURCE_ANALYSIS'
-      | 'IMAGE_BASED'
       | 'COMPLEX';
     attempts: public_QuizAttempt[];
+    media: public_QuestionMedia[];
     options: public_Option[];
     testAnswers: public_TestAnswer[];
     topic: public_Topic;
-    readonly [RelationKeys]?: 'attempts' | 'options' | 'testAnswers' | 'topic';
+    readonly [RelationKeys]?: 'attempts' | 'media' | 'options' | 'testAnswers' | 'topic';
+  };
+  export type public_QuestionMedia = {
+    alt: CodecTypes['pg/text@1']['output'] | null;
+    attribution: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    metadata: CodecTypes['pg/jsonb@1']['output'] | null;
+    order: CodecTypes['pg/int4@1']['output'];
+    questionId: CodecTypes['pg/text@1']['output'];
+    role: CodecTypes['pg/text@1']['output'] | null;
+    sourceUrl: CodecTypes['pg/text@1']['output'] | null;
+    type: 'IMAGE' | 'PORTRAIT' | 'MAP' | 'PHOTO' | 'POSTER' | 'CHART' | 'DOCUMENT';
+    url: CodecTypes['pg/text@1']['output'];
+    question: public_Question;
+    readonly [RelationKeys]?: 'question';
   };
   export type public_QuizAttempt = {
     answer: CodecTypes['pg/jsonb@1']['output'] | null;
@@ -880,6 +973,7 @@ export declare const models: {
     Badge: Models.public_Badge;
     Option: Models.public_Option;
     Question: Models.public_Question;
+    QuestionMedia: Models.public_QuestionMedia;
     QuizAttempt: Models.public_QuizAttempt;
     Student: Models.public_Student;
     StudentBadge: Models.public_StudentBadge;
@@ -957,6 +1051,16 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
+                };
+                readonly key: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly label: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly matchKey: {
                   readonly nativeType: 'text';
@@ -1040,6 +1144,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly externalId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly id: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1085,7 +1194,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
                   };
                 };
                 readonly sourceAuthor: {
@@ -1093,7 +1202,32 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly sourceId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
                 readonly sourceText: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly sourceUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly stimulusInstruction: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly stimulusText: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly stimulusType: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1119,8 +1253,14 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['externalId'] }];
               indexes: readonly [
+                {
+                  readonly name: 'Question_externalId_idx_c95c8283';
+                  readonly prefix: 'Question_externalId_idx';
+                  readonly columns: readonly ['externalId'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'Question_topicId_idx_6f05808f';
                   readonly prefix: 'Question_topicId_idx';
@@ -1144,6 +1284,92 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Topic';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly QuestionMedia: {
+              columns: {
+                readonly alt: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly attribution: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly metadata: {
+                  readonly nativeType: 'jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                };
+                readonly order: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                };
+                readonly questionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly role: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly sourceUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'IMAGE'>;
+                  };
+                };
+                readonly url: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'QuestionMedia_questionId_idx_fdb42076';
+                  readonly prefix: 'QuestionMedia_questionId_idx';
+                  readonly columns: readonly ['questionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'QuestionMedia';
+                    readonly columns: readonly ['questionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Question';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1765,6 +1991,18 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['EXPERIMENTAL', 'CONTROL'];
             };
+            readonly MediaType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'IMAGE',
+                'PORTRAIT',
+                'MAP',
+                'PHOTO',
+                'POSTER',
+                'CHART',
+                'DOCUMENT',
+              ];
+            };
             readonly QuestionType: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -1775,8 +2013,6 @@ type ContractBase = Omit<
                 'TEXT_INPUT',
                 'NUMERIC_INPUT',
                 'NUMBER_COMBINATION',
-                'SOURCE_ANALYSIS',
-                'IMAGE_BASED',
                 'COMPLEX',
               ];
             };
@@ -1798,6 +2034,10 @@ type ContractBase = Omit<
     readonly Badge: { readonly namespace: 'public' & NamespaceId; readonly model: 'Badge' };
     readonly Option: { readonly namespace: 'public' & NamespaceId; readonly model: 'Option' };
     readonly Question: { readonly namespace: 'public' & NamespaceId; readonly model: 'Question' };
+    readonly QuestionMedia: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'QuestionMedia';
+    };
     readonly QuizAttempt: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'QuizAttempt';
@@ -1884,6 +2124,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly key: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly label: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly matchKey: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1955,6 +2203,8 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly isCorrect: { readonly column: 'isCorrect' };
+                readonly key: { readonly column: 'key' };
+                readonly label: { readonly column: 'label' };
                 readonly matchKey: { readonly column: 'matchKey' };
                 readonly mediaUrl: { readonly column: 'mediaUrl' };
                 readonly metadata: { readonly column: 'metadata' };
@@ -1976,6 +2226,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly explanation: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly externalId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -2015,7 +2269,27 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly sourceId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly sourceText: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stimulusInstruction: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stimulusText: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stimulusType: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -2037,6 +2311,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'QuizAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['questionId'];
+                };
+              };
+              readonly media: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'QuestionMedia';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2086,6 +2371,7 @@ type ContractBase = Omit<
                 readonly correctAnswers: { readonly column: 'correctAnswers' };
                 readonly difficulty: { readonly column: 'difficulty' };
                 readonly explanation: { readonly column: 'explanation' };
+                readonly externalId: { readonly column: 'externalId' };
                 readonly id: { readonly column: 'id' };
                 readonly instruction: { readonly column: 'instruction' };
                 readonly isTestItem: { readonly column: 'isTestItem' };
@@ -2095,10 +2381,89 @@ type ContractBase = Omit<
                 readonly order: { readonly column: 'order' };
                 readonly points: { readonly column: 'points' };
                 readonly sourceAuthor: { readonly column: 'sourceAuthor' };
+                readonly sourceId: { readonly column: 'sourceId' };
                 readonly sourceText: { readonly column: 'sourceText' };
+                readonly sourceUrl: { readonly column: 'sourceUrl' };
+                readonly stimulusInstruction: { readonly column: 'stimulusInstruction' };
+                readonly stimulusText: { readonly column: 'stimulusText' };
+                readonly stimulusType: { readonly column: 'stimulusType' };
                 readonly text: { readonly column: 'text' };
                 readonly topicId: { readonly column: 'topicId' };
                 readonly type: { readonly column: 'type' };
+              };
+            };
+          };
+          readonly QuestionMedia: {
+            readonly fields: {
+              readonly alt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly attribution: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metadata: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly questionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly role: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly question: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Question';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['questionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'QuestionMedia';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly alt: { readonly column: 'alt' };
+                readonly attribution: { readonly column: 'attribution' };
+                readonly id: { readonly column: 'id' };
+                readonly metadata: { readonly column: 'metadata' };
+                readonly order: { readonly column: 'order' };
+                readonly questionId: { readonly column: 'questionId' };
+                readonly role: { readonly column: 'role' };
+                readonly sourceUrl: { readonly column: 'sourceUrl' };
+                readonly type: { readonly column: 'type' };
+                readonly url: { readonly column: 'url' };
               };
             };
           };
@@ -2703,6 +3068,18 @@ type ContractBase = Omit<
               { readonly name: 'CONTROL'; readonly value: 'CONTROL' },
             ];
           };
+          readonly MediaType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'IMAGE'; readonly value: 'IMAGE' },
+              { readonly name: 'PORTRAIT'; readonly value: 'PORTRAIT' },
+              { readonly name: 'MAP'; readonly value: 'MAP' },
+              { readonly name: 'PHOTO'; readonly value: 'PHOTO' },
+              { readonly name: 'POSTER'; readonly value: 'POSTER' },
+              { readonly name: 'CHART'; readonly value: 'CHART' },
+              { readonly name: 'DOCUMENT'; readonly value: 'DOCUMENT' },
+            ];
+          };
           readonly QuestionType: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -2713,8 +3090,6 @@ type ContractBase = Omit<
               { readonly name: 'TEXT_INPUT'; readonly value: 'TEXT_INPUT' },
               { readonly name: 'NUMERIC_INPUT'; readonly value: 'NUMERIC_INPUT' },
               { readonly name: 'NUMBER_COMBINATION'; readonly value: 'NUMBER_COMBINATION' },
-              { readonly name: 'SOURCE_ANALYSIS'; readonly value: 'SOURCE_ANALYSIS' },
-              { readonly name: 'IMAGE_BASED'; readonly value: 'IMAGE_BASED' },
               { readonly name: 'COMPLEX'; readonly value: 'COMPLEX' },
             ];
           };
@@ -2774,6 +3149,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Question';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'QuestionMedia';
             readonly field: 'id';
             readonly namespace: 'public';
           };

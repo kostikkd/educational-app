@@ -1,9 +1,12 @@
 /**
  * Приклади структури даних для всіх типів тестових завдань та відповідей учнів.
- * Відповідає оновленій Prisma 8 схемі (моделі Question, Option, QuizAttempt, TestAnswer).
+ * Відповідає оновленій Prisma 8 схемі (моделі Question, Option, QuestionMedia, QuizAttempt, TestAnswer).
  */
 
 export interface QuestionDataExample {
+  id?: string;
+  externalId: string;
+  sourceId?: number;
   type:
     | "SINGLE_CHOICE"
     | "MULTIPLE_CHOICE"
@@ -12,249 +15,251 @@ export interface QuestionDataExample {
     | "TEXT_INPUT"
     | "NUMERIC_INPUT"
     | "NUMBER_COMBINATION"
-    | "SOURCE_ANALYSIS"
-    | "IMAGE_BASED"
-    | "COMPLEX"
-  text: string
-  instruction?: string
-  mediaUrl?: string
-  mediaType?: "IMAGE" | "MAP" | "PHOTO" | "CHART"
-  sourceText?: string
-  sourceAuthor?: string
-  points: number
+    | "COMPLEX";
+  text: string;
+  instruction?: string;
+  stimulusType?: "historical_quote" | "portrait_identification" | "historical_context";
+  stimulusText?: string;
+  stimulusInstruction?: string;
+  sourceText?: string;
+  sourceAuthor?: string;
+  sourceUrl?: string;
+  points: number;
+  difficulty?: "EASY" | "MEDIUM" | "HARD";
+  media?: Array<{
+    id?: string;
+    url: string;
+    type: "IMAGE" | "PORTRAIT" | "MAP" | "PHOTO" | "POSTER" | "CHART" | "DOCUMENT";
+    alt?: string;
+    role?: string;
+    attribution?: string;
+    order: number;
+  }>;
   options?: Array<{
-    id?: string
-    text: string
-    isCorrect?: boolean
-    order: number
-    subGroup?: "LEFT" | "RIGHT"
-    matchKey?: string
-    mediaUrl?: string
-  }>
-  correctAnswers: Record<string, unknown>
-  studentAnswerExample: Record<string, unknown>
-  explanation: string
+    id?: string;
+    key?: string;
+    label?: string;
+    text: string;
+    isCorrect?: boolean;
+    order: number;
+    subGroup?: "LEFT" | "RIGHT" | "SEQUENCE_ITEM";
+    matchKey?: string;
+    mediaUrl?: string;
+  }>;
+  correctAnswers: Record<string, unknown>;
+  studentAnswerExample: Record<string, unknown>;
+  explanation: string;
 }
 
 export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
   // 1. Вибір однієї правильної відповіді (Single Choice)
   singleChoice: {
+    externalId: "ukr-rev-001",
+    sourceId: 1,
     type: "SINGLE_CHOICE",
     text: "Коли Українська Центральна Рада проголосила IV Універсал?",
     instruction: "Оберіть один правильний варіант відповіді.",
     points: 1,
+    difficulty: "EASY",
     options: [
-      { id: "opt_1", text: "20 листопада 1917 р.", order: 1, isCorrect: false },
-      { id: "opt_2", text: "22 січня 1918 р.", order: 2, isCorrect: true },
-      { id: "opt_3", text: "29 квітня 1918 р.", order: 3, isCorrect: false },
-      { id: "opt_4", text: "1 листопада 1918 р.", order: 4, isCorrect: false },
+      { key: "A", label: "А", text: "20 листопада 1917 р.", order: 1, isCorrect: false },
+      { key: "B", label: "Б", text: "22 січня 1918 р.", order: 2, isCorrect: true },
+      { key: "C", label: "В", text: "29 квітня 1918 р.", order: 3, isCorrect: false },
+      { key: "D", label: "Г", text: "1 листопада 1918 р.", order: 4, isCorrect: false },
     ],
     correctAnswers: {
-      optionId: "opt_2",
+      optionId: "B",
     },
     studentAnswerExample: {
-      selectedOptionId: "opt_2",
+      selectedOptionId: "B",
     },
     explanation: "IV Універсалом 22 січня 1918 року УНР проголошено самостійною і незалежною державою.",
   },
 
-  // 2. Вибір декількох правильних відповідей (Multiple Choice)
-  multipleChoice: {
-    type: "MULTIPLE_CHOICE",
-    text: "Які з наведених положень закріплювалися в І Універсалі Центральної Ради? (3 відповіді з 7)",
-    instruction: "Виберіть три правильні відповіді серед запропонованих.",
-    points: 3,
-    options: [
-      { id: "opt_1", text: "Проголошення автономії України", order: 1, isCorrect: true },
-      { id: "opt_2", text: "Створення Генерального Секретаріату", order: 2, isCorrect: true },
-      { id: "opt_3", text: "Введення власної грошової одиниці — гривні", order: 3, isCorrect: false },
-      { id: "opt_4", text: "Збір коштів на рідну справу (податок)", order: 4, isCorrect: true },
-      { id: "opt_5", text: "Повна державна незалежність УНР", order: 5, isCorrect: false },
-    ],
-    correctAnswers: {
-      optionIds: ["opt_1", "opt_2", "opt_4"],
-      scoringMode: "PARTIAL", // 1 бал за кожне правильне попадання
-    },
-    studentAnswerExample: {
-      selectedOptionIds: ["opt_1", "opt_2", "opt_4"],
-    },
-    explanation: "Перший Універсал проголосив автономію України без розриву з Росією та заклав основи самоврядування.",
-  },
-
-  // 3. Встановлення відповідності (Matching / Логічні пари)
-  matching: {
-    type: "MATCHING",
-    text: "Встановіть відповідність між універсалами Центральної Ради та їхніми основними положеннями.",
-    instruction: "До кожного елемента першого стовпчика доберіть відповідник із другого.",
-    points: 4,
-    options: [
-      { id: "L1", text: "І Універсал", subGroup: "LEFT", matchKey: "1", order: 1 },
-      { id: "L2", text: "ІІ Універсал", subGroup: "LEFT", matchKey: "2", order: 2 },
-      { id: "L3", text: "ІІІ Універсал", subGroup: "LEFT", matchKey: "3", order: 3 },
-      { id: "L4", text: "IV Універсал", subGroup: "LEFT", matchKey: "4", order: 4 },
-      { id: "R1", text: "Проголошення автономії України", subGroup: "RIGHT", matchKey: "А", order: 1 },
-      { id: "R2", text: "Компроміс із Тимчасовим урядом", subGroup: "RIGHT", matchKey: "Б", order: 2 },
-      { id: "R3", text: "Проголошення Української Народної Республіки", subGroup: "RIGHT", matchKey: "В", order: 3 },
-      { id: "R4", text: "Проголошення незалежності УНР", subGroup: "RIGHT", matchKey: "Г", order: 4 },
-      { id: "R5", text: "Передача влади гетьману Скоропадському", subGroup: "RIGHT", matchKey: "Д", order: 5 },
-    ],
-    correctAnswers: {
-      pairs: [
-        { leftId: "L1", rightId: "R1" }, // 1 - А
-        { leftId: "L2", rightId: "R2" }, // 2 - Б
-        { leftId: "L3", rightId: "R3" }, // 3 - В
-        { leftId: "L4", rightId: "R4" }, // 4 - Г
-      ],
-    },
-    studentAnswerExample: {
-      pairs: [
-        { leftId: "L1", rightId: "R1" },
-        { leftId: "L2", rightId: "R2" },
-        { leftId: "L3", rightId: "R3" },
-        { leftId: "L4", rightId: "R4" },
-      ],
-    },
-    explanation: "Відповідність за хронологією та змістом нормативних актів Центральної Ради: 1-А, 2-Б, 3-В, 4-Г.",
-  },
-
-  // 4. Встановлення хронологічної / логічної послідовності (Sequence)
-  sequence: {
-    type: "SEQUENCE",
-    text: "Розташуйте події Української революції у хронологічній послідовності.",
-    instruction: "Перетягніть або пронумеруйте події від найранішої до найпізнішої.",
-    points: 3,
-    options: [
-      { id: "evt_1", text: "Бій під Крутами", order: 1 },
-      { id: "evt_2", text: "Утворення Української Центральної Ради", order: 2 },
-      { id: "evt_3", text: "Підписання Брест-Литовського мирного договору УНР", order: 3 },
-      { id: "evt_4", text: "Гетьманський переворот Павла Скоропадського", order: 4 },
-    ],
-    correctAnswers: {
-      sequence: ["evt_2", "evt_1", "evt_3", "evt_4"], // Березень 1917 -> Січень 1918 -> Лютий 1918 -> Квітень 1918
-    },
-    studentAnswerExample: {
-      sequence: ["evt_2", "evt_1", "evt_3", "evt_4"],
-    },
-    explanation: "Хронологія: Утворення УЦР (березень 1917) -> Крути (січень 1918) -> Брестський мир (лютий 1918) -> Гетьманат (квітень 1918).",
-  },
-
-  // 5. Введення текстової відповіді (Text Input)
-  textInput: {
-    type: "TEXT_INPUT",
-    text: "Як називався перший український уряд, сформований Центральною Радою у червні 1917 р.?",
-    instruction: "Запишіть назву уряду в називному відмінку.",
-    points: 2,
-    correctAnswers: {
-      accepted: [
-        "Генеральний Секретаріат",
-        "Генеральний секретаріат",
-        "генеральний секретаріат",
-      ],
-      caseSensitive: false,
-      trimWhitespace: true,
-    },
-    studentAnswerExample: {
-      text: "Генеральний секретаріат",
-    },
-    explanation: "Генеральний Секретаріат УЦР очолив Володимир Винниченко у червні 1917 року.",
-  },
-
-  // 6. Введення числової відповіді (Numeric Input)
-  numericInput: {
-    type: "NUMERIC_INPUT",
-    text: "У якому році було укладено Брест-Литовський мирний договір між УНР та державами Четверного союзу?",
-    instruction: "Введіть чотиризначне число (рік).",
+  // 2. Аналіз історичного джерела (Source Analysis / Single Choice)
+  sourceAnalysis: {
+    externalId: "ukr-rev-031",
+    sourceId: 31,
+    type: "SINGLE_CHOICE",
+    text: "Яку політичну вимогу відображає наведений фрагмент Першого Універсалу Української Центральної Ради?",
+    instruction: "Прочитайте уривок з історичного джерела та дайте відповідь на запитання.",
+    stimulusType: "historical_quote",
+    stimulusText: "«Хай буде Україна вільною. Не одділяючись від всієї Росії, хай народ український має право сам порядкувати своїм життям».",
+    sourceAuthor: "Українська Центральна Рада, Перший Універсал",
     points: 1,
+    difficulty: "MEDIUM",
+    options: [
+      { key: "A", label: "А", text: "Створення незалежної Української Держави.", order: 1, isCorrect: false },
+      { key: "B", label: "Б", text: "Здобуття національно-територіальної автономії України.", order: 2, isCorrect: true },
+      { key: "C", label: "В", text: "Входження до складу Польщі на правах автономії.", order: 3, isCorrect: false },
+      { key: "D", label: "Г", text: "Встановлення радянської форми правління.", order: 4, isCorrect: false },
+    ],
+    correctAnswers: {
+      optionId: "B",
+    },
+    studentAnswerExample: {
+      selectedOptionId: "B",
+    },
+    explanation: "Перший Універсал проголосив автономію України у складі Російської федеративної держави.",
+  },
+
+  // 3. Завдання з портретом / зображенням (QuestionMedia)
+  imageChoice: {
+    externalId: "ukr-rev-041",
+    sourceId: 41,
+    type: "SINGLE_CHOICE",
+    text: "На портреті зображено діяча, який очолював Українську Центральну Раду в період Української революції.",
+    instruction: "Розгляньте портрет діяча та оберіть правильну відповідь.",
+    stimulusType: "portrait_identification",
+    stimulusInstruction: "Відкрийте зображення та визначте історичного діяча.",
+    points: 1,
+    difficulty: "EASY",
+    media: [
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/a/a8/%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D0%B0_%D0%93%D1%80%D1%83%D1%88%D0%B5%D0%B2%D1%81%D1%8C%D0%BA%D0%BE%D0%B3%D0%BE_%28%D0%9A%D1%80%D0%B0%D1%81%D0%B8%D1%86%D1%8C%D0%BA%D0%B8%D0%B9%29.jpg",
+        type: "PORTRAIT",
+        alt: "Портрет історичного діяча",
+        role: "question_stimulus",
+        attribution: "Wikimedia Commons",
+        order: 1,
+      },
+    ],
+    options: [
+      { key: "A", label: "А", text: "Михайло Грушевський.", order: 1, isCorrect: true },
+      { key: "B", label: "Б", text: "Володимир Винниченко.", order: 2, isCorrect: false },
+      { key: "C", label: "В", text: "Симон Петлюра.", order: 3, isCorrect: false },
+      { key: "D", label: "Г", text: "Павло Скоропадський.", order: 4, isCorrect: false },
+    ],
+    correctAnswers: {
+      optionId: "A",
+    },
+    studentAnswerExample: {
+      selectedOptionId: "A",
+    },
+    explanation: "На портреті зображено Михайла Грушевського — голову Української Центральної Ради.",
+  },
+
+  // 4. Встановлення відповідності (Matching / Логічні пари)
+  matching: {
+    externalId: "ukr-rev-047",
+    sourceId: 47,
+    type: "MATCHING",
+    text: "Установіть відповідність між Універсалами Української Центральної Ради та їхніми основними положеннями.",
+    instruction: "Установіть відповідність (логічні пари) між елементами.",
+    points: 4,
+    difficulty: "HARD",
+    options: [
+      { key: "1", label: "1", text: "Перший", subGroup: "LEFT", matchKey: "A", order: 1 },
+      { key: "2", label: "2", text: "Другий", subGroup: "LEFT", matchKey: "C", order: 2 },
+      { key: "3", label: "3", text: "Третій", subGroup: "LEFT", matchKey: "B", order: 3 },
+      { key: "4", label: "4", text: "Четвертий", subGroup: "LEFT", matchKey: "D", order: 4 },
+      { key: "A", label: "А", text: "Проголошення автономії України у федеративній Росії", subGroup: "RIGHT", matchKey: "1", order: 1 },
+      { key: "B", label: "Б", text: "Проголошення Української Народної Республіки", subGroup: "RIGHT", matchKey: "3", order: 2 },
+      { key: "C", label: "В", text: "Досягнення компромісу з Тимчасовим урядом", subGroup: "RIGHT", matchKey: "2", order: 3 },
+      { key: "D", label: "Г", text: "Проголошення незалежності УНР", subGroup: "RIGHT", matchKey: "4", order: 4 },
+    ],
+    correctAnswers: {
+      pairs: [
+        { leftId: "1", rightId: "A" },
+        { leftId: "2", rightId: "C" },
+        { leftId: "3", rightId: "B" },
+        { leftId: "4", rightId: "D" },
+      ],
+    },
+    studentAnswerExample: {
+      pairs: [
+        { leftId: "1", rightId: "A" },
+        { leftId: "2", rightId: "C" },
+        { leftId: "3", rightId: "B" },
+        { leftId: "4", rightId: "D" },
+      ],
+    },
+    explanation: "Перший — автономія; Другий — компроміс; Третій — УНР; Четвертий — незалежність.",
+  },
+
+  // 5. Встановлення послідовності (Sequence / Хронологія)
+  sequence: {
+    externalId: "ukr-rev-055",
+    sourceId: 55,
+    type: "SEQUENCE",
+    text: "Розташуйте події Української революції в хронологічній послідовності.",
+    instruction: "Розташуйте події в хронологічній послідовності.",
+    points: 3,
+    difficulty: "HARD",
+    options: [
+      { key: "A", label: "А", text: "Проголошення Третього Універсалу.", order: 1, matchKey: "4" },
+      { key: "B", label: "Б", text: "Створення Української Центральної Ради.", order: 2, matchKey: "1" },
+      { key: "C", label: "В", text: "Проголошення Першого Універсалу.", order: 3, matchKey: "3" },
+      { key: "D", label: "Г", text: "Проведення Всеукраїнського національного конгресу.", order: 4, matchKey: "2" },
+    ],
+    correctAnswers: {
+      orderedItemIds: ["B", "D", "C", "A"],
+    },
+    studentAnswerExample: {
+      orderedItemIds: ["B", "D", "C", "A"],
+    },
+    explanation: "Створення УЦР (березень 1917); Національний конгрес (квітень); Перший Універсал (червень); Третій Універсал (листопад).",
+  },
+
+  // 6. Вибір декількох правильних відповідей (Multiple Select)
+  multipleSelect: {
+    externalId: "ukr-rev-058",
+    sourceId: 58,
+    type: "MULTIPLE_CHOICE",
+    text: "Які з наведених положень були передбачені Третім Універсалом Української Центральної Ради? Оберіть усі три правильні відповіді.",
+    instruction: "Оберіть усі три правильні відповіді.",
+    points: 3,
+    difficulty: "HARD",
+    options: [
+      { key: "A", label: "А", text: "Проголошення Української Народної Республіки.", order: 1, isCorrect: true },
+      { key: "B", label: "Б", text: "Проголошення повної незалежності України від Росії.", order: 2, isCorrect: false },
+      { key: "C", label: "В", text: "Установлення восьмигодинного робочого дня.", order: 3, isCorrect: true },
+      { key: "D", label: "Г", text: "Скасування смертної кари.", order: 4, isCorrect: true },
+      { key: "E", label: "Д", text: "Проголошення Української Держави на чолі з гетьманом.", order: 5, isCorrect: false },
+    ],
+    correctAnswers: {
+      optionIds: ["A", "C", "D"],
+      requiredCount: 3,
+    },
+    studentAnswerExample: {
+      optionIds: ["A", "C", "D"],
+    },
+    explanation: "Третій Універсал проголосив УНР, установив восьмигодинний робочий день і скасував смертну кару.",
+  },
+
+  // 7. Введення короткої текстової відповіді (Text Input)
+  textInput: {
+    externalId: "hist-term-001",
+    type: "TEXT_INPUT",
+    text: "Як називався перший уряд Української Народної Республіки, створений Центральною Радою у червні 1917 року?",
+    instruction: "Введіть назву органу влади з великої або малої літери.",
+    points: 1,
+    difficulty: "MEDIUM",
+    correctAnswers: {
+      accepted: ["Генеральний Секретаріат", "генеральний секретаріат"],
+      caseSensitive: false,
+    },
+    studentAnswerExample: {
+      text: "Генеральний Секретаріат",
+    },
+    explanation: "Генеральний Секретаріат — вищий виконавчий орган УЦР з 15 (28) червня 1917 р., очолюваний В. Винниченком.",
+  },
+
+  // 8. Введення числової відповіді (Numeric Input)
+  numericInput: {
+    externalId: "hist-year-001",
+    type: "NUMERIC_INPUT",
+    text: "У якому році Українська Центральна Рада ухвалила IV Універсал про незалежність УНР?",
+    instruction: "Введіть чотиризначне число року.",
+    points: 1,
+    difficulty: "EASY",
     correctAnswers: {
       value: 1918,
       tolerance: 0,
     },
     studentAnswerExample: {
-      numeric: 1918,
+      value: 1918,
     },
-    explanation: "Брестський мир було підписано 9 лютого 1918 року (27 січня за ст. ст.).",
+    explanation: "IV Універсал проголошено 22 січня 1918 року (за новим стилем).",
   },
-
-  // 7. Вибір комбінації цифр (Number Combination)
-  numberCombination: {
-    type: "NUMBER_COMBINATION",
-    text: "Укажіть комбінацію цифр, що відповідає діячам доби Української Центральної Ради: 1) М. Грушевський, 2) П. Скоропадський, 3) В. Винниченко, 4) С. Петлюра, 5) Є. Петрушевич, 6) Н. Махно.",
-    instruction: "Запишіть послідовність трьох цифр у порядку зростання.",
-    points: 3,
-    correctAnswers: {
-      combination: "134",
-    },
-    studentAnswerExample: {
-      combination: "134",
-    },
-    explanation: "Грушевський (1), Винниченко (3) та Петлюра (4) були лідерами Центральної Ради.",
-  },
-
-  // 8. Аналіз історичного джерела (Source Analysis)
-  sourceAnalysis: {
-    type: "SOURCE_ANALYSIS",
-    text: "Про який історичний документ ідеться в уривку з джерела?",
-    instruction: "Уважно прочитайте цитату та вкажіть назву нормативно-правового акта.",
-    sourceText: "«Однині Україна стає Українською Народною Республікою. Не відділяючись від республіки Російської і зберігаючи єдність її, ми твердо станемо на нашій землі...»",
-    sourceAuthor: "Українська Центральна Рада, листопад 1917 р.",
-    points: 2,
-    options: [
-      { id: "opt_1", text: "Перший Універсал", order: 1, isCorrect: false },
-      { id: "opt_2", text: "Другий Універсал", order: 2, isCorrect: false },
-      { id: "opt_3", text: "Третій Універсал", order: 3, isCorrect: true },
-      { id: "opt_4", text: "Четвертий Універсал", order: 4, isCorrect: false },
-    ],
-    correctAnswers: {
-      optionId: "opt_3",
-    },
-    studentAnswerExample: {
-      selectedOptionId: "opt_3",
-    },
-    explanation: "Уривок належить до ІІІ Універсалу від 7 (20) листопада 1917 року, яким було проголошено УНР у федеративному зв'язку.",
-  },
-
-  // 9. Завдання з картою або зображенням (Image Based)
-  imageBased: {
-    type: "IMAGE_BASED",
-    text: "Яку історичну подію відображено на картосхемі стрілками наступу військ Муравйова на Київ?",
-    mediaUrl: "/images/maps/bolshevik-offensive-1918.png",
-    mediaType: "MAP",
-    points: 2,
-    options: [
-      { id: "opt_1", text: "Перша війна більшовицької Росії проти УНР (зима 1917–1918 рр.)", order: 1, isCorrect: true },
-      { id: "opt_2", text: "Друга радянсько-українська війна (зима 1918–1919 рр.)", order: 2, isCorrect: false },
-      { id: "opt_3", text: "Похід польсько-українських військ на Київ (1920 р.)", order: 3, isCorrect: false },
-      { id: "opt_4", text: "Брусиловський прорив (1916 р.)", order: 4, isCorrect: false },
-    ],
-    correctAnswers: {
-      optionId: "opt_1",
-    },
-    studentAnswerExample: {
-      selectedOptionId: "opt_1",
-    },
-    explanation: "Карта ілюструє наступ радянських загонів під командуванням Муравйова взимку 1917-1918 років.",
-  },
-
-  // 10. Комплексне завдання з кількома підзапитаннями (Complex)
-  complex: {
-    type: "COMPLEX",
-    text: "Комплексний аналіз Брест-Литовського мирного договору.",
-    sourceText: "«З одного боку Німеччина, Австро-Угорщина, Болгарія і Туреччина, а з другого Українська Народна Республіка оголошують, що стан війни між ними закінчився...»",
-    points: 4,
-    correctAnswers: {
-      subQuestions: [
-        { id: "sub_1", type: "NUMERIC_INPUT", expected: 1918 },
-        { id: "sub_2", type: "SINGLE_CHOICE", expected: "Четверний союз" },
-        { id: "sub_3", type: "MULTIPLE_CHOICE", expected: ["opt_de", "opt_at"] },
-      ],
-    },
-    studentAnswerExample: {
-      subAnswers: [
-        { id: "sub_1", value: 1918 },
-        { id: "sub_2", value: "Четверний союз" },
-        { id: "sub_3", values: ["opt_de", "opt_at"] },
-      ],
-    },
-    explanation: "Брест-Литовський мир став міжнародним дипломатичним визнанням незалежності УНР у 1918 році.",
-  },
-}
+};

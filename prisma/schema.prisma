@@ -74,54 +74,87 @@ enum QuestionType {
   TEXT_INPUT // Введення текстової відповіді (термін, прізвище, поняття)
   NUMERIC_INPUT // Введення числової відповіді (рік, століття, розрахунок)
   NUMBER_COMBINATION // Вибір/введення комбінації цифр (напр., "246")
-  SOURCE_ANALYSIS // Аналіз історичного джерела / фрагменту тексту
-  IMAGE_BASED // Завдання з картою, плакатом, портретом, схемою
-  COMPLEX // Комбіноване комплексне завдання
+  COMPLEX // Комбіноване комплексне завдання з кількох підпитань
+}
+
+enum MediaType {
+  IMAGE // Загальне зображення
+  PORTRAIT // Портрет історичного діяча
+  MAP // Історична карта або картосхема
+  PHOTO // Історична фотографія
+  POSTER // Плакат, карикатура, листівка
+  CHART // Схема, інфографіка, таблиця
+  DOCUMENT // Фрагмент історичного документа, грамоти, універсалу
+}
+
+model QuestionMedia {
+  id          String    @id @default(cuid(2))
+  questionId  String
+  question    Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  url         String
+  type        MediaType @default(IMAGE)
+  alt         String?
+  role        String?   // "question_stimulus" | "explanation" | "option"
+  attribution String?
+  order       Int       @default(1)
+  sourceUrl   String?
+  metadata    Jsonb?
+
+  @@index([questionId])
 }
 
 model Question {
-  id          String       @id @default(cuid(2))
-  topicId     String
-  topic       Topic        @relation(fields: [topicId], references: [id])
-  type        QuestionType @default(SINGLE_CHOICE)
+  id                  String          @id @default(cuid(2))
+  externalId          String?         @unique // Зовнішній ID (напр. "ukr-rev-001")
+  sourceId            Int?            // Порядковий номер у вихідному документі (1, 2...)
+  topicId             String
+  topic               Topic           @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  type                QuestionType    @default(SINGLE_CHOICE)
 
   // Зміст завдання
-  text        String // Основне формулювання запитання
-  instruction String? // Додаткова умова (напр., "Оберіть три правильні відповіді", "Встановіть відповідність")
+  text                String          // Основне формулювання запитання
+  instruction         String?         // Додаткова інструкція
 
-  // Мультимедіа та першоджерела
-  mediaUrl     String? // Зображення, карта, карикатура, схема, фото
-  mediaType    String? // "IMAGE" | "MAP" | "PHOTO" | "CHART" | "AUDIO"
-  sourceText   String? // Текст історичного джерела, цитата з документа
-  sourceAuthor String? // Автор джерела, назва універсалу, договору або збірника
+  // Першоджерело, стимул та історичний документ
+  stimulusType        String?         // "historical_quote" | "portrait_identification" | "historical_context"
+  stimulusText        String?         // Текст цитати або витяг з першоджерела
+  stimulusInstruction String?       // Додаткова інструкція до стимулу
+  sourceText          String?         // Текст історичного джерела / документа
+  sourceAuthor        String?         // Автор або назва документа / універсалу
+  sourceUrl           String?         // Посилання на оригінальне джерело
 
-  // Правильні відповіді, оцінювання та пояснення
-  // correctAnswers — універсальний JSONB контейнер для будь-якого формату правильної відповіді:
-  //   SINGLE_CHOICE:      { "optionId": "opt-1" }
-  //   MULTIPLE_CHOICE:    { "optionIds": ["opt-1", "opt-3", "opt-5"] }
-  //   MATCHING:           { "pairs": [{ "leftId": "L1", "rightId": "R2" }] }
-  //   SEQUENCE:           { "sequence": ["item-2", "item-1", "item-4", "item-3"] }
-  //   TEXT_INPUT:         { "accepted": ["універсал", "перший універсал"], "caseSensitive": false }
+  // Мультимедіа
+  media               QuestionMedia[]
+  mediaUrl            String?         // Для зворотної сумісності з поодинокими зображеннями
+  mediaType           String?         // Для зворотної сумісності ("IMAGE" | "MAP" | "PHOTO")
+
+  // Оцінювання, правильні відповіді та пояснення
+  // correctAnswers — універсальний JSONB контейнер:
+  //   SINGLE_CHOICE:      { "optionId": "A" }
+  //   MULTIPLE_CHOICE:    { "optionIds": ["A", "C", "D"] }
+  //   MATCHING:           { "pairs": [{ "leftId": "1", "rightId": "A" }, ...] }
+  //   SEQUENCE:           { "orderedItemIds": ["B", "D", "C", "A"] }
+  //   TEXT_INPUT:         { "accepted": ["універсал"], "caseSensitive": false }
   //   NUMERIC_INPUT:      { "value": 1918, "tolerance": 0 }
   //   NUMBER_COMBINATION: { "combination": "146" }
   //   COMPLEX:            { "subQuestions": [...] }
-  correctAnswers Jsonb?
-  explanation    String? // Пояснення правильної відповіді (показується учневі після спроби)
-  difficulty     Difficulty   @default(MEDIUM)
-  points         Int          @default(10) // Базові бали за повністю правильну відповідь
-  order          Int
-  isTestItem     Boolean      @default(false) // true = контрольний замір знань (pre/post-тест)
+  correctAnswers      Jsonb?
+  explanation         String?         // Розгорнуте пояснення
+  difficulty          Difficulty      @default(MEDIUM)
+  points              Int             @default(1) // Базова кількість балів
+  order               Int
+  isTestItem          Boolean         @default(false) // true = пре/пост тест
 
-  // Метадані та конфігурація завдання (опціональні розширення)
-  metadata       Jsonb?
+  metadata            Jsonb?          // Додаткові метадані (редакційні нотатки тощо)
 
   // Зв'язки
-  options     Option[]
-  attempts    QuizAttempt[]
-  testAnswers TestAnswer[]
+  options             Option[]
+  attempts            QuizAttempt[]
+  testAnswers         TestAnswer[]
 
   @@index([topicId])
   @@index([type])
+  @@index([externalId])
 }
 
 enum Difficulty {
@@ -131,18 +164,20 @@ enum Difficulty {
 }
 
 model Option {
-  id         String   @id @default(cuid(2))
+  id         String        @id @default(cuid(2))
   questionId String
-  question   Question @relation(fields: [questionId], references: [id])
+  question   Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  key        String?       // Стабільний ідентифікатор ("A", "B", "C", "D" або "1", "2"...)
+  label      String?       // Літера чи цифра для відображення ("А", "Б", "В", "Г")
   text       String
-  isCorrect  Boolean  @default(false) // Швидкий прапорець для single/multiple choice
-  order      Int // Початковий порядок або індекс відображення
+  isCorrect  Boolean       @default(false) // Прапорець для single/multiple choice
+  order      Int
 
-  // Розширені властивості варіанта для відповідностей, медіа та підгруп
-  subGroup   String? // "LEFT" | "RIGHT" (для встановлення відповідності)
-  matchKey   String? // напр., "1", "2" для лівих і "A", "B" для правих
-  mediaUrl   String? // Зображення до конкретного варіанта (портрет, марка)
-  metadata   Jsonb? // Додаткові метадані варіанта
+  // Розширені властивості для відповідностей, медіа та підгруп
+  subGroup   String?       // "LEFT" | "RIGHT" (для MATCHING)
+  matchKey   String?       // Ключ зв'язку (напр., "А" для "1")
+  mediaUrl   String?       // Зображення до конкретного варіанта
+  metadata   Jsonb?
 
   attempts    QuizAttempt[]
   testAnswers TestAnswer[]
@@ -152,33 +187,25 @@ model Option {
 
 // ============================================================
 // ЛОГ СПРОБ У ГЕЙМІФІКОВАНОМУ КВІЗІ (практика, не контрольний тест)
-// Підтримує як простий вибір варіанта (зворотна сумісність),
-// так і універсальну відповідь учня (масив, послідовність, пари, текст)
 // ============================================================
 model QuizAttempt {
   id               String   @id @default(cuid(2))
   studentId        String
-  student          Student  @relation(fields: [studentId], references: [id])
+  student          Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   questionId       String
-  question         Question @relation(fields: [questionId], references: [id])
+  question         Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
-  // Зворотна сумісність для простих single-choice
+  // Зворотна сумісність
   selectedOptionId String?
-  selectedOption   Option?  @relation(fields: [selectedOptionId], references: [id])
+  selectedOption   Option?  @relation(fields: [selectedOptionId], references: [id], onDelete: SetNull)
 
-  // Універсальна відповідь учня для ВСІХ типів завдань:
-  //   { "selectedOptionIds": ["..."] }
-  //   { "pairs": [{ "leftId": "L1", "rightId": "R2" }] }
-  //   { "sequence": ["A", "C", "B", "D"] }
-  //   { "text": "Центральна Рада" }
-  //   { "numeric": 1917 }
-  //   { "combination": "246" }
+  // Універсальна відповідь учня
   answer           Jsonb?
 
   isCorrect        Boolean
-  attemptNumber    Int      @default(1) // спроба №1, №2... по цьому питанню
-  timeSpentMs      Int // час на відповідь у мілісекундах (наукова метрика швидкості реакції)
-  pointsEarned     Int      @default(0) // набрані XP / бали з урахуванням гейміфікації
+  attemptNumber    Int      @default(1)
+  timeSpentMs      Int      // швидкість реакції (мс)
+  pointsEarned     Int      @default(0) // набрані XP
   createdAt        DateTime @default(now())
 
   @@index([studentId])
@@ -188,16 +215,15 @@ model QuizAttempt {
 
 // ============================================================
 // PRE/POST ТЕСТУВАННЯ (контрольний замір знань для МАН)
-// Порівняння результатів експериментальної та контрольної груп
 // ============================================================
 model TestResult {
   id          String   @id @default(cuid(2))
   studentId   String
-  student     Student  @relation(fields: [studentId], references: [id])
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   type        TestType
-  score       Int // кількість правильних відповідей / набрані тестові бали
-  maxScore    Int // максимально можливий бал
-  durationMs  Int // загальний час проходження тесту
+  score       Int      // набрані тестові бали
+  maxScore    Int      // максимально можливий бал
+  durationMs  Int      // загальний час тесту
   completedAt DateTime @default(now())
 
   answers     TestAnswer[]
@@ -214,18 +240,18 @@ enum TestType {
 model TestAnswer {
   id               String     @id @default(cuid(2))
   testResultId     String
-  testResult       TestResult @relation(fields: [testResultId], references: [id])
+  testResult       TestResult @relation(fields: [testResultId], references: [id], onDelete: Cascade)
   questionId       String
-  question         Question   @relation(fields: [questionId], references: [id])
+  question         Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   // Зворотна сумісність
   selectedOptionId String?
-  selectedOption   Option?    @relation(fields: [selectedOptionId], references: [id])
+  selectedOption   Option?    @relation(fields: [selectedOptionId], references: [id], onDelete: SetNull)
 
-  // Універсальна відповідь учня для контрольного тесту:
+  // Універсальна відповідь
   answer           Jsonb?
   isCorrect        Boolean
-  pointsAwarded    Int        @default(0) // Кількість зарахованих балів (напр., 0-4 для відповідностей)
+  pointsAwarded    Int        @default(0)
 
   @@index([testResultId])
   @@index([questionId])
@@ -235,11 +261,11 @@ model TestAnswer {
 // ДОСЯГНЕННЯ (бейджи)
 // ============================================================
 model Badge {
-  id          String   @id @default(cuid(2))
-  name        String // напр. "Без помилок"
-  description String // напр. "5 правильних відповідей поспіль"
-  icon        String // emoji або назва іконки
-  criteria    String // текстовий опис умови (для довідки розробника)
+  id          String         @id @default(cuid(2))
+  name        String
+  description String
+  icon        String
+  criteria    String
 
   students    StudentBadge[]
 }
@@ -247,21 +273,21 @@ model Badge {
 model StudentBadge {
   id        String   @id @default(cuid(2))
   studentId String
-  student   Student  @relation(fields: [studentId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   badgeId   String
-  badge     Badge    @relation(fields: [badgeId], references: [id])
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
   earnedAt  DateTime @default(now())
 
   @@unique([studentId, badgeId])
 }
 
 // ============================================================
-// СЕСІЇ (для наукової метрики "активність/залученість")
+// СЕСІЇ (активність / залученість)
 // ============================================================
 model StudySession {
   id                String    @id @default(cuid(2))
   studentId         String
-  student           Student   @relation(fields: [studentId], references: [id])
+  student           Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
   startedAt         DateTime  @default(now())
   endedAt           DateTime?
   questionsAnswered Int       @default(0)

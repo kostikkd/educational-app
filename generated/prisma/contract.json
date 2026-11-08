@@ -16,6 +16,10 @@
       "model": "Question",
       "namespace": "public"
     },
+    "QuestionMedia": {
+      "model": "QuestionMedia",
+      "namespace": "public"
+    },
     "QuizAttempt": {
       "model": "QuizAttempt",
       "namespace": "public"
@@ -83,6 +87,39 @@
               }
             ]
           },
+          "MediaType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "IMAGE",
+                "value": "IMAGE"
+              },
+              {
+                "name": "PORTRAIT",
+                "value": "PORTRAIT"
+              },
+              {
+                "name": "MAP",
+                "value": "MAP"
+              },
+              {
+                "name": "PHOTO",
+                "value": "PHOTO"
+              },
+              {
+                "name": "POSTER",
+                "value": "POSTER"
+              },
+              {
+                "name": "CHART",
+                "value": "CHART"
+              },
+              {
+                "name": "DOCUMENT",
+                "value": "DOCUMENT"
+              }
+            ]
+          },
           "QuestionType": {
             "codecId": "pg/text@1",
             "members": [
@@ -113,14 +150,6 @@
               {
                 "name": "NUMBER_COMBINATION",
                 "value": "NUMBER_COMBINATION"
-              },
-              {
-                "name": "SOURCE_ANALYSIS",
-                "value": "SOURCE_ANALYSIS"
-              },
-              {
-                "name": "IMAGE_BASED",
-                "value": "IMAGE_BASED"
               },
               {
                 "name": "COMPLEX",
@@ -236,6 +265,20 @@
                   "kind": "scalar"
                 }
               },
+              "key": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "label": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "matchKey": {
                 "nullable": true,
                 "type": {
@@ -342,6 +385,12 @@
                 "isCorrect": {
                   "column": "isCorrect"
                 },
+                "key": {
+                  "column": "key"
+                },
+                "label": {
+                  "column": "label"
+                },
                 "matchKey": {
                   "column": "matchKey"
                 },
@@ -391,6 +440,13 @@
                 }
               },
               "explanation": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "externalId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -460,7 +516,42 @@
                   "kind": "scalar"
                 }
               },
+              "sourceId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "sourceText": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stimulusInstruction": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stimulusText": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stimulusType": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -508,6 +599,21 @@
                 },
                 "to": {
                   "model": "QuizAttempt",
+                  "namespace": "public"
+                }
+              },
+              "media": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "questionId"
+                  ]
+                },
+                "to": {
+                  "model": "QuestionMedia",
                   "namespace": "public"
                 }
               },
@@ -569,6 +675,9 @@
                 "explanation": {
                   "column": "explanation"
                 },
+                "externalId": {
+                  "column": "externalId"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -596,8 +705,23 @@
                 "sourceAuthor": {
                   "column": "sourceAuthor"
                 },
+                "sourceId": {
+                  "column": "sourceId"
+                },
                 "sourceText": {
                   "column": "sourceText"
+                },
+                "sourceUrl": {
+                  "column": "sourceUrl"
+                },
+                "stimulusInstruction": {
+                  "column": "stimulusInstruction"
+                },
+                "stimulusText": {
+                  "column": "stimulusText"
+                },
+                "stimulusType": {
+                  "column": "stimulusType"
                 },
                 "text": {
                   "column": "text"
@@ -611,6 +735,140 @@
               },
               "namespaceId": "public",
               "table": "Question"
+            }
+          },
+          "QuestionMedia": {
+            "fields": {
+              "alt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "attribution": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "metadata": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "order": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "questionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "role": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "MediaType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "question": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "questionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Question",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "alt": {
+                  "column": "alt"
+                },
+                "attribution": {
+                  "column": "attribution"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "metadata": {
+                  "column": "metadata"
+                },
+                "order": {
+                  "column": "order"
+                },
+                "questionId": {
+                  "column": "questionId"
+                },
+                "role": {
+                  "column": "role"
+                },
+                "sourceUrl": {
+                  "column": "sourceUrl"
+                },
+                "type": {
+                  "column": "type"
+                },
+                "url": {
+                  "column": "url"
+                }
+              },
+              "namespaceId": "public",
+              "table": "QuestionMedia"
             }
           },
           "QuizAttempt": {
@@ -1585,6 +1843,16 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "key": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "label": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "matchKey": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1623,6 +1891,7 @@
               },
               "foreignKeys": [
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "questionId"
@@ -1664,8 +1933,8 @@
                   "prefix": "Question_difficulty_check"
                 },
                 {
-                  "expression": "\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'MATCHING', 'SEQUENCE', 'TEXT_INPUT', 'NUMERIC_INPUT', 'NUMBER_COMBINATION', 'SOURCE_ANALYSIS', 'IMAGE_BASED', 'COMPLEX')",
-                  "name": "Question_type_check_d4d3f4f8",
+                  "expression": "\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'MATCHING', 'SEQUENCE', 'TEXT_INPUT', 'NUMERIC_INPUT', 'NUMBER_COMBINATION', 'COMPLEX')",
+                  "name": "Question_type_check_8588c1f9",
                   "prefix": "Question_type_check"
                 }
               ],
@@ -1691,6 +1960,11 @@
                   }
                 },
                 "explanation": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "externalId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
@@ -1738,7 +2012,7 @@
                   "codecId": "pg/int4@1",
                   "default": {
                     "kind": "literal",
-                    "value": 10
+                    "value": 1
                   },
                   "nativeType": "int4",
                   "nullable": false
@@ -1748,7 +2022,32 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "sourceId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "sourceText": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "sourceUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "stimulusInstruction": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "stimulusText": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "stimulusType": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
@@ -1781,6 +2080,7 @@
               },
               "foreignKeys": [
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "topicId"
@@ -1800,6 +2100,14 @@
               "indexes": [
                 {
                   "columns": [
+                    "externalId"
+                  ],
+                  "name": "Question_externalId_idx_c95c8283",
+                  "prefix": "Question_externalId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "topicId"
                   ],
                   "name": "Question_topicId_idx_6f05808f",
@@ -1812,6 +2120,122 @@
                   ],
                   "name": "Question_type_idx_b6b604ea",
                   "prefix": "Question_type_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "externalId"
+                  ]
+                }
+              ]
+            },
+            "QuestionMedia": {
+              "checks": [
+                {
+                  "expression": "\"type\" IN ('IMAGE', 'PORTRAIT', 'MAP', 'PHOTO', 'POSTER', 'CHART', 'DOCUMENT')",
+                  "name": "QuestionMedia_type_check_b1777216",
+                  "prefix": "QuestionMedia_type_check"
+                }
+              ],
+              "columns": {
+                "alt": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "attribution": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "metadata": {
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
+                  "nullable": true
+                },
+                "order": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "questionId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "role": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "sourceUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "type": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "IMAGE"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "MediaType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "url": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "questionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "QuestionMedia"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Question"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "questionId"
+                  ],
+                  "name": "QuestionMedia_questionId_idx_fdb42076",
+                  "prefix": "QuestionMedia_questionId_idx",
                   "unique": false
                 }
               ],
@@ -1889,6 +2313,7 @@
               },
               "foreignKeys": [
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "studentId"
@@ -1905,6 +2330,7 @@
                   }
                 },
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "questionId"
@@ -1921,6 +2347,7 @@
                   }
                 },
                 {
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
                       "selectedOptionId"
@@ -2148,6 +2575,7 @@
               },
               "foreignKeys": [
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "studentId"
@@ -2164,6 +2592,7 @@
                   }
                 },
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "badgeId"
@@ -2250,6 +2679,7 @@
               },
               "foreignKeys": [
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "studentId"
@@ -2327,6 +2757,7 @@
               },
               "foreignKeys": [
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "testResultId"
@@ -2343,6 +2774,7 @@
                   }
                 },
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "questionId"
@@ -2359,6 +2791,7 @@
                   }
                 },
                 {
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
                       "selectedOptionId"
@@ -2465,6 +2898,7 @@
               },
               "foreignKeys": [
                 {
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "studentId"
@@ -2615,6 +3049,18 @@
                 "CONTROL"
               ]
             },
+            "MediaType": {
+              "kind": "valueSet",
+              "values": [
+                "IMAGE",
+                "PORTRAIT",
+                "MAP",
+                "PHOTO",
+                "POSTER",
+                "CHART",
+                "DOCUMENT"
+              ]
+            },
             "QuestionType": {
               "kind": "valueSet",
               "values": [
@@ -2625,8 +3071,6 @@
                 "TEXT_INPUT",
                 "NUMERIC_INPUT",
                 "NUMBER_COMBINATION",
-                "SOURCE_ANALYSIS",
-                "IMAGE_BASED",
                 "COMPLEX"
               ]
             },
@@ -2643,10 +3087,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a1cda3ab3b0485e24f4c3f0e81d0c0392db9710e9247e56cdd6668943b614043"
+    "storageHash": "adb0c805c677c187d2606039398e4b0769f2ef8d6c57a4a7b0bf484b05779f36"
   },
   "execution": {
-    "executionHash": "91149e5be98bc169d192056c896918a7bbd1b92876ef5c055135c52eff3b90a2",
+    "executionHash": "f5551c84d5f7d72ca4ecb97cccdc1be6850ab0ec1cdbfec0a1fe92cd67a09e66",
     "mutations": {
       "defaults": [
         {
@@ -2678,6 +3122,17 @@
           },
           "ref": {
             "entry": "Question",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "QuestionMedia",
             "field": "id",
             "namespace": "public"
           }
