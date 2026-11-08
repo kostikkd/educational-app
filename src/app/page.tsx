@@ -8,9 +8,6 @@ import {
   IconPlayerPlay,
   IconBook,
   IconChartBar,
-  IconBrandTelegram,
-  IconBrandInstagram,
-  IconBrandYoutube,
   IconSun,
   IconMoon,
 } from "@tabler/icons-react"
@@ -84,13 +81,13 @@ export default function LandingPage() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.12]">
-              Новий підхід <br />
-              до підготовки <br />
-              до НМТ
+              Дослідження <br />
+              впливу <br />
+              гейміфікації
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground max-w-xl font-normal leading-relaxed">
-              Інтерактивне навчання, адаптоване під твій рівень знань та результат.
+              Науковий проєкт для перевірки впливу гейміфікованих механік (стріки, XP, система рівнів) на результативність та залученість учнів.
             </p>
 
             <div className="pt-2 flex flex-wrap gap-4">
@@ -98,7 +95,7 @@ export default function LandingPage() {
                 href="/courses"
                 className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-primary text-primary-foreground text-sm sm:text-base font-semibold hover:bg-primary/90 transition-all shadow-md group"
               >
-                <span>Почати підготовку</span>
+                <span>Почати навчання</span>
                 <IconArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
@@ -164,7 +161,7 @@ export default function LandingPage() {
                 <div className="space-y-1.5 pt-2">
                   <h3 className="text-lg font-bold text-foreground">Практикуйся</h3>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    Завдання, схожі на реальний формат НМТ.
+                    Практичні тестові завдання різних рівнів складності.
                   </p>
                 </div>
               </div>
@@ -203,55 +200,34 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-border bg-card py-12">
+      <footer className="mt-auto border-t border-border bg-card py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 mb-8">
             {/* Col 1 */}
-            <div className="space-y-3 md:col-span-2">
+            <div className="space-y-3 max-w-md">
               <div className="flex items-center gap-2">
                 <Logo size={28} />
                 <span className="font-bold text-foreground text-base">GameLearning</span>
               </div>
-              <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
-                Навчальна платформа для підготовки до НМТ з елементами гейміфікації.
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Науковий проєкт для дослідження та перевірки впливу гейміфікованих механік на результативність та мотивацію навчання.
               </p>
-              <div className="flex items-center gap-3 pt-2 text-muted-foreground">
-                <a href="#" className="hover:text-primary transition-colors">
-                  <IconBrandTelegram className="size-4" />
-                </a>
-                <a href="#" className="hover:text-primary transition-colors">
-                  <IconBrandInstagram className="size-4" />
-                </a>
-                <a href="#" className="hover:text-primary transition-colors">
-                  <IconBrandYoutube className="size-4" />
-                </a>
-              </div>
             </div>
 
             {/* Col 2 */}
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-foreground">Про проєкт</h4>
               <ul className="space-y-1.5 text-xs text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">Як це працює</a></li>
-                <li><a href="#" className="hover:text-foreground">FAQ</a></li>
-                <li><a href="#" className="hover:text-foreground">Контакти</a></li>
-              </ul>
-            </div>
-
-            {/* Col 3 */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-foreground">Підтримка</h4>
-              <ul className="space-y-1.5 text-xs text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">Питання та відповіді</a></li>
-                <li><a href="#" className="hover:text-foreground">Технічна підтримка</a></li>
-                <li><a href="#" className="hover:text-foreground">Політика конфіденційності</a></li>
+                <li><a href="#how-it-works" className="hover:text-foreground">Як це працює</a></li>
+                <li><a href="#about" className="hover:text-foreground">Мета дослідження</a></li>
+                <li><Link href="/courses" className="hover:text-foreground">Навчальний курс</Link></li>
               </ul>
             </div>
           </div>
 
           <div className="pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between text-[11px] text-muted-foreground gap-2">
-            <span>© 2026 GameLearning. Всі права захищені.</span>
-            <span>Створи своє майбутнє.</span>
+            <span>© 2026 GameLearning. Науково-дослідницький проєкт.</span>
+            <span>Дослідження ефективності гейміфікації в освіті.</span>
           </div>
         </div>
       </footer>

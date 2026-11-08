@@ -297,7 +297,7 @@ export function HeroCanvasAnimation() {
               <span className="relative inline-flex rounded-full size-2 bg-primary" />
             </span>
             <span className="text-[11px] font-semibold text-foreground font-mono">
-              НМТ Історія України
+              Дослідження гейміфікації
             </span>
           </div>
 
