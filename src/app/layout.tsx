@@ -6,8 +6,8 @@ import { UserProvider } from "@/context/UserContext"
 import { AppShell } from "@/components/layout/AppShell"
 
 export const metadata: Metadata = {
-  title: "GameLearning — Платформа навчання та тестів (МАН)",
-  description: "Академічна платформа для дослідницької роботи МАН з гейміфікованим та контрольним режимами",
+  title: "StudyQuest — Освітня платформа підготовки до НМТ",
+  description: "Платформа для підготовки до НМТ з історії України з інтерактивними конспектами та базою тестів",
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },

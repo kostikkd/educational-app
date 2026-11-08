@@ -113,11 +113,11 @@ export function LeftSidebar() {
           </div>
         </div>
 
-        {/* Research Group Info Banner */}
+        {/* Group Info Banner */}
         <div className="p-3 rounded-2xl bg-muted/40 border border-border/70 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Група дослідження
+              Режим навчання
             </span>
             <span
               className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${

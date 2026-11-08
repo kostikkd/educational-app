@@ -7,7 +7,7 @@ import {
   IconFlame,
   IconSearch,
   IconSparkles,
-  IconFlask,
+  IconTrophy,
 } from "@tabler/icons-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -60,8 +60,8 @@ export function LeaderboardScreen({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Badge variant="subtle" className="text-xs font-mono py-0.5 gap-1.5">
-              <IconFlask className="size-3.5 text-primary" />
-              <span>Дослідження МАН</span>
+              <IconTrophy className="size-3.5 text-primary" />
+              <span>Таблиця лідерів</span>
             </Badge>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">

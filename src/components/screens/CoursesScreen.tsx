@@ -56,8 +56,8 @@ export function CoursesScreen() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 gap-1.5 py-1 px-3">
-              <IconFlask className="size-3.5" />
-              <span>Дослідницький модуль МАН</span>
+              <IconBook className="size-3.5" />
+              <span>Підготовка до НМТ 2026</span>
             </Badge>
             <Badge variant="outline" className="text-xs">
               {isExperimental ? "Експериментальна група" : "Контрольна група"}
@@ -245,7 +245,7 @@ export function CoursesScreen() {
               <p>
                 {isExperimental
                   ? "Інтерактивний тренінг із 60 завдань: тести 1 із 4, відповідності, послідовності, першоджерела та портрети діячів."
-                  : "Контрольна група дослідження готується за теоретичним конспектом без гейміфікованої практики."}
+                  : "Контрольна група готується за теоретичним конспектом."}
               </p>
 
               <div>

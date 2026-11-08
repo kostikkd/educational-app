@@ -15,7 +15,7 @@ import {
   IconLock,
   IconLoader2,
   IconArrowLeft,
-  IconFlask,
+  IconBook,
 } from "@tabler/icons-react"
 
 function StudyContent() {
@@ -63,8 +63,8 @@ function StudyContent() {
         <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-              <IconFlask className="size-4" />
-              <span>Обов&apos;язковий вхідний контроль знань (МАН)</span>
+              <IconBook className="size-4" />
+              <span>Обов&apos;язковий вхідний контроль знань</span>
             </span>
             <p className="text-xs text-muted-foreground">
               Після завершення вхідного тесту вам відкриється доступ до конспекту теми та бази тренувальних тестів.

@@ -6,7 +6,7 @@ import {
   IconUser,
   IconKey,
   IconArrowRight,
-  IconFlask,
+  IconBook,
   IconMail,
   IconLoader2,
 } from "@tabler/icons-react"
@@ -132,15 +132,15 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
           </div>
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-            <IconFlask className="size-3.5" />
-            <span>Дослідження МАН України</span>
+            <IconBook className="size-3.5" />
+            <span>Підготовка до НМТ 2026</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Реєстрація учня
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto">
-            Створіть свій профіль для проходження дослідницького курсу підготовки до НМТ
+            Створіть свій профіль для проходження курсу підготовки до НМТ
           </p>
         </div>
 
@@ -217,17 +217,17 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
                 </div>
               </div>
 
-              {/* Automatic Research Group Allocation Note */}
+              {/* Automatic Group Allocation Note */}
               <div className="rounded-xl border border-border/80 bg-muted/40 p-3 space-y-1 text-xs">
                 <div className="flex items-center justify-between font-semibold text-foreground">
                   <span className="flex items-center gap-1.5">
-                    <IconFlask className="size-3.5 text-primary" />
-                    <span>Автоматичний розподіл груп</span>
+                    <IconBook className="size-3.5 text-primary" />
+                    <span>Розподіл формату навчання</span>
                   </span>
-                  <span className="text-[10px] text-muted-foreground font-mono">A/B експеримент</span>
+                  <span className="text-[10px] text-muted-foreground font-mono">Автоматично</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Групу (експериментальну або контрольну) буде призначено автоматично для забезпечення наукової точності дослідження МАН.
+                  Формат підготовки (інтерактивний або стандартний) буде призначено автоматично при реєстрації.
                 </p>
               </div>
 

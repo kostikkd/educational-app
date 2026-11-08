@@ -340,13 +340,7 @@ export function ConspectusView() {
         </Card>
       )}
 
-      {/* Footer Info Box */}
-      <div className="flex items-center gap-3 p-4 rounded-2xl bg-muted border border-border text-xs text-muted-foreground">
-        <IconInfoCircle className="size-5 text-primary shrink-0" />
-        <span>
-          Цей конспект є базовим навчальним матеріалом модуля дослідження МАН. Усі наведені факти відповідають питанням банку завдань та програмі НМТ з історії України.
-        </span>
-      </div>
+
     </div>
   )
 }

@@ -151,15 +151,14 @@ export function PracticeTestBank() {
 
           <div className="space-y-2">
             <Badge variant="outline" className="text-amber-600 border-amber-500/30 bg-amber-500/5">
-              Контрольна група дослідження МАН
+              Стандартний формат підготовки
             </Badge>
             <h2 className="text-xl sm:text-2xl font-bold text-foreground">
-              Традиційний формат підготовки
+              Теоретичний формат підготовки
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed text-left max-w-lg mx-auto">
-              Ви берете участь у науковому дослідженні в складі <strong>контрольної групи</strong>. 
-              Відповідно до методології експерименту, ваша підготовка здійснюється за <strong>теоретичним конспектом</strong>, 
-              історичними першоджерелами та традиційними засобами без використання інтерактивного ігрового тренажера.
+              Для вашого профілю підготовка здійснюється за <strong>теоретичним конспектом</strong>, 
+              історичними першоджерелами та систематизацією матеріалу.
             </p>
           </div>
 

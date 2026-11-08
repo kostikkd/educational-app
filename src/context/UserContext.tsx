@@ -206,7 +206,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setCookie(USER_COOKIE_KEY, JSON.stringify({ ...userData, hasPreTest: initialHasPreTest }), 30)
 
       if (userData.role === "admin") {
-        showToast("Успішний вхід у панель викладача / дослідника МАН")
+        showToast("Успішний вхід у панель викладача")
         router.push("/admin")
       } else {
         showToast(

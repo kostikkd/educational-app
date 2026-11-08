@@ -40,7 +40,7 @@ export interface StudentResult {
   lastActive: string
 }
 
-// Єдиний курс за вимогами дослідження МАН
+// Навчальний курс
 export const SINGLE_COURSE: Course = {
   id: "ukr-rev-1917-1921",
   title: "Українська революція 1917–1921 рр.",
@@ -142,7 +142,7 @@ export const POST_TEST_QUESTIONS: Question[] = [
   },
 ]
 
-// Вибірка учнів для наукового порівняння МАН (експериментальна та контрольна групи)
+// Вибірка учнів (експериментальна та контрольна групи)
 export const MOCK_STUDENTS: StudentResult[] = [
   {
     id: "stud-01",

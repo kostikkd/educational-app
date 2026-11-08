@@ -33,8 +33,8 @@ export function ProfileScreen() {
 
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 py-1 px-3 text-xs gap-1.5">
-            <IconFlask className="size-3.5" />
-            <span>{isExperimental ? "Експериментальна група" : "Контрольна група"}</span>
+            <IconBook className="size-3.5" />
+            <span>{isExperimental ? "Інтерактивний режим" : "Базовий режим"}</span>
           </Badge>
           {isExperimental && (
             <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20 py-1 px-3 text-xs gap-1.5 font-bold">

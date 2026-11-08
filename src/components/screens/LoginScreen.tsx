@@ -6,7 +6,7 @@ import {
   IconUser,
   IconKey,
   IconArrowRight,
-  IconFlask,
+  IconBook,
   IconMail,
   IconLoader2,
 } from "@tabler/icons-react"
@@ -48,7 +48,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     if (trimmedIdentifier.toLowerCase().includes("admin") || trimmedIdentifier.toLowerCase() === "викладач") {
       handleLogin({
         id: "admin-01",
-        name: "Науковий керівник МАН",
+        name: "Викладач",
         code: "ADMIN-01",
         grade: "Викладач",
         group: "experimental",
@@ -114,7 +114,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
     if (preset === "admin") {
       handleLogin({
         id: "admin-01",
-        name: "Науковий керівник МАН",
+        name: "Викладач",
         code: "ADMIN-01",
         grade: "Викладач",
         group: "experimental",
@@ -153,8 +153,8 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           </div>
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-            <IconFlask className="size-3.5" />
-            <span>Дослідження МАН України</span>
+            <IconBook className="size-3.5" />
+            <span>Підготовка до НМТ 2026</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -260,7 +260,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   onClick={() => handleQuickPreset("admin")}
                   className="px-2.5 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-muted/40 text-[11px] font-medium text-foreground transition-colors text-center"
                 >
-                  📊 Викладач (МАН)
+                  📊 Викладач
                 </button>
               </div>
             </div>

@@ -8,7 +8,7 @@ import {
   IconUsers,
   IconClock,
   IconTrendingUp,
-  IconFlask,
+  IconBook,
   IconArrowUpRight,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
@@ -130,7 +130,7 @@ export function AdminScreen() {
       link.click()
       document.body.removeChild(link)
 
-      setExportNotice("Дані дослідження МАН успішно експортовано в CSV")
+      setExportNotice("Дані успішно експортовано в CSV")
       setTimeout(() => setExportNotice(null), 4000)
     } finally {
       setIsExporting(false)
@@ -144,8 +144,8 @@ export function AdminScreen() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Badge variant="subtle" className="text-xs font-mono py-0.5 gap-1.5">
-              <IconFlask className="size-3.5 text-primary" />
-              <span>Науковий експеримент МАН</span>
+              <IconBook className="size-3.5 text-primary" />
+              <span>Панель аналітики</span>
             </Badge>
             <span className="text-xs text-muted-foreground">
               Курс: «Українська революція 1917–1921 рр.»

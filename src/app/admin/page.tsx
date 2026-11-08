@@ -22,8 +22,8 @@ export default function AdminPage() {
             Доступ обмежено
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Панель викладача та експорт аналітичних даних дослідження МАН доступні виключно для
-            користувачів із роллю <strong className="text-foreground">Викладач / Дослідник</strong>.
+            Панель викладача та експорт аналітичних даних доступні виключно для
+            користувачів із роллю <strong className="text-foreground">Викладач / Адміністратор</strong>.
           </p>
         </div>
 
