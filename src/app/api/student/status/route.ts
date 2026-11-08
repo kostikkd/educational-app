@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { Pool } from "pg";
 import { auth } from "@/lib/auth";
+import { recordDailyVisit } from "@/lib/streakService";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -82,6 +83,9 @@ export async function GET(request: Request) {
       );
     }
 
+    // Record daily visit and check streak status
+    const streakData = await recordDailyVisit(pool, studentId);
+
     // Check pre-test completion in TestResult
     const testQuery = `
       SELECT id, score, "maxScore", "durationMs", "completedAt"
@@ -116,6 +120,15 @@ export async function GET(request: Request) {
         role: s.role || "student",
         totalPoints: s.totalPoints || 0,
         level: s.level || 1,
+        // Daily visit and streak metrics
+        currentStreak: streakData.currentStreak,
+        bestStreak: streakData.bestStreak,
+        totalActiveDays: streakData.totalActiveDays,
+        todayQuestionsCount: streakData.todayQuestionsCount,
+        streakGoal: streakData.streakGoal,
+        streakCompletedToday: streakData.streakCompletedToday,
+        isNewDayVisit: streakData.isNewDayVisit,
+        streakReset: streakData.streakReset,
         hasPreTest,
         preTestScore: preTestPercentage,
         preTestRawScore: preTest ? preTest.score : null,

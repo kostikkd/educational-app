@@ -9,6 +9,11 @@ export interface AuthUserData {
   role: "student" | "admin"
   hasPreTest?: boolean
   preTestScore?: number | null
+  currentStreak?: number
+  bestStreak?: number
+  totalActiveDays?: number
+  todayQuestionsCount?: number
+  streakCompletedToday?: boolean
 }
 
 export type ScreenType =

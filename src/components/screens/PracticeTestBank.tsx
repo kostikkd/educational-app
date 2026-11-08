@@ -69,7 +69,16 @@ interface PracticeQuestion {
 }
 
 export function PracticeTestBank() {
-  const { userGroup, earnXP, showToast } = useUser()
+  const {
+    userGroup,
+    earnXP,
+    showToast,
+    userStreak,
+    todayQuestionsCount,
+    streakCompletedToday,
+    streakGoal,
+    updateStreakState,
+  } = useUser()
   const isExperimental = userGroup === "experimental"
   const isGamified = isExperimental
 
@@ -260,30 +269,45 @@ export function PracticeTestBank() {
     if (pts > 0 && isGamified) {
       earnXP(awardedXp)
       showToast(`+${awardedXp} XP (${diffInfo.label} рівень, ${diffInfo.rate} XP/бал)!`)
+    }
 
-      // Asynchronously persist to backend PostgreSQL
-      const studentAnswer =
-        currentQ.type === "SINGLE_CHOICE"
-          ? { optionId: selectedSingle }
-          : currentQ.type === "MULTIPLE_CHOICE"
-          ? { optionIds: selectedMulti }
-          : currentQ.type === "MATCHING"
-          ? { pairs: matchingPairs }
-          : { orderedItemIds: orderedSequence }
+    // Asynchronously persist attempt & update daily streak progress in PostgreSQL
+    const studentAnswer =
+      currentQ.type === "SINGLE_CHOICE"
+        ? { optionId: selectedSingle }
+        : currentQ.type === "MULTIPLE_CHOICE"
+        ? { optionIds: selectedMulti }
+        : currentQ.type === "MATCHING"
+        ? { pairs: matchingPairs }
+        : { orderedItemIds: orderedSequence }
 
-      fetch("/api/practice/attempt", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          questionId: currentQ.id,
-          pointsEarned: pts,
-          isCorrect,
-          answer: studentAnswer,
-        }),
-      }).catch((err) => {
+    fetch("/api/practice/attempt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        questionId: currentQ.id,
+        pointsEarned: pts,
+        isCorrect,
+        answer: studentAnswer,
+      }),
+    })
+      .then((r) => r.json())
+      .then((resJson) => {
+        if (resJson.ok && resJson.streak) {
+          updateStreakState({
+            currentStreak: resJson.streak.currentStreak,
+            bestStreak: resJson.streak.bestStreak,
+            todayQuestionsCount: resJson.streak.todayQuestionsCount,
+            streakCompletedToday: resJson.streak.streakCompletedToday,
+          })
+          if (resJson.streak.streakIncremented) {
+            showToast(`🔥 Щоденний стрік збільшено до ${resJson.streak.currentStreak} дн.! (Виконано 5/5 завдань за сьогодні)`)
+          }
+        }
+      })
+      .catch((err) => {
         console.error("Failed to persist practice attempt:", err)
       })
-    }
   }
 
   const handleNextQuestion = () => {
@@ -343,6 +367,60 @@ export function PracticeTestBank() {
           ))}
         </div>
       </div>
+
+      {/* Daily Streak Goal Bar */}
+      {isGamified && (
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-3">
+            <div
+              className={`size-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                streakCompletedToday
+                  ? "bg-amber-500 text-background border-amber-500"
+                  : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+              }`}
+            >
+              <IconFlame className={`size-5 ${streakCompletedToday ? "animate-bounce" : ""}`} />
+            </div>
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-foreground">
+                  Щоденний стрік: <span className="text-amber-600 dark:text-amber-400 font-mono font-extrabold">{userStreak} дн.</span>
+                </span>
+                {streakCompletedToday ? (
+                  <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30 font-semibold">
+                    ✓ Виконано сьогодні (5/5)
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-600 border-amber-500/30 font-semibold">
+                    Ціль дня: 5 завдань
+                  </Badge>
+                )}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {streakCompletedToday
+                  ? "Стрік на сьогодні зараховано! Продовжуйте тренування для здобуття додаткового XP."
+                  : `Виконайте ще ${Math.max(0, streakGoal - todayQuestionsCount)} ${
+                      Math.max(0, streakGoal - todayQuestionsCount) === 1 ? "завдання" : "завдань"
+                    } сьогодні, щоб додати +1 до щоденного стріку!`}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+            <div className="w-28 sm:w-36 h-2 rounded-full bg-muted border border-border overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  streakCompletedToday ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+                style={{ width: `${Math.min(100, (todayQuestionsCount / streakGoal) * 100)}%` }}
+              />
+            </div>
+            <span className="text-xs font-mono font-bold text-foreground">
+              {Math.min(todayQuestionsCount, streakGoal)}/{streakGoal}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Main Question Card */}
       <Card className="border-border shadow-xs overflow-hidden">

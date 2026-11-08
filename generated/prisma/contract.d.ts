@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'adb0c805c677c187d2606039398e4b0769f2ef8d6c57a4a7b0bf484b05779f36'>;
+  StorageHashBase<'726c8912b1cb536dae30bc0d3f2f6920c4cf4436d7df6f656abc021279fa9448'>;
 export type ExecutionHash =
   ExecutionHashBase<'f5551c84d5f7d72ca4ecb97cccdc1be6850ab0ec1cdbfec0a1fe92cd67a09e66'>;
 export type ProfileHash =
@@ -334,7 +334,12 @@ export type FieldOutputTypes = {
       readonly grade: CodecTypes['pg/text@1']['output'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly level: CodecTypes['pg/int4@1']['output'];
+      readonly todayQuestionsCount: CodecTypes['pg/int4@1']['output'];
+      readonly todayQuestionsDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly totalActiveDays: CodecTypes['pg/int4@1']['output'];
       readonly totalPoints: CodecTypes['pg/int4@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'] | null;
     };
@@ -470,7 +475,12 @@ export type FieldInputTypes = {
       readonly grade: CodecTypes['pg/text@1']['input'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly level: CodecTypes['pg/int4@1']['input'];
+      readonly todayQuestionsCount: CodecTypes['pg/int4@1']['input'];
+      readonly todayQuestionsDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly totalActiveDays: CodecTypes['pg/int4@1']['input'];
       readonly totalPoints: CodecTypes['pg/int4@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'] | null;
     };
@@ -606,7 +616,12 @@ export type StorageColumnTypes = {
       readonly grade: CodecTypes['pg/text@1']['output'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly level: CodecTypes['pg/int4@1']['output'];
+      readonly todayQuestionsCount: CodecTypes['pg/int4@1']['output'];
+      readonly todayQuestionsDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly totalActiveDays: CodecTypes['pg/int4@1']['output'];
       readonly totalPoints: CodecTypes['pg/int4@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'] | null;
     };
@@ -742,7 +757,12 @@ export type StorageColumnInputTypes = {
       readonly grade: CodecTypes['pg/text@1']['input'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly level: CodecTypes['pg/int4@1']['input'];
+      readonly todayQuestionsCount: CodecTypes['pg/int4@1']['input'];
+      readonly todayQuestionsDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly totalActiveDays: CodecTypes['pg/int4@1']['input'];
       readonly totalPoints: CodecTypes['pg/int4@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'] | null;
     };
@@ -896,7 +916,12 @@ export namespace Models {
     grade: CodecTypes['pg/text@1']['output'];
     group: 'EXPERIMENTAL' | 'CONTROL';
     id: CodecTypes['pg/text@1']['output'];
+    lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     level: CodecTypes['pg/int4@1']['output'];
+    todayQuestionsCount: CodecTypes['pg/int4@1']['output'];
+    todayQuestionsDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    totalActiveDays: CodecTypes['pg/int4@1']['output'];
     totalPoints: CodecTypes['pg/int4@1']['output'];
     userId: CodecTypes['pg/text@1']['output'] | null;
     attempts: public_QuizAttempt[];
@@ -1558,6 +1583,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly lastStreakDate: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly lastVisitDate: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
                 readonly level: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
@@ -1565,6 +1600,29 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                };
+                readonly todayQuestionsCount: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly todayQuestionsDate: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly totalActiveDays: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
                 };
                 readonly totalPoints: {
@@ -2601,7 +2659,36 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly lastStreakDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly lastVisitDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly level: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly todayQuestionsCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly todayQuestionsDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly totalActiveDays: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -2680,7 +2767,12 @@ type ContractBase = Omit<
                 readonly grade: { readonly column: 'grade' };
                 readonly group: { readonly column: 'group' };
                 readonly id: { readonly column: 'id' };
+                readonly lastStreakDate: { readonly column: 'lastStreakDate' };
+                readonly lastVisitDate: { readonly column: 'lastVisitDate' };
                 readonly level: { readonly column: 'level' };
+                readonly todayQuestionsCount: { readonly column: 'todayQuestionsCount' };
+                readonly todayQuestionsDate: { readonly column: 'todayQuestionsDate' };
+                readonly totalActiveDays: { readonly column: 'totalActiveDays' };
                 readonly totalPoints: { readonly column: 'totalPoints' };
                 readonly userId: { readonly column: 'userId' };
               };

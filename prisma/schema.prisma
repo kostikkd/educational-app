@@ -33,11 +33,16 @@ model Student {
   group     Group    @default(EXPERIMENTAL) // контрольна чи експериментальна група
   createdAt DateTime @default(now())
 
-  // Гейміфікація
-  totalPoints   Int @default(0)
-  level         Int @default(1)
-  currentStreak Int @default(0) // поспіль правильних відповідей
-  bestStreak    Int @default(0)
+  // Гейміфікація та щоденний стрік
+  totalPoints         Int       @default(0)
+  level               Int       @default(1)
+  currentStreak       Int       @default(0) // поточний стрік щоденного навчання
+  bestStreak          Int       @default(0) // рекордний стрік
+  totalActiveDays     Int       @default(0) // загальна кількість днів відвідування сайту
+  lastVisitDate       DateTime? // дата останнього відвідування сайту
+  lastStreakDate      DateTime? // дата останнього зарахованого стріку (>= 5 завдань)
+  todayQuestionsCount Int       @default(0) // кількість завдань за поточний день
+  todayQuestionsDate  DateTime? // календарна дата сьогоднішнього прогресу
 
   // Зв'язки
   attempts    QuizAttempt[]

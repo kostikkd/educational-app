@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { Pool } from "pg";
 import { auth } from "@/lib/auth";
 import { calculateXpForAnswer, getDifficultyXpRate } from "@/lib/quizEvaluator";
+import { recordQuestionAnswerStreak } from "@/lib/streakService";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -110,12 +111,19 @@ export async function POST(request: Request) {
       );
     }
 
+    // 5. Update daily streak progress (+1 streak upon reaching 5 questions/day)
+    let streakResult = null;
+    if (actualStudentId) {
+      streakResult = await recordQuestionAnswerStreak(pool, actualStudentId, 1);
+    }
+
     return NextResponse.json({
       ok: true,
       difficulty,
       xpRate,
       xpAwarded,
       newTotalPoints,
+      streak: streakResult,
     });
   } catch (error) {
     console.error("Error in POST /api/practice/attempt:", error);

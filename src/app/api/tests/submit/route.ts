@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { Pool } from "pg";
 import { auth } from "@/lib/auth";
 import { evaluateUniversalAnswer, calculateXpForAnswer } from "@/lib/quizEvaluator";
+import { recordQuestionAnswerStreak } from "@/lib/streakService";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -207,6 +208,12 @@ export async function POST(request: Request) {
       }
     }
 
+    // 7. Update daily streak progress (+1 streak upon reaching 5 questions/day)
+    let streakResult = null;
+    if (actualStudentId) {
+      streakResult = await recordQuestionAnswerStreak(pool, actualStudentId, answers.length || 1);
+    }
+
     const percentage = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
 
     return NextResponse.json({
@@ -217,6 +224,7 @@ export async function POST(request: Request) {
       maxScore,
       percentage,
       xpAwarded,
+      streak: streakResult,
       isPreTest: testType === "PRE_TEST",
     });
   } catch (error) {

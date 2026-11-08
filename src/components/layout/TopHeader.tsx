@@ -21,6 +21,8 @@ export function TopHeader() {
     userName,
     userXP,
     userStreak,
+    todayQuestionsCount,
+    streakCompletedToday,
     isDarkMode,
     toggleTheme,
     logout,
@@ -89,11 +91,14 @@ export function TopHeader() {
               <div className="flex items-center rounded-lg border border-border/80 bg-card/60 p-0.5 shadow-2xs backdrop-blur-xs">
                 <div
                   className="flex items-center gap-1 px-2 py-1 text-xs font-semibold text-foreground hover:bg-muted/50 rounded-md transition-colors cursor-default"
-                  title={`Стрік щоденного навчання: ${userStreak} днів поспіль`}
+                  title={`Стрік щоденного навчання: ${userStreak} дн. поспіль. Сьогодні: ${todayQuestionsCount}/5 завдань ${streakCompletedToday ? "✅ (стрік зараховано)" : "(залишилось ще " + Math.max(0, 5 - todayQuestionsCount) + ")"}`}
                 >
-                  <IconFlame className="size-3.5 fill-amber-500 text-amber-500 shrink-0" />
+                  <IconFlame className={`size-3.5 shrink-0 ${streakCompletedToday ? "fill-amber-500 text-amber-500 animate-pulse" : userStreak > 0 ? "fill-amber-500/70 text-amber-500" : "text-muted-foreground"}`} />
                   <span className="text-xs font-bold font-mono">{userStreak}</span>
                   <span className="hidden md:inline text-[10px] text-muted-foreground">дн.</span>
+                  <span className="hidden lg:inline text-[9px] px-1 py-0.2 rounded-full bg-muted font-normal text-muted-foreground ml-0.5">
+                    {streakCompletedToday ? "✓ 5/5" : `${todayQuestionsCount}/5`}
+                  </span>
                 </div>
 
                 <div className="h-3.5 w-px bg-border my-auto" />

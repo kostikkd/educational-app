@@ -1088,7 +1088,42 @@
                   "kind": "scalar"
                 }
               },
+              "lastStreakDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastVisitDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "level": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "todayQuestionsCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "todayQuestionsDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "totalActiveDays": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -1211,8 +1246,23 @@
                 "id": {
                   "column": "id"
                 },
+                "lastStreakDate": {
+                  "column": "lastStreakDate"
+                },
+                "lastVisitDate": {
+                  "column": "lastVisitDate"
+                },
                 "level": {
                   "column": "level"
+                },
+                "todayQuestionsCount": {
+                  "column": "todayQuestionsCount"
+                },
+                "todayQuestionsDate": {
+                  "column": "todayQuestionsDate"
+                },
+                "totalActiveDays": {
+                  "column": "totalActiveDays"
                 },
                 "totalPoints": {
                   "column": "totalPoints"
@@ -2475,11 +2525,44 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "lastStreakDate": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "lastVisitDate": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "level": {
                   "codecId": "pg/int4@1",
                   "default": {
                     "kind": "literal",
                     "value": 1
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "todayQuestionsCount": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "todayQuestionsDate": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "totalActiveDays": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
                   },
                   "nativeType": "int4",
                   "nullable": false
@@ -3087,7 +3170,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "adb0c805c677c187d2606039398e4b0769f2ef8d6c57a4a7b0bf484b05779f36"
+    "storageHash": "726c8912b1cb536dae30bc0d3f2f6920c4cf4436d7df6f656abc021279fa9448"
   },
   "execution": {
     "executionHash": "f5551c84d5f7d72ca4ecb97cccdc1be6850ab0ec1cdbfec0a1fe92cd67a09e66",

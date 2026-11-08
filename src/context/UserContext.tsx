@@ -24,6 +24,11 @@ interface UserContextType {
   postTestScore: number | null
   userXP: number
   userStreak: number
+  bestStreak: number
+  totalActiveDays: number
+  todayQuestionsCount: number
+  streakGoal: number
+  streakCompletedToday: boolean
   isDarkMode: boolean
   toastMessage: string | null
 
@@ -35,6 +40,12 @@ interface UserContextType {
   handleStudyComplete: () => void
   handlePostTestComplete: (scorePercentage: number) => void
   earnXP: (amount: number) => void
+  updateStreakState: (streakData: {
+    currentStreak: number
+    bestStreak?: number
+    todayQuestionsCount?: number
+    streakCompletedToday?: boolean
+  }) => void
   showToast: (msg: string) => void
   refreshStatus: () => Promise<void>
 }
@@ -58,7 +69,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [preTestScore, setPreTestScore] = React.useState<number | null>(null)
   const [postTestScore, setPostTestScore] = React.useState<number | null>(null)
   const [userXP, setUserXP] = React.useState<number>(0)
-  const [userStreak, setUserStreak] = React.useState<number>(1)
+  const [userStreak, setUserStreak] = React.useState<number>(0)
+  const [bestStreak, setBestStreak] = React.useState<number>(0)
+  const [totalActiveDays, setTotalActiveDays] = React.useState<number>(0)
+  const [todayQuestionsCount, setTodayQuestionsCount] = React.useState<number>(0)
+  const [streakCompletedToday, setStreakCompletedToday] = React.useState<boolean>(false)
+  const streakGoal = 5
   const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
 
@@ -66,6 +82,21 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     setToastMessage(msg)
     setTimeout(() => setToastMessage(null), 3500)
   }, [])
+
+  const updateStreakState = React.useCallback(
+    (streakData: {
+      currentStreak: number
+      bestStreak?: number
+      todayQuestionsCount?: number
+      streakCompletedToday?: boolean
+    }) => {
+      setUserStreak(streakData.currentStreak)
+      if (streakData.bestStreak !== undefined) setBestStreak(streakData.bestStreak)
+      if (streakData.todayQuestionsCount !== undefined) setTodayQuestionsCount(streakData.todayQuestionsCount)
+      if (streakData.streakCompletedToday !== undefined) setStreakCompletedToday(streakData.streakCompletedToday)
+    },
+    []
+  )
 
   // Sync with DB /api/student/status
   const refreshStatus = React.useCallback(async () => {
@@ -84,6 +115,24 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         if (s.group) {
           setUserGroup(s.group)
         }
+        if (s.currentStreak !== undefined) {
+          setUserStreak(s.currentStreak)
+        }
+        if (s.bestStreak !== undefined) {
+          setBestStreak(s.bestStreak)
+        }
+        if (s.totalActiveDays !== undefined) {
+          setTotalActiveDays(s.totalActiveDays)
+        }
+        if (s.todayQuestionsCount !== undefined) {
+          setTodayQuestionsCount(s.todayQuestionsCount)
+        }
+        if (s.streakCompletedToday !== undefined) {
+          setStreakCompletedToday(Boolean(s.streakCompletedToday))
+        }
+        if (s.streakReset) {
+          showToast("Стрік скинуто до 0 через пропущений день. Зробіть 5 завдань сьогодні, щоб розпочати новий стрік!")
+        }
         if (!s.hasPreTest && s.role !== "admin") {
           setCurrentStageState("pre_test")
         } else if (s.hasPreTest) {
@@ -93,7 +142,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // offline or network hiccup
     }
-  }, [])
+  }, [showToast])
 
   // Initialize theme & load stored user from Cookies on mount
   React.useEffect(() => {
@@ -314,6 +363,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         postTestScore,
         userXP,
         userStreak,
+        bestStreak,
+        totalActiveDays,
+        todayQuestionsCount,
+        streakGoal,
+        streakCompletedToday,
         isDarkMode,
         toastMessage,
         login,
@@ -324,6 +378,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         handleStudyComplete,
         handlePostTestComplete,
         earnXP,
+        updateStreakState,
         showToast,
         refreshStatus,
       }}

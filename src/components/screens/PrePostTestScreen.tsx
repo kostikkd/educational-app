@@ -43,7 +43,7 @@ export function PrePostTestScreen({
   questions: propQuestions,
   onComplete: propComplete,
 }: PrePostTestScreenProps) {
-  const { userGroup, handlePreTestComplete, handlePostTestComplete, showToast } = useUser()
+  const { userGroup, handlePreTestComplete, handlePostTestComplete, showToast, updateStreakState } = useUser()
   const isPreTest = type === "pre_test"
 
   // 1. Post-test is explicitly locked for now
@@ -177,6 +177,14 @@ export function PrePostTestScreen({
           setCalculatedScore(json.percentage)
           setCalculatedCorrect(json.score)
           setIsFinished(true)
+          if (json.streak) {
+            updateStreakState({
+              currentStreak: json.streak.currentStreak,
+              bestStreak: json.streak.bestStreak,
+              todayQuestionsCount: json.streak.todayQuestionsCount,
+              streakCompletedToday: json.streak.streakCompletedToday,
+            })
+          }
           if (json.xpAwarded && json.xpAwarded > 0) {
             showToast(`Вхідний тест збережено! Результат: ${json.percentage}%, +${json.xpAwarded} XP!`)
           } else {
