@@ -57,7 +57,7 @@ export function CoursesScreen() {
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 gap-1.5 py-1 px-3">
               <IconBook className="size-3.5" />
-              <span>Підготовка до НМТ 2026</span>
+              <span>Дослідження гейміфікації</span>
             </Badge>
             <Badge variant="outline" className="text-xs">
               {isExperimental ? "Експериментальна група" : "Контрольна група"}
@@ -74,7 +74,7 @@ export function CoursesScreen() {
             Українська революція 1917–1921 рр.
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-3xl">
-            Комплексний навчальний курс підготовки до ЗНО/НМТ з історії України. 
+            Комплексний навчальний модуль з історії України в межах дослідження впливу гейміфікації на результативність навчання. 
             Охоплює створення УЦР, аналіз чотирьох Універсалів, діяльність Генерального Секретаріату, історичні постаті, джерела та картосхеми.
           </p>
         </div>
@@ -97,7 +97,7 @@ export function CoursesScreen() {
             </div>
             <div className="min-w-0">
               <span className="text-[10px] text-muted-foreground block">Банк завдань</span>
-              <span className="text-xs font-bold text-foreground truncate block">60 питань ЗНО/НМТ</span>
+              <span className="text-xs font-bold text-foreground truncate block">60 завдань курсу</span>
             </div>
           </div>
 

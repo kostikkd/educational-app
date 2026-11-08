@@ -25,7 +25,7 @@ export function ConspectusView() {
             <IconBookmark className="size-3.5" />
             <span>Конспект теми</span>
           </Badge>
-          <span className="text-xs text-muted-foreground">Підготовка до ЗНО / НМТ</span>
+          <span className="text-xs text-muted-foreground">Навчальний конспект</span>
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
@@ -306,7 +306,7 @@ export function ConspectusView() {
           <CardHeader className="p-5 pb-3">
             <CardTitle className="text-lg font-bold text-foreground flex items-center gap-2">
               <IconFileText className="size-5 text-primary" />
-              <span>Словник ключових понять програми НМТ</span>
+              <span>Словник ключових понять теми</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="p-5 pt-0">
