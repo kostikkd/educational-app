@@ -282,7 +282,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     (scorePercentage: number) => {
       setPostTestScore(scorePercentage)
       setCurrentStageState("completed")
-      showToast("Вихідний тест завершено! Дослідження успішно пройдено.")
+      showToast("Вихідний тест завершено! Курс успішно пройдено.")
       router.push("/profile")
     },
     [router, showToast]
