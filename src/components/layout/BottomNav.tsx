@@ -13,7 +13,7 @@ import { useUser } from "@/context/UserContext"
 
 export function BottomNav() {
   const pathname = usePathname()
-  const { userStreak, userGroup, role, isAuthenticated } = useUser()
+  const { userStreak, userGroup, role, isAuthenticated, hasPreTest } = useUser()
 
   const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/logout"
   if (!isAuthenticated || isAuthPage) {
@@ -36,14 +36,14 @@ export function BottomNav() {
     },
     {
       href: "/courses",
-      label: "Навчання",
+      label: "Курс",
       icon: IconBook,
     },
     {
       href: "/study",
-      label: "Практика",
+      label: hasPreTest ? "Практика" : "Pre-test",
       icon: IconCheckbox,
-      badge: isGamified && userStreak > 0 ? `🔥${userStreak}` : undefined,
+      badge: !hasPreTest ? "Тест" : isGamified && userStreak > 0 ? `🔥${userStreak}` : undefined,
     },
     {
       href: isTeacher ? "/admin" : "/profile",

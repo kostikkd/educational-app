@@ -12,12 +12,14 @@ const USER_COOKIE_KEY = "gamelearning_user"
 interface UserContextType {
   isAuthenticated: boolean
   isLoadingAuth: boolean
+  userId: string
   userName: string
   userCode: string
   userGrade: string
   userGroup: UserGroup
   role: "student" | "admin"
   currentStage: StudyStage
+  hasPreTest: boolean
   preTestScore: number | null
   postTestScore: number | null
   userXP: number
@@ -34,6 +36,7 @@ interface UserContextType {
   handlePostTestComplete: (scorePercentage: number) => void
   earnXP: (amount: number) => void
   showToast: (msg: string) => void
+  refreshStatus: () => Promise<void>
 }
 
 const UserContext = React.createContext<UserContextType | undefined>(undefined)
@@ -44,18 +47,53 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const [isLoadingAuth, setIsLoadingAuth] = React.useState<boolean>(true)
   const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(false)
+  const [userId, setUserId] = React.useState<string>("")
   const [userName, setUserName] = React.useState<string>("")
   const [userCode, setUserCode] = React.useState<string>("")
   const [userGrade, setUserGrade] = React.useState<string>("11-А")
   const [userGroup, setUserGroup] = React.useState<UserGroup>("experimental")
   const [role, setRole] = React.useState<"student" | "admin">("student")
   const [currentStage, setCurrentStageState] = React.useState<StudyStage>("courses")
+  const [hasPreTest, setHasPreTest] = React.useState<boolean>(false)
   const [preTestScore, setPreTestScore] = React.useState<number | null>(null)
   const [postTestScore, setPostTestScore] = React.useState<number | null>(null)
   const [userXP, setUserXP] = React.useState<number>(0)
   const [userStreak, setUserStreak] = React.useState<number>(1)
   const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
+
+  const showToast = React.useCallback((msg: string) => {
+    setToastMessage(msg)
+    setTimeout(() => setToastMessage(null), 3500)
+  }, [])
+
+  // Sync with DB /api/student/status
+  const refreshStatus = React.useCallback(async () => {
+    try {
+      const res = await fetch("/api/student/status")
+      const json = await res.json()
+      if (json.ok && json.student) {
+        const s = json.student
+        setHasPreTest(Boolean(s.hasPreTest))
+        if (s.preTestScore !== null && s.preTestScore !== undefined) {
+          setPreTestScore(s.preTestScore)
+        }
+        if (s.totalPoints) {
+          setUserXP(s.totalPoints)
+        }
+        if (s.group) {
+          setUserGroup(s.group)
+        }
+        if (!s.hasPreTest && s.role !== "admin") {
+          setCurrentStageState("pre_test")
+        } else if (s.hasPreTest) {
+          setCurrentStageState("study")
+        }
+      }
+    } catch {
+      // offline or network hiccup
+    }
+  }, [])
 
   // Initialize theme & load stored user from Cookies on mount
   React.useEffect(() => {
@@ -75,11 +113,18 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       if (savedUserJson) {
         const u = JSON.parse(savedUserJson) as AuthUserData
         setIsAuthenticated(true)
+        setUserId(u.id || "")
         setUserName(u.name || "Учень")
         setUserCode(u.code || "")
-        setUserGrade(u.grade || "10-А")
+        setUserGrade(u.grade || "11-А")
         setUserGroup(u.group || "experimental")
         setRole(u.role || "student")
+        if (u.hasPreTest !== undefined) {
+          setHasPreTest(u.hasPreTest)
+        }
+        if (u.preTestScore !== undefined) {
+          setPreTestScore(u.preTestScore)
+        }
       }
     } catch {
       // ignore parsing error
@@ -103,11 +148,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         id: sessionData.user.id,
         name: u.name || "Учень",
         code: u.code || `SQ-${Math.floor(100 + Math.random() * 900)}`,
-        grade: u.grade || "10-А",
+        grade: u.grade || "11-А",
         group: u.group || "experimental",
         role: u.role || "student",
       }
       setIsAuthenticated(true)
+      setUserId(authUser.id)
       setUserName(authUser.name)
       setUserCode(authUser.code)
       setUserGrade(authUser.grade)
@@ -116,13 +162,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
       // Save cookie
       setCookie(USER_COOKIE_KEY, JSON.stringify(authUser), 30)
-    }
-  }, [sessionData, isPending])
 
-  const showToast = React.useCallback((msg: string) => {
-    setToastMessage(msg)
-    setTimeout(() => setToastMessage(null), 3500)
-  }, [])
+      // Query database for pre-test completion status
+      refreshStatus()
+    }
+  }, [sessionData, isPending, refreshStatus])
 
   const toggleTheme = React.useCallback(() => {
     setIsDarkMode((prev) => {
@@ -145,29 +189,45 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const login = React.useCallback(
     (userData: AuthUserData) => {
       setIsAuthenticated(true)
+      setUserId(userData.id)
       setUserName(userData.name)
       setUserCode(userData.code)
       setUserGrade(userData.grade)
       setUserGroup(userData.group)
       setRole(userData.role)
 
+      const initialHasPreTest = Boolean(userData.hasPreTest)
+      setHasPreTest(initialHasPreTest)
+      if (userData.preTestScore !== undefined) {
+        setPreTestScore(userData.preTestScore)
+      }
+
       // Persist user in cookies (30 days)
-      setCookie(USER_COOKIE_KEY, JSON.stringify(userData), 30)
+      setCookie(USER_COOKIE_KEY, JSON.stringify({ ...userData, hasPreTest: initialHasPreTest }), 30)
 
       if (userData.role === "admin") {
         showToast("Успішний вхід у панель викладача / дослідника МАН")
         router.push("/admin")
       } else {
-        setCurrentStageState("courses")
         showToast(
           `Вітаємо, ${userData.name}! Група: ${
             userData.group === "experimental" ? "Експериментальна" : "Контрольна"
           }`
         )
-        router.push("/courses")
+        // Check if pre-test is needed
+        if (!initialHasPreTest) {
+          setCurrentStageState("pre_test")
+          router.push("/courses")
+        } else {
+          setCurrentStageState("study")
+          router.push("/courses")
+        }
       }
+
+      // Sync status from DB
+      refreshStatus()
     },
-    [router, showToast]
+    [router, showToast, refreshStatus]
   )
 
   const logout = React.useCallback(async () => {
@@ -178,9 +238,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
     removeCookie(USER_COOKIE_KEY)
     setIsAuthenticated(false)
+    setUserId("")
     setUserName("Гість")
     setUserCode("")
     setRole("student")
+    setHasPreTest(false)
+    setPreTestScore(null)
+    setPostTestScore(null)
     showToast("Ви вийшли з акаунта")
     router.push("/login")
   }, [router, showToast])
@@ -192,18 +256,27 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const handlePreTestComplete = React.useCallback(
     (scorePercentage: number) => {
       setPreTestScore(scorePercentage)
+      setHasPreTest(true)
       setCurrentStageState("study")
-      showToast("Вхідний тест завершено. Перехід до навчального модуля.")
+
+      // Update cookie with pre-test status
+      const savedUserJson = getCookie(USER_COOKIE_KEY)
+      if (savedUserJson) {
+        try {
+          const parsed = JSON.parse(savedUserJson)
+          setCookie(USER_COOKIE_KEY, JSON.stringify({ ...parsed, hasPreTest: true, preTestScore: scorePercentage }), 30)
+        } catch {}
+      }
+
+      showToast("Вхідний тест завершено та записано в БД! Доступ відкрито.")
       router.push("/study")
     },
     [router, showToast]
   )
 
   const handleStudyComplete = React.useCallback(() => {
-    setCurrentStageState("post_test")
-    showToast("Навчальний етап завершено. Розпочніть вихідне тестування.")
-    router.push("/study")
-  }, [router, showToast])
+    showToast("Теоретичний та практичний блок пройдено.")
+  }, [showToast])
 
   const handlePostTestComplete = React.useCallback(
     (scorePercentage: number) => {
@@ -229,12 +302,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       value={{
         isAuthenticated,
         isLoadingAuth,
+        userId,
         userName,
         userCode,
         userGrade,
         userGroup,
         role,
         currentStage,
+        hasPreTest,
         preTestScore,
         postTestScore,
         userXP,
@@ -250,6 +325,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         handlePostTestComplete,
         earnXP,
         showToast,
+        refreshStatus,
       }}
     >
       {children}

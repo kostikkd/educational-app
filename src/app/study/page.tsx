@@ -2,78 +2,179 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useUser } from "@/context/UserContext"
 import { PrePostTestScreen } from "@/components/screens/PrePostTestScreen"
-import { QuizScreen } from "@/components/screens/QuizScreen"
-import { PRE_TEST_QUESTIONS, POST_TEST_QUESTIONS } from "@/data/mockData"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { IconCheck, IconArrowRight, IconBook } from "@tabler/icons-react"
+import { ConspectusView } from "@/components/screens/ConspectusView"
+import { PracticeTestBank } from "@/components/screens/PracticeTestBank"
+import { Badge } from "@/components/ui/badge"
+import {
+  IconCheck,
+  IconSparkles,
+  IconFileText,
+  IconLock,
+  IconLoader2,
+  IconArrowLeft,
+  IconFlask,
+} from "@tabler/icons-react"
+
+function StudyContent() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const { isAuthenticated, isLoadingAuth, hasPreTest, preTestScore, userGroup } = useUser()
+  const isExperimental = userGroup === "experimental"
+
+  // Active tab when pre-test is passed: "conspectus" | "tests" | "post_test"
+  const initialTab = searchParams.get("tab") === "tests" ? "tests" : "conspectus"
+  const [activeTab, setActiveTab] = React.useState<"conspectus" | "tests" | "post_test">(initialTab)
+
+  React.useEffect(() => {
+    const tabParam = searchParams.get("tab")
+    if (tabParam === "tests") {
+      setActiveTab("tests")
+    } else if (tabParam === "conspectus") {
+      setActiveTab("conspectus")
+    }
+  }, [searchParams])
+
+  // Authentication check: redirect to /register if not logged in
+  React.useEffect(() => {
+    if (!isLoadingAuth && !isAuthenticated) {
+      router.replace("/register")
+    }
+  }, [isLoadingAuth, isAuthenticated, router])
+
+  if (isLoadingAuth || !isAuthenticated) {
+    return (
+      <div className="flex flex-1 items-center justify-center min-h-[60vh]">
+        <div className="flex flex-col items-center gap-3">
+          <IconLoader2 className="size-8 animate-spin text-primary" />
+          <p className="text-xs text-muted-foreground">Перевірка автентифікації...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // 1. IF PRE-TEST NOT PASSED: ONLY PRE-TEST IS AVAILABLE!
+  if (!hasPreTest) {
+    return (
+      <div className="flex flex-1 flex-col max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-4 animate-in fade-in duration-200">
+        {/* Notice for new registered student */}
+        <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <span className="text-xs font-bold text-primary flex items-center gap-1.5">
+              <IconFlask className="size-4" />
+              <span>Обов&apos;язковий вхідний контроль знань (МАН)</span>
+            </span>
+            <p className="text-xs text-muted-foreground">
+              Після завершення вхідного тесту вам відкриється доступ до конспекту теми та бази тренувальних тестів.
+            </p>
+          </div>
+          <Badge variant="outline" className="bg-background text-primary border-primary/30 shrink-0 text-[11px] self-start sm:self-auto">
+            10 питань • 10–15 хв
+          </Badge>
+        </div>
+
+        {/* Pre-test interface */}
+        <PrePostTestScreen type="pre_test" />
+      </div>
+    )
+  }
+
+  // 2. IF PRE-TEST PASSED: CONSPECTUS & TEST BANK UNLOCKED!
+  return (
+    <div className="flex flex-1 flex-col max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-6 animate-in fade-in duration-200">
+      {/* Top Navigation Bar with Tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mr-2 font-medium"
+            >
+              <IconArrowLeft className="size-3.5" />
+              <span>До курсу</span>
+            </Link>
+            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[10px] gap-1">
+              <IconCheck className="size-3" />
+              <span>Pre-test: {preTestScore}%</span>
+            </Badge>
+            <Badge variant="outline" className="text-[10px]">
+              {isExperimental ? "Експериментальна група" : "Контрольна група"}
+            </Badge>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight mt-1">
+            Навчальний модуль: Українська революція
+          </h1>
+        </div>
+
+        {/* Mode Switcher Tabs */}
+        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/80 border border-border text-xs self-start sm:self-auto">
+          {/* Tab 1: Conspectus (Open to all who passed pre-test) */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("conspectus")}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all ${
+              activeTab === "conspectus"
+                ? "bg-card text-foreground shadow-2xs font-bold"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <IconFileText className="size-4 text-primary" />
+            <span>Конспект теми</span>
+          </button>
+
+          {/* Tab 2: Test Practice Bank */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("tests")}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all ${
+              activeTab === "tests"
+                ? "bg-card text-foreground shadow-2xs font-bold"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <IconSparkles className="size-4 text-primary" />
+            <span>База тестів</span>
+            {isExperimental && (
+              <span className="text-[10px] font-mono px-1 rounded bg-primary/10 text-primary">60</span>
+            )}
+          </button>
+
+          {/* Tab 3: Post-test (Explicitly locked) */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("post_test")}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-medium transition-all ${
+              activeTab === "post_test"
+                ? "bg-card text-foreground shadow-2xs font-bold"
+                : "text-muted-foreground hover:text-foreground opacity-80"
+            }`}
+          >
+            <IconLock className="size-3.5" />
+            <span>Post-test</span>
+          </button>
+        </div>
+      </div>
+
+      {/* TAB CONTENT */}
+      {activeTab === "conspectus" && <ConspectusView />}
+      {activeTab === "tests" && <PracticeTestBank />}
+      {activeTab === "post_test" && <PrePostTestScreen type="post_test" />}
+    </div>
+  )
+}
 
 export default function StudyPage() {
-  const { currentStage, setCurrentStage } = useUser()
-
-  if (currentStage === "pre_test") {
-    return <PrePostTestScreen type="pre_test" questions={PRE_TEST_QUESTIONS} />
-  }
-
-  if (currentStage === "study") {
-    return <QuizScreen />
-  }
-
-  if (currentStage === "post_test") {
-    return <PrePostTestScreen type="post_test" questions={POST_TEST_QUESTIONS} />
-  }
-
   return (
-    <div className="flex flex-1 flex-col items-center justify-center p-4 sm:p-8 max-w-xl mx-auto text-center space-y-6 animate-in fade-in duration-200">
-      <Card className="p-6 sm:p-8 space-y-5 border-border/80 shadow-md">
-        <div className="size-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
-          {currentStage === "completed" ? (
-            <IconCheck className="size-6 stroke-[3] text-emerald-500" />
-          ) : (
-            <IconBook className="size-6" />
-          )}
+    <React.Suspense
+      fallback={
+        <div className="flex flex-1 items-center justify-center min-h-[60vh]">
+          <IconLoader2 className="size-8 animate-spin text-primary" />
         </div>
-
-        <div className="space-y-2">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            {currentStage === "completed"
-              ? "Дослідження успішно завершено!"
-              : "Розпочніть з вхідного тестування"}
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            {currentStage === "completed"
-              ? "Ви пройшли всі три етапи (вхідний тест, навчальний модуль та вихідний тест). Ваші результати збережені в базі даних дослідження."
-              : "Для початку навчання приєднайтесь до курсу на сторінці 'Курси' або розпочніть вхідний тест."}
-          </p>
-        </div>
-
-        <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-          {currentStage === "completed" ? (
-            <Link
-              href="/profile"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-foreground text-background font-bold text-sm shadow-xs hover:bg-foreground/90 transition-colors"
-            >
-              <span>Переглянути результати у профілі</span>
-              <IconArrowRight className="size-4" />
-            </Link>
-          ) : (
-            <>
-              <Button onClick={() => setCurrentStage("pre_test")} className="gap-2 font-bold">
-                <span>Розпочати вхідний тест</span>
-                <IconArrowRight className="size-4" />
-              </Button>
-              <Link
-                href="/courses"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-xl border border-border text-foreground font-semibold text-sm hover:bg-muted transition-colors"
-              >
-                Перейти до курсу
-              </Link>
-            </>
-          )}
-        </div>
-      </Card>
-    </div>
+      }
+    >
+      <StudyContent />
+    </React.Suspense>
   )
 }

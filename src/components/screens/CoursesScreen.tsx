@@ -8,18 +8,34 @@ import {
   IconClock,
   IconBook,
   IconArrowRight,
-  IconTrophy,
+  IconLock,
+  IconCheck,
+  IconSparkles,
+  IconFlask,
+  IconFileText,
+  IconCheckbox,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { useUser } from "@/context/UserContext"
 
 export function CoursesScreen() {
   const router = useRouter()
-  const { setCurrentStage } = useUser()
+  const { hasPreTest, preTestScore, userGroup, setCurrentStage } = useUser()
+  const isExperimental = userGroup === "experimental"
 
-  const handleStart = () => {
+  const handleStartPreTest = () => {
     setCurrentStage("pre_test")
     router.push("/study")
+  }
+
+  const handleOpenConspectus = () => {
+    router.push("/study?tab=conspectus")
+  }
+
+  const handleOpenPractice = () => {
+    router.push("/study?tab=tests")
   }
 
   return (
@@ -31,133 +47,260 @@ export function CoursesScreen() {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
         >
           <IconArrowLeft className="size-4" />
-          <span>Назад</span>
+          <span>На головну</span>
         </Link>
       </div>
 
-      {/* Main Container Card / Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Card: Course overview */}
-        <div className="lg:col-span-7 rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-sm">
-          {/* Sprout Icon */}
-          <div className="size-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-            <svg
-              className="size-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M7 20h10" />
-              <path d="M10 20c5.5-2.5.8-6.4 3-10" />
-              <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" />
-              <path d="M14.1 6a7 7 0 0 1 4 2c-.6 2.7-2.6 4-4.5 4.2-.3-1.5-.7-2.9-1.5-4.2 1-.8 1.6-1.5 2-2z" />
-            </svg>
+      {/* Main Course Header Card */}
+      <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 gap-1.5 py-1 px-3">
+              <IconFlask className="size-3.5" />
+              <span>Дослідницький модуль МАН</span>
+            </Badge>
+            <Badge variant="outline" className="text-xs">
+              {isExperimental ? "Експериментальна група" : "Контрольна група"}
+            </Badge>
           </div>
 
-          <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-              Готовий почати?
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Тобі знадобиться приблизно 3–7 днів. <br />
-              Щодня — трохи часу, і ти побачиш результат.
-            </p>
-          </div>
-
-          {/* 3 meta pills */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border">
-              <div className="size-8 rounded-xl bg-card flex items-center justify-center text-primary shrink-0 border border-border">
-                <IconBook className="size-4" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] text-muted-foreground block">Предмет</span>
-                <span className="text-xs font-bold text-foreground truncate block">Математика</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border">
-              <div className="size-8 rounded-xl bg-card flex items-center justify-center text-primary shrink-0 border border-border">
-                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                </svg>
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] text-muted-foreground block">Тема</span>
-                <span className="text-xs font-bold text-foreground truncate block">Квадратичні рівняння</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border">
-              <div className="size-8 rounded-xl bg-card flex items-center justify-center text-primary shrink-0 border border-border">
-                <IconClock className="size-4" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] text-muted-foreground block">Тривалість</span>
-                <span className="text-xs font-bold text-foreground truncate block">3–7 днів</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-4">
-            <Button
-              onClick={handleStart}
-              className="h-11 px-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm gap-2 shadow-xs"
-            >
-              <span>Розпочати</span>
-              <IconArrowRight className="size-4" />
-            </Button>
-          </div>
+          <span className="text-xs font-mono text-muted-foreground">
+            Статус: {hasPreTest ? "Навчання відкрито" : "Потрібен вхідний тест"}
+          </span>
         </div>
 
-        {/* Right Preview Card: Formula illustration */}
-        <div className="lg:col-span-5 relative flex justify-center">
-          <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-sm relative overflow-hidden">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">Картка теми</span>
-                <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold text-[10px]">
-                  НМТ 2026
-                </span>
-              </div>
+        <div className="space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+            Українська революція 1917–1921 рр.
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-3xl">
+            Комплексний навчальний курс підготовки до ЗНО/НМТ з історії України. 
+            Охоплює створення УЦР, аналіз чотирьох Універсалів, діяльність Генерального Секретаріату, історичні постаті, джерела та картосхеми.
+          </p>
+        </div>
 
-              {/* Formula illustration box */}
-              <div className="p-6 rounded-2xl bg-muted border border-border flex flex-col items-center justify-center text-center space-y-3">
-                <div className="font-serif italic text-lg sm:text-xl font-bold text-foreground tracking-wide">
-                  ax² + bx + c = 0
-                </div>
-
-                {/* Parabola curve SVG */}
-                <div className="w-36 h-20 flex items-center justify-center">
-                  <svg className="w-full h-full" viewBox="0 0 120 70" fill="none">
-                    <line x1="10" y1="55" x2="110" y2="55" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" strokeDasharray="3 3" />
-                    <line x1="60" y1="10" x2="60" y2="65" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" strokeDasharray="3 3" />
-                    <path
-                      d="M25 15 Q60 65 95 15"
-                      className="stroke-primary"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </svg>
-                </div>
-              </div>
-
-              {/* Floating green badge badge with trophy */}
-              <div className="flex items-center justify-between pt-2">
-                <div className="space-y-0.5">
-                  <span className="text-xs font-bold text-foreground">Підсумковий тест</span>
-                  <p className="text-[11px] text-muted-foreground">Отримай сертифікат та нагороду</p>
-                </div>
-                <div className="size-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-md">
-                  <IconTrophy className="size-5" />
-                </div>
-              </div>
+        {/* 3 meta pills */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border">
+            <div className="size-8 rounded-xl bg-card flex items-center justify-center text-primary shrink-0 border border-border">
+              <IconBook className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] text-muted-foreground block">Предмет</span>
+              <span className="text-xs font-bold text-foreground truncate block">Історія України</span>
             </div>
           </div>
+
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border">
+            <div className="size-8 rounded-xl bg-card flex items-center justify-center text-primary shrink-0 border border-border">
+              <IconCheckbox className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] text-muted-foreground block">Банк завдань</span>
+              <span className="text-xs font-bold text-foreground truncate block">60 питань ЗНО/НМТ</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted border border-border">
+            <div className="size-8 rounded-xl bg-card flex items-center justify-center text-primary shrink-0 border border-border">
+              <IconClock className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] text-muted-foreground block">Формат</span>
+              <span className="text-xs font-bold text-foreground truncate block">Pre-test → Теорія/Тести</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ROADMAP / STAGES PROGRESSION */}
+      <div className="space-y-4">
+        <h2 className="text-lg font-bold text-foreground tracking-tight">
+          Етапи проходження курсу:
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* STAGE 1: PRE-TEST */}
+          <Card className={`border transition-all ${
+            hasPreTest ? "border-emerald-500/40 bg-emerald-500/5" : "border-primary bg-primary/5 shadow-xs"
+          }`}>
+            <CardHeader className="p-5 pb-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-primary">Етап 1</span>
+                {hasPreTest ? (
+                  <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 gap-1 text-[11px]">
+                    <IconCheck className="size-3" />
+                    <span>Пройдено ({preTestScore || 0}%)</span>
+                  </Badge>
+                ) : (
+                  <Badge className="bg-primary text-primary-foreground text-[11px]">
+                    Обов&apos;язково
+                  </Badge>
+                )}
+              </div>
+              <CardTitle className="text-base font-bold text-foreground">
+                Вхідне тестування (Pre-test)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-5 pt-0 space-y-4 text-xs sm:text-sm text-muted-foreground">
+              <p>
+                10 базових тестових завдань для об&apos;єктивної фіксації початкового рівня знань до початку навчання.
+              </p>
+
+              <div>
+                {hasPreTest ? (
+                  <Button
+                    variant="outline"
+                    onClick={handleStartPreTest}
+                    className="w-full text-xs font-semibold text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10"
+                  >
+                    Переглянути результат ({preTestScore}%)
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={handleStartPreTest}
+                    className="w-full text-xs font-semibold gap-1.5 shadow-xs"
+                  >
+                    <span>Розпочати вхідний тест</span>
+                    <IconArrowRight className="size-3.5" />
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* STAGE 2: CONSPECTUS (Unlocked after Pre-test) */}
+          <Card className={`border transition-all ${
+            hasPreTest ? "border-border bg-card shadow-xs" : "border-border/60 bg-muted/40 opacity-75"
+          }`}>
+            <CardHeader className="p-5 pb-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-muted-foreground">Етап 2</span>
+                {hasPreTest ? (
+                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[11px]">
+                    Відкрито
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-muted-foreground border-border text-[11px] gap-1">
+                    <IconLock className="size-3" />
+                    <span>Заблоковано</span>
+                  </Badge>
+                )}
+              </div>
+              <CardTitle className="text-base font-bold text-foreground">
+                Конспект теми (Теорія)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-5 pt-0 space-y-4 text-xs sm:text-sm text-muted-foreground">
+              <p>
+                Систематизований теоретичний конспект: періодизація, таблиця 4-х Універсалів УЦР, діячі та термінологічний словник.
+              </p>
+
+              <div>
+                {hasPreTest ? (
+                  <Button
+                    onClick={handleOpenConspectus}
+                    variant="outline"
+                    className="w-full text-xs font-semibold gap-1.5 hover:bg-muted"
+                  >
+                    <IconFileText className="size-3.5 text-primary" />
+                    <span>Читати конспект</span>
+                  </Button>
+                ) : (
+                  <Button disabled className="w-full text-xs">
+                    Відкриється після pre-test
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* STAGE 3: TEST PRACTICE BANK (Experimental only & after Pre-test) */}
+          <Card className={`border transition-all ${
+            hasPreTest && isExperimental ? "border-border bg-card shadow-xs" : "border-border/60 bg-muted/40 opacity-75"
+          }`}>
+            <CardHeader className="p-5 pb-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-muted-foreground">Етап 3</span>
+                {hasPreTest && isExperimental ? (
+                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[11px]">
+                    Відкрито (60 завдань)
+                  </Badge>
+                ) : !hasPreTest ? (
+                  <Badge variant="outline" className="text-muted-foreground border-border text-[11px] gap-1">
+                    <IconLock className="size-3" />
+                    <span>Потрібен pre-test</span>
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-amber-600 border-amber-500/30 text-[11px]">
+                    Тільки для експ. групи
+                  </Badge>
+                )}
+              </div>
+              <CardTitle className="text-base font-bold text-foreground">
+                База тестових завдань (Практика)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-5 pt-0 space-y-4 text-xs sm:text-sm text-muted-foreground">
+              <p>
+                {isExperimental
+                  ? "Інтерактивний тренінг із 60 завдань: тести 1 із 4, відповідності, послідовності, першоджерела та портрети діячів."
+                  : "Контрольна група дослідження готується за теоретичним конспектом без гейміфікованої практики."}
+              </p>
+
+              <div>
+                {hasPreTest && isExperimental ? (
+                  <Button
+                    onClick={handleOpenPractice}
+                    className="w-full text-xs font-semibold gap-1.5 shadow-xs"
+                  >
+                    <IconSparkles className="size-3.5" />
+                    <span>Тренуватися у базі тестів</span>
+                  </Button>
+                ) : !hasPreTest ? (
+                  <Button disabled className="w-full text-xs">
+                    Пройдіть вхідний тест
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    onClick={handleOpenConspectus}
+                    className="w-full text-xs"
+                  >
+                    Перейти до конспекту
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* STAGE 4: POST-TEST (Explicitly locked for now) */}
+          <Card className="border border-border/60 bg-muted/40 opacity-75">
+            <CardHeader className="p-5 pb-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-muted-foreground">Етап 4</span>
+                <Badge variant="outline" className="text-muted-foreground border-border text-[11px] gap-1">
+                  <IconLock className="size-3" />
+                  <span>Поки що недоступний</span>
+                </Badge>
+              </div>
+              <CardTitle className="text-base font-bold text-foreground">
+                Підсумкове тестування (Post-test)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-5 pt-0 space-y-4 text-xs sm:text-sm text-muted-foreground">
+              <p>
+                Фінальний вихідний контрольний тест. Буде активовано викладачем-дослідником після завершення періоду вивчення матеріалу.
+              </p>
+
+              <div>
+                <Button disabled className="w-full text-xs font-medium cursor-not-allowed">
+                  <IconLock className="size-3.5 mr-1" />
+                  <span>Недоступно на цьому етапі</span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

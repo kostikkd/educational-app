@@ -15,7 +15,7 @@ import { useUser } from "@/context/UserContext"
 
 export function LeftSidebar() {
   const pathname = usePathname()
-  const { userName, userCode, userGroup, role, logout } = useUser()
+  const { userName, userCode, userGroup, role, hasPreTest, logout } = useUser()
 
   const initial = (userName[0] || "U").toUpperCase()
   const isGamified = userGroup === "experimental"
@@ -40,13 +40,14 @@ export function LeftSidebar() {
     },
     {
       href: "/courses",
-      label: "Навчання",
+      label: "Курс",
       icon: IconBook,
     },
     {
       href: "/study",
-      label: "Практика",
+      label: hasPreTest ? "Матеріали та тести" : "Вхідний тест",
       icon: IconCheckbox,
+      badge: !hasPreTest ? "Pre-test" : undefined,
     },
     {
       href: "/leaderboard",

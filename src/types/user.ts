@@ -7,6 +7,8 @@ export interface AuthUserData {
   grade: string
   group: UserGroup
   role: "student" | "admin"
+  hasPreTest?: boolean
+  preTestScore?: number | null
 }
 
 export type ScreenType =

@@ -100,6 +100,8 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
         grade: regGrade,
         group: autoGroup,
         role: "student",
+        hasPreTest: false,
+        preTestScore: null,
       })
     } catch {
       // Fallback local sign in if network/db issue
@@ -110,6 +112,8 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
         grade: regGrade,
         group: autoGroup,
         role: "student",
+        hasPreTest: false,
+        preTestScore: null,
       })
     } finally {
       setIsRegistering(false)
