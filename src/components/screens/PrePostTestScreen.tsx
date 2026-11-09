@@ -20,6 +20,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import type { Question } from "@/data/mockData"
 import { useUser } from "@/context/UserContext"
+import { PostTestSurvey } from "@/components/screens/PostTestSurvey"
 
 interface DbQuestionItem {
   id: string
@@ -136,6 +137,7 @@ export function PrePostTestScreen({
   const [calculatedScore, setCalculatedScore] = React.useState<number>(0)
   const [calculatedCorrect, setCalculatedCorrect] = React.useState<number>(0)
   const [calculatedDelta, setCalculatedDelta] = React.useState<number | null>(null)
+  const [showSurvey, setShowSurvey] = React.useState<boolean>(false)
   const [startTime] = React.useState<number>(Date.now())
 
   React.useEffect(() => {
@@ -276,6 +278,11 @@ export function PrePostTestScreen({
     } else if (isPreTest) {
       handlePreTestComplete(calculatedScore)
     } else {
+      // For Post-test: show the survey first if not in survey mode
+      if (!showSurvey) {
+        setShowSurvey(true)
+        return
+      }
       handlePostTestComplete(calculatedScore)
     }
   }
@@ -301,6 +308,23 @@ export function PrePostTestScreen({
 
   // Completion Screen (Both Pre-test and Post-test)
   if (isFinished) {
+    if (!isPreTest && showSurvey) {
+      return (
+        <div className="flex flex-1 flex-col items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200">
+          <PostTestSurvey
+            userGroup={userGroup}
+            onComplete={() => {
+              if (propComplete) {
+                propComplete(calculatedScore, calculatedCorrect)
+              } else {
+                handlePostTestComplete(calculatedScore)
+              }
+            }}
+          />
+        </div>
+      )
+    }
+
     const deltaVal = calculatedDelta ?? (preTestScore !== null ? calculatedScore - preTestScore : 0)
 
     return (
@@ -382,7 +406,7 @@ export function PrePostTestScreen({
                   ? userGroup === "experimental"
                     ? "Перейти до тестів та конспекту"
                     : "Перейти до конспекту теми"
-                  : "Переглянути підсумковий звіт курсу"}
+                  : "Пройти коротке опитування (1 хв) →"}
               </span>
               <IconArrowRight className="size-4" />
             </Button>

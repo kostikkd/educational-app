@@ -23,7 +23,12 @@ export async function GET() {
         tr_pre.score as pre_score,
         tr_pre."maxScore" as pre_max_score,
         tr_post.score as post_score,
-        tr_post."maxScore" as post_max_score
+        tr_post."maxScore" as post_max_score,
+        sf.satisfaction as survey_satisfaction,
+        sf."materialMastery" as survey_mastery,
+        sf.recommend as survey_recommend,
+        sf."likedMost" as survey_liked,
+        sf.suggestions as survey_suggestions
       FROM "user" u
       LEFT JOIN "Student" s ON s."userId" = u.id OR s.id = u.id
       LEFT JOIN LATERAL (
@@ -40,6 +45,13 @@ export async function GET() {
         ORDER BY "completedAt" DESC
         LIMIT 1
       ) tr_post ON true
+      LEFT JOIN LATERAL (
+        SELECT satisfaction, "materialMastery", recommend, "likedMost", suggestions
+        FROM "SurveyFeedback"
+        WHERE "studentId" = COALESCE(s.id, u.id)
+        ORDER BY "createdAt" DESC
+        LIMIT 1
+      ) sf ON true
       ORDER BY u."createdAt" DESC;
     `;
 
@@ -83,6 +95,13 @@ export async function GET() {
         xp: row.xp || 0,
         streakDays: row.streak_days || 0,
         status,
+        survey: row.survey_satisfaction !== null ? {
+          satisfaction: row.survey_satisfaction,
+          materialMastery: row.survey_mastery,
+          recommend: row.survey_recommend,
+          likedMost: row.survey_liked,
+          suggestions: row.survey_suggestions,
+        } : null,
         lastActive: createdDate.toLocaleDateString("uk-UA", {
           day: "2-digit",
           month: "2-digit",

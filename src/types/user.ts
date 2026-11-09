@@ -12,6 +12,7 @@ export interface AuthUserData {
   hasPostTest?: boolean
   postTestScore?: number | null
   delta?: number | null
+  hasSurveySubmitted?: boolean
   conspectusRead?: boolean
   isPostTestUnlocked?: boolean
   practiceCount?: number

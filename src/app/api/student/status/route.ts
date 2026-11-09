@@ -115,6 +115,18 @@ export async function GET(request: Request) {
         ? postTestPercentage - preTestPercentage
         : null;
 
+    // Check if survey feedback was already submitted
+    let hasSurveySubmitted = false;
+    try {
+      const surveyCheck = await pool.query(
+        `SELECT id FROM "SurveyFeedback" WHERE "studentId" = $1 LIMIT 1;`,
+        [studentId]
+      );
+      hasSurveySubmitted = surveyCheck.rows.length > 0;
+    } catch {
+      // ignore if table not created yet
+    }
+
     // Check practice questions answered
     const practiceCountRes = await pool.query(
       `SELECT COUNT(DISTINCT "questionId") as count FROM "QuizAttempt" WHERE "studentId" = $1;`,
@@ -177,6 +189,7 @@ export async function GET(request: Request) {
         postTestMaxScore: postTest ? postTest.maxScore : null,
         postTestCompletedAt: postTest ? postTest.completedAt : null,
         delta,
+        hasSurveySubmitted,
       },
     });
   } catch (error) {

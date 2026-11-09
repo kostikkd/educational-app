@@ -24,6 +24,7 @@ interface UserContextType {
   hasPostTest: boolean
   postTestScore: number | null
   delta: number | null
+  hasSurveySubmitted: boolean
   conspectusRead: boolean
   isPostTestUnlocked: boolean
   practiceCount: number
@@ -77,6 +78,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [hasPostTest, setHasPostTest] = React.useState<boolean>(false)
   const [postTestScore, setPostTestScore] = React.useState<number | null>(null)
   const [delta, setDelta] = React.useState<number | null>(null)
+  const [hasSurveySubmitted, setHasSurveySubmitted] = React.useState<boolean>(false)
   const [conspectusRead, setConspectusRead] = React.useState<boolean>(false)
   const [isPostTestUnlocked, setIsPostTestUnlocked] = React.useState<boolean>(false)
   const [practiceCount, setPracticeCount] = React.useState<number>(0)
@@ -128,6 +130,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         }
         if (s.delta !== null && s.delta !== undefined) {
           setDelta(s.delta)
+        }
+        if (s.hasSurveySubmitted !== undefined) {
+          setHasSurveySubmitted(Boolean(s.hasSurveySubmitted))
         }
         if (s.conspectusRead !== undefined) {
           setConspectusRead(Boolean(s.conspectusRead))
@@ -431,6 +436,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         hasPostTest,
         postTestScore,
         delta,
+        hasSurveySubmitted,
         conspectusRead,
         isPostTestUnlocked,
         practiceCount,
