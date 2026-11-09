@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react"
 import { Badge } from "@/components/ui/badge"
 import { useUser } from "@/context/UserContext"
+import { BadgesSection } from "@/components/screens/BadgesSection"
 
 export function ProfileScreen() {
   const {
@@ -221,6 +222,11 @@ export function ProfileScreen() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Badges and Achievements section */}
+      <div className="pt-2">
+        <BadgesSection />
       </div>
     </div>
   )
