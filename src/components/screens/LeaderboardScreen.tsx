@@ -10,14 +10,39 @@ import {
   IconTrophy,
   IconAward,
   IconUsers,
+  IconCheck,
+  IconTarget,
 } from "@tabler/icons-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MOCK_STUDENTS, type StudentResult } from "@/data/mockData"
 import { BadgesSection } from "@/components/screens/BadgesSection"
 import { useUser } from "@/context/UserContext"
+
+export interface LeaderboardStudentItem {
+  id: string
+  name: string
+  code: string
+  grade: string
+  group: "experimental" | "control"
+  correctAnswersCount: number
+  practiceCorrectCount: number
+  testsCorrectCount: number
+  totalAttempts: number
+  accuracyPercentage: number
+  streakDays: number
+}
+
+// Fallback demo students ordered strictly by correct answers count
+const DEMO_LEADERBOARD: LeaderboardStudentItem[] = [
+  { id: "1", name: "Андрій Коваленко", code: "SQ-101", grade: "11-А", group: "experimental", correctAnswersCount: 48, practiceCorrectCount: 39, testsCorrectCount: 9, totalAttempts: 52, accuracyPercentage: 92, streakDays: 5 },
+  { id: "2", name: "Марія Мельник", code: "SQ-102", grade: "11-Б", group: "experimental", correctAnswersCount: 42, practiceCorrectCount: 34, testsCorrectCount: 8, totalAttempts: 48, accuracyPercentage: 88, streakDays: 4 },
+  { id: "3", name: "Олександр Шевченко", code: "SQ-103", grade: "11-А", group: "control", correctAnswersCount: 36, practiceCorrectCount: 28, testsCorrectCount: 8, totalAttempts: 42, accuracyPercentage: 86, streakDays: 3 },
+  { id: "4", name: "Дарина Бондаренко", code: "SQ-104", grade: "11-В", group: "experimental", correctAnswersCount: 31, practiceCorrectCount: 24, testsCorrectCount: 7, totalAttempts: 38, accuracyPercentage: 82, streakDays: 2 },
+  { id: "5", name: "Максим Ткаченко", code: "SQ-105", grade: "11-Б", group: "control", correctAnswersCount: 26, practiceCorrectCount: 20, testsCorrectCount: 6, totalAttempts: 34, accuracyPercentage: 76, streakDays: 2 },
+  { id: "6", name: "Софія Кравченко", code: "SQ-106", grade: "11-А", group: "experimental", correctAnswersCount: 22, practiceCorrectCount: 16, testsCorrectCount: 6, totalAttempts: 30, accuracyPercentage: 73, streakDays: 1 },
+]
 
 interface LeaderboardScreenProps {
   currentUserCode?: string
@@ -32,14 +57,14 @@ export function LeaderboardScreen({
   const [mainView, setMainView] = React.useState<"leaderboard" | "badges">("leaderboard")
   const [activeTab, setActiveTab] = React.useState("all")
   const [searchQuery, setSearchQuery] = React.useState("")
-  const [students, setStudents] = React.useState<StudentResult[]>(MOCK_STUDENTS)
+  const [students, setStudents] = React.useState<LeaderboardStudentItem[]>(DEMO_LEADERBOARD)
 
-  // Fetch real students from API
+  // Fetch real students leaderboard ranked by correct answers count
   React.useEffect(() => {
     let isMounted = true
-    async function fetchStudents() {
+    async function fetchLeaderboard() {
       try {
-        const res = await fetch("/api/admin/students")
+        const res = await fetch("/api/leaderboard")
         const json = await res.json()
         if (isMounted && json.ok && Array.isArray(json.students) && json.students.length > 0) {
           setStudents(json.students)
@@ -48,7 +73,7 @@ export function LeaderboardScreen({
         // use fallback mock
       }
     }
-    fetchStudents()
+    fetchLeaderboard()
     return () => {
       isMounted = false
     }
@@ -70,12 +95,8 @@ export function LeaderboardScreen({
       )
     }
 
-    // Sort descending by postTestScore or delta or xp
-    return list.sort((a, b) => {
-      const aVal = a.postTestScore ?? a.xp
-      const bVal = b.postTestScore ?? b.xp
-      return bVal - aVal
-    })
+    // Sort strictly descending by total correct answers count
+    return list.sort((a, b) => b.correctAnswersCount - a.correctAnswersCount)
   }, [students, activeTab, searchQuery])
 
   const top1 = filteredStudents[0]
@@ -90,15 +111,15 @@ export function LeaderboardScreen({
           <div className="flex items-center gap-2 mb-1">
             <Badge variant="subtle" className="text-xs font-mono py-0.5 gap-1.5">
               <IconTrophy className="size-3.5 text-primary" />
-              <span>Результати дослідження</span>
+              <span>Таблиця лідерів</span>
             </Badge>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {mainView === "leaderboard" ? "Рейтинг учасників" : "Колекція бейджів"}
+            {mainView === "leaderboard" ? "Рейтинг за правильними відповідями" : "Колекція бейджів"}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             {mainView === "leaderboard"
-              ? "Таблиця результативності проходження курсу «Українська революція 1917–1921 рр.»"
+              ? "Учасники ранжуються за загальною кількістю правильно розв'язаних завдань без розкриття оцінок інших"
               : "Перелік усіх відкритих та закритих бейджів з інструкціями для їх отримання"}
           </p>
         </div>
@@ -137,7 +158,7 @@ export function LeaderboardScreen({
       {/* VIEW 1: BADGES COLLECTION */}
       {mainView === "badges" && <BadgesSection />}
 
-      {/* VIEW 2: LEADERBOARD */}
+      {/* VIEW 2: LEADERBOARD BY CORRECT ANSWERS COUNT */}
       {mainView === "leaderboard" && (
         <div className="space-y-4 sm:space-y-6">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -180,13 +201,15 @@ export function LeaderboardScreen({
                     <p className="text-xs sm:text-sm font-semibold text-foreground truncate">
                       {top2.name.split(" ")[0]}
                     </p>
-                    <div className="flex items-center justify-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs font-bold text-foreground">
-                      <span>{top2.postTestScore ? `${top2.postTestScore}%` : `${top2.xp} XP`}</span>
+                    <div className="flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold text-foreground">
+                      <IconCheck className="size-3.5 text-emerald-600 stroke-[3]" />
+                      <span>{top2.correctAnswersCount}</span>
+                      <span className="text-[10px] font-normal text-muted-foreground">відповідей</span>
                     </div>
-                    {top2.delta !== null && (
-                      <Badge variant="secondary" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
-                        +{top2.delta}% Δ
-                      </Badge>
+                    {top2.streakDays > 0 && (
+                      <span className="text-[10px] text-amber-500 font-mono block">
+                        🔥 {top2.streakDays} дн.
+                      </span>
                     )}
                   </div>
                 </div>
@@ -208,13 +231,15 @@ export function LeaderboardScreen({
                     <p className="text-xs sm:text-base font-bold text-foreground truncate">
                       {top1.name.split(" ")[0]}
                     </p>
-                    <div className="flex items-center justify-center gap-0.5 sm:gap-1 text-xs sm:text-sm font-extrabold text-amber-600 dark:text-amber-400">
-                      <span>{top1.postTestScore ? `${top1.postTestScore}%` : `${top1.xp} XP`}</span>
+                    <div className="flex items-center justify-center gap-1 text-xs sm:text-base font-extrabold text-amber-600 dark:text-amber-400">
+                      <IconCheck className="size-4 text-amber-500 stroke-[3]" />
+                      <span>{top1.correctAnswersCount}</span>
+                      <span className="text-[10px] font-normal text-muted-foreground">відповідей</span>
                     </div>
-                    {top1.delta !== null && (
-                      <Badge variant="warning" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
-                        +{top1.delta}% Δ
-                      </Badge>
+                    {top1.streakDays > 0 && (
+                      <span className="text-[10px] text-amber-500 font-mono block font-bold">
+                        🔥 {top1.streakDays} дн. стрік
+                      </span>
                     )}
                   </div>
                 </div>
@@ -233,13 +258,15 @@ export function LeaderboardScreen({
                     <p className="text-xs sm:text-sm font-semibold text-foreground truncate">
                       {top3.name.split(" ")[0]}
                     </p>
-                    <div className="flex items-center justify-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs font-bold text-foreground">
-                      <span>{top3.postTestScore ? `${top3.postTestScore}%` : `${top3.xp} XP`}</span>
+                    <div className="flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold text-foreground">
+                      <IconCheck className="size-3.5 text-emerald-600 stroke-[3]" />
+                      <span>{top3.correctAnswersCount}</span>
+                      <span className="text-[10px] font-normal text-muted-foreground">відповідей</span>
                     </div>
-                    {top3.delta !== null && (
-                      <Badge variant="secondary" className="text-[8px] sm:text-[9px] py-0 px-1 sm:px-1.5 mt-0.5">
-                        +{top3.delta}% Δ
-                      </Badge>
+                    {top3.streakDays > 0 && (
+                      <span className="text-[10px] text-amber-500 font-mono block">
+                        🔥 {top3.streakDays} дн.
+                      </span>
                     )}
                   </div>
                 </div>
@@ -300,29 +327,31 @@ export function LeaderboardScreen({
                           <span>{student.grade}</span>
                           <span>•</span>
                           <span className="font-mono">{student.code}</span>
-                          <span className="hidden sm:inline">•</span>
-                          <span className="hidden sm:inline">Статус: {student.status}</span>
+                          {student.streakDays > 0 && (
+                            <>
+                              <span>•</span>
+                              <span className="text-amber-600 dark:text-amber-400 font-mono">
+                                🔥 {student.streakDays} дн. стрік
+                              </span>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
 
-                    {/* Right: Scores & Delta */}
-                    <div className="flex items-center gap-2.5 sm:gap-6 shrink-0 text-right">
+                    {/* Right: ONLY Total Correct Answers Count */}
+                    <div className="flex items-center gap-2.5 sm:gap-4 shrink-0 text-right">
                       <div className="text-right">
-                        <span className="text-xs font-bold text-foreground block">
-                          {student.postTestScore !== null ? `${student.postTestScore}%` : "—"}
-                        </span>
-                        <span className="text-[9px] text-muted-foreground">Post-test</span>
-                      </div>
-
-                      {student.delta !== null && (
-                        <div className="text-right min-w-[50px]">
-                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block">
-                            +{student.delta}%
+                        <div className="flex items-center justify-end gap-1.5">
+                          <span className="size-2 rounded-full bg-emerald-500 shrink-0" />
+                          <span className="text-sm sm:text-base font-extrabold text-foreground font-mono">
+                            {student.correctAnswersCount}
                           </span>
-                          <span className="text-[9px] text-muted-foreground">Δ приріст</span>
                         </div>
-                      )}
+                        <span className="text-[10px] text-muted-foreground block">
+                          правильних відповідей
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )
