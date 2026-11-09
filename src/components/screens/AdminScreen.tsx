@@ -92,31 +92,76 @@ export function AdminScreen() {
         "Клас",
         "Дослідницька група",
         "Вхідний тест (Pre-test %)",
+        "Час Pre-test (хв)",
         "Вихідний тест (Post-test %)",
+        "Час Post-test (хв)",
         "Приріст знань (Delta %)",
-        "XP (тільки для експ.)",
-        "Стрік (днів)",
+        "Опрацював конспект (теорія)",
+        "Розв'язано завдань із бази",
+        "XP (гейміфікація)",
+        "Поточний стрік (днів)",
+        "Рекордний стрік (днів)",
+        "Загалом активних днів",
         "Статус проходження",
+        "Опитування: Задоволеність форматом (1-5)",
+        "Опитування: Засвоєння матеріалу (1-5)",
+        "Опитування: Мотивація / Зрозумілість (1-5)",
+        "Опитування: Чи порадить однокласникам (1-5)",
+        "Опитування: Що сподобалося найбільше",
+        "Опитування: Що було найскладнішим",
+        "Опитування: Пропозиції та побажання",
         "Остання активність",
       ]
 
-      const rows = filteredData.map((s) => [
-        s.code,
-        `"${s.name.replace(/"/g, '""')}"`,
-        s.grade,
-        s.group === "experimental" ? "Експериментальна (гейміфікація)" : "Контрольна (без гейміфікації)",
-        s.preTestScore !== null ? s.preTestScore : "—",
-        s.postTestScore !== null ? s.postTestScore : "—",
-        s.delta !== null ? `+${s.delta}%` : "—",
-        s.xp,
-        s.streakDays,
-        s.status,
-        `"${s.lastActive}"`,
-      ])
+      const escapeCSV = (str?: string | number | null) => {
+        if (str === null || str === undefined) return '""'
+        const clean = String(str).replace(/"/g, '""')
+        return `"${clean}"`
+      }
+
+      const rows = filteredData.map((s) => {
+        const preDurationMin = s.preDurationMs
+          ? (s.preDurationMs / 60000).toFixed(1)
+          : "—"
+        const postDurationMin = s.postDurationMs
+          ? (s.postDurationMs / 60000).toFixed(1)
+          : "—"
+
+        return [
+          escapeCSV(s.code),
+          escapeCSV(s.name),
+          escapeCSV(s.grade),
+          escapeCSV(
+            s.group === "experimental"
+              ? "Експериментальна (гейміфікація)"
+              : "Контрольна (без гейміфікації)"
+          ),
+          s.preTestScore !== null ? s.preTestScore : "—",
+          preDurationMin,
+          s.postTestScore !== null ? s.postTestScore : "—",
+          postDurationMin,
+          s.delta !== null ? (s.delta >= 0 ? `+${s.delta}%` : `${s.delta}%`) : "—",
+          s.conspectusRead ? "Так" : "Ні",
+          s.practiceCount ?? 0,
+          s.xp ?? 0,
+          s.streakDays ?? 0,
+          s.bestStreak ?? 0,
+          s.totalActiveDays ?? 0,
+          escapeCSV(s.status),
+          s.survey ? s.survey.satisfaction : "—",
+          s.survey ? s.survey.materialMastery : "—",
+          s.survey ? (s.survey.engagement ?? "—") : "—",
+          s.survey ? s.survey.recommend : "—",
+          escapeCSV(s.survey?.likedMost || "—"),
+          escapeCSV(s.survey?.difficultyFeedback || "—"),
+          escapeCSV(s.survey?.suggestions || "—"),
+          escapeCSV(s.lastActive),
+        ]
+      })
 
       const csvContent =
         "\uFEFF" + // BOM for Excel UTF-8 recognition
-        [headers.join(","), ...rows.map((e) => e.join(","))].join("\r\n")
+        [headers.map((h) => `"${h}"`).join(";"), ...rows.map((e) => e.join(";"))].join("\r\n")
 
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
       const url = URL.createObjectURL(blob)
@@ -124,13 +169,13 @@ export function AdminScreen() {
       link.setAttribute("href", url)
       link.setAttribute(
         "download",
-        `MAN_Research_Results_${new Date().toISOString().slice(0, 10)}.csv`
+        `MAN_Research_Full_Analytics_${new Date().toISOString().slice(0, 10)}.csv`
       )
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
 
-      setExportNotice("Дані успішно експортовано в CSV")
+      setExportNotice("Розширені наукові дані та результати опитування успішно експортовано в CSV (Excel)")
       setTimeout(() => setExportNotice(null), 4000)
     } finally {
       setIsExporting(false)
@@ -279,6 +324,7 @@ export function AdminScreen() {
               <TableHead className="text-center">Pre-test</TableHead>
               <TableHead className="text-center">Post-test</TableHead>
               <TableHead className="text-center">Приріст (Δ)</TableHead>
+              <TableHead className="text-center">Опитування</TableHead>
               <TableHead className="text-center">Статус</TableHead>
               <TableHead className="text-right">Активність</TableHead>
             </TableRow>
@@ -286,7 +332,7 @@ export function AdminScreen() {
           <TableBody>
             {filteredData.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-8 text-muted-foreground text-xs">
+                <TableCell colSpan={10} className="text-center py-8 text-muted-foreground text-xs">
                   За вашим запитом не знайдено жодного запису
                 </TableCell>
               </TableRow>
@@ -324,10 +370,23 @@ export function AdminScreen() {
                   <TableCell className="text-center font-mono text-xs font-bold">
                     {row.delta !== null ? (
                       <span className="text-emerald-600 dark:text-emerald-400">
-                        +{row.delta}%
+                        {row.delta >= 0 ? `+${row.delta}%` : `${row.delta}%`}
                       </span>
                     ) : (
                       <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {row.survey ? (
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 cursor-help"
+                        title={`Задоволеність: ${row.survey.satisfaction}/5 | Засвоєння: ${row.survey.materialMastery}/5 | Рекомендація: ${row.survey.recommend}/5${row.survey.likedMost ? " | Сподобалось: " + row.survey.likedMost : ""}`}
+                      >
+                        ✓ {row.survey.satisfaction}/5 ★
+                      </Badge>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">—</span>
                     )}
                   </TableCell>
                   <TableCell className="text-center">

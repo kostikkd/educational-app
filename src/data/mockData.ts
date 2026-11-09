@@ -36,8 +36,24 @@ export interface StudentResult {
   delta: number | null
   xp: number
   streakDays: number
+  bestStreak?: number
+  totalActiveDays?: number
+  conspectusRead?: boolean
+  practiceCount?: number
+  preDurationMs?: number | null
+  postDurationMs?: number | null
   status: "Не розпочато" | "Вхідний тест" | "Навчання" | "Вихідний тест" | "Завершено"
   lastActive: string
+  survey?: {
+    satisfaction: number
+    materialMastery: number
+    engagement?: number
+    recommend: number
+    likedMost?: string
+    difficultyFeedback?: string
+    suggestions?: string
+    createdAt?: string
+  } | null
 }
 
 // Навчальний курс

@@ -19,34 +19,48 @@ export async function GET() {
         COALESCE(s.grade, u.grade, '11-А') as grade,
         COALESCE(s."totalPoints", 0) as xp,
         COALESCE(s."currentStreak", 0) as streak_days,
+        COALESCE(s."bestStreak", 0) as best_streak,
+        COALESCE(s."totalActiveDays", 0) as total_active_days,
+        s."conspectusRead" as conspectus_read,
+        COALESCE(p_cnt.practice_count, 0) as practice_count,
         u."createdAt" as created_at,
         tr_pre.score as pre_score,
         tr_pre."maxScore" as pre_max_score,
+        tr_pre."durationMs" as pre_duration_ms,
         tr_post.score as post_score,
         tr_post."maxScore" as post_max_score,
+        tr_post."durationMs" as post_duration_ms,
         sf.satisfaction as survey_satisfaction,
         sf."materialMastery" as survey_mastery,
+        sf.engagement as survey_engagement,
         sf.recommend as survey_recommend,
         sf."likedMost" as survey_liked,
-        sf.suggestions as survey_suggestions
+        sf."difficultyFeedback" as survey_difficulty,
+        sf.suggestions as survey_suggestions,
+        sf."createdAt" as survey_created_at
       FROM "user" u
       LEFT JOIN "Student" s ON s."userId" = u.id OR s.id = u.id
       LEFT JOIN LATERAL (
-        SELECT score, "maxScore"
+        SELECT COUNT(DISTINCT "questionId") as practice_count
+        FROM "QuizAttempt"
+        WHERE "studentId" = COALESCE(s.id, u.id)
+      ) p_cnt ON true
+      LEFT JOIN LATERAL (
+        SELECT score, "maxScore", "durationMs"
         FROM "TestResult"
         WHERE "studentId" = COALESCE(s.id, u.id) AND type = 'PRE_TEST'
         ORDER BY "completedAt" DESC
         LIMIT 1
       ) tr_pre ON true
       LEFT JOIN LATERAL (
-        SELECT score, "maxScore"
+        SELECT score, "maxScore", "durationMs"
         FROM "TestResult"
         WHERE "studentId" = COALESCE(s.id, u.id) AND type = 'POST_TEST'
         ORDER BY "completedAt" DESC
         LIMIT 1
       ) tr_post ON true
       LEFT JOIN LATERAL (
-        SELECT satisfaction, "materialMastery", recommend, "likedMost", suggestions
+        SELECT satisfaction, "materialMastery", engagement, recommend, "likedMost", "difficultyFeedback", suggestions, "createdAt"
         FROM "SurveyFeedback"
         WHERE "studentId" = COALESCE(s.id, u.id)
         ORDER BY "createdAt" DESC
@@ -94,13 +108,22 @@ export async function GET() {
         delta,
         xp: row.xp || 0,
         streakDays: row.streak_days || 0,
+        bestStreak: row.best_streak || 0,
+        totalActiveDays: row.total_active_days || 0,
+        conspectusRead: Boolean(row.conspectus_read),
+        practiceCount: Number(row.practice_count || 0),
+        preDurationMs: row.pre_duration_ms || null,
+        postDurationMs: row.post_duration_ms || null,
         status,
         survey: row.survey_satisfaction !== null ? {
           satisfaction: row.survey_satisfaction,
           materialMastery: row.survey_mastery,
+          engagement: row.survey_engagement,
           recommend: row.survey_recommend,
           likedMost: row.survey_liked,
+          difficultyFeedback: row.survey_difficulty,
           suggestions: row.survey_suggestions,
+          createdAt: row.survey_created_at,
         } : null,
         lastActive: createdDate.toLocaleDateString("uk-UA", {
           day: "2-digit",
