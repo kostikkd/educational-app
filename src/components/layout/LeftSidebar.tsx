@@ -68,7 +68,7 @@ export function LeftSidebar() {
   ]
 
   return (
-    <aside className="hidden md:flex sticky top-14 h-[calc(100vh-3.5rem)] w-64 shrink-0 flex-col justify-between border-r border-border/80 bg-background/90 p-4 transition-colors select-none">
+    <aside className="hidden md:flex h-full w-64 shrink-0 flex-col justify-between border-r border-border/80 bg-background/90 p-4 transition-colors select-none overflow-y-auto">
       {/* Navigation Groups */}
       <div className="space-y-6">
         <div>

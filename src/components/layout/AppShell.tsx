@@ -35,12 +35,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-foreground/10 font-sans transition-colors overflow-x-hidden">
+    <div className="h-screen flex flex-col bg-background text-foreground selection:bg-foreground/10 font-sans transition-colors overflow-hidden">
       {/* Top Navigation Header */}
       <TopHeader />
 
       {/* Main Container: Sidebar + Page Canvas */}
-      <div className="flex-1 flex w-full">
+      <div className="flex-1 flex min-h-0 w-full overflow-hidden">
         {/* Desktop Sidebar */}
         {isUserLoggedIn && <LeftSidebar />}
 
