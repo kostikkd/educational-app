@@ -116,8 +116,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       currentStreak: number
       bestStreak: number
     }) => {
-      if (params.group !== "experimental") return
-
+      // Modal notification for unlocked badges
       const evaluated = evaluateStudentBadges({
         group: params.group,
         hasPreTest: params.hasPreTest,

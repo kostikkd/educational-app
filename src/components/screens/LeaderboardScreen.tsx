@@ -34,13 +34,11 @@ export interface LeaderboardStudentItem {
   streakDays: number
 }
 
-// Fallback demo students ordered strictly by correct answers count
+// Fallback demo students (only experimental group participates in leaderboard)
 const DEMO_LEADERBOARD: LeaderboardStudentItem[] = [
   { id: "1", name: "Андрій Коваленко", code: "SQ-101", grade: "11-А", group: "experimental", correctAnswersCount: 48, practiceCorrectCount: 39, testsCorrectCount: 9, totalAttempts: 52, accuracyPercentage: 92, streakDays: 5 },
   { id: "2", name: "Марія Мельник", code: "SQ-102", grade: "11-Б", group: "experimental", correctAnswersCount: 42, practiceCorrectCount: 34, testsCorrectCount: 8, totalAttempts: 48, accuracyPercentage: 88, streakDays: 4 },
-  { id: "3", name: "Олександр Шевченко", code: "SQ-103", grade: "11-А", group: "control", correctAnswersCount: 36, practiceCorrectCount: 28, testsCorrectCount: 8, totalAttempts: 42, accuracyPercentage: 86, streakDays: 3 },
   { id: "4", name: "Дарина Бондаренко", code: "SQ-104", grade: "11-В", group: "experimental", correctAnswersCount: 31, practiceCorrectCount: 24, testsCorrectCount: 7, totalAttempts: 38, accuracyPercentage: 82, streakDays: 2 },
-  { id: "5", name: "Максим Ткаченко", code: "SQ-105", grade: "11-Б", group: "control", correctAnswersCount: 26, practiceCorrectCount: 20, testsCorrectCount: 6, totalAttempts: 34, accuracyPercentage: 76, streakDays: 2 },
   { id: "6", name: "Софія Кравченко", code: "SQ-106", grade: "11-А", group: "experimental", correctAnswersCount: 22, practiceCorrectCount: 16, testsCorrectCount: 6, totalAttempts: 30, accuracyPercentage: 73, streakDays: 1 },
 ]
 
@@ -53,9 +51,19 @@ export function LeaderboardScreen({
 }: LeaderboardScreenProps) {
   const { userCode: ctxUserCode, userGroup } = useUser()
   const currentUserCode = propUserCode || ctxUserCode || "SQ-101"
+  const isControlGroup = userGroup === "control"
 
-  const [mainView, setMainView] = React.useState<"leaderboard" | "badges">("leaderboard")
-  const [activeTab, setActiveTab] = React.useState("all")
+  // Control group only sees their achievements/badges
+  const [mainView, setMainView] = React.useState<"leaderboard" | "badges">(
+    isControlGroup ? "badges" : "leaderboard"
+  )
+
+  React.useEffect(() => {
+    if (isControlGroup) {
+      setMainView("badges")
+    }
+  }, [isControlGroup])
+
   const [searchQuery, setSearchQuery] = React.useState("")
   const [students, setStudents] = React.useState<LeaderboardStudentItem[]>(DEMO_LEADERBOARD)
 
@@ -67,7 +75,8 @@ export function LeaderboardScreen({
         const res = await fetch("/api/leaderboard")
         const json = await res.json()
         if (isMounted && json.ok && Array.isArray(json.students) && json.students.length > 0) {
-          setStudents(json.students)
+          // Filter out control group participants just in case
+          setStudents(json.students.filter((s: LeaderboardStudentItem) => s.group === "experimental"))
         }
       } catch {
         // use fallback mock
@@ -80,13 +89,7 @@ export function LeaderboardScreen({
   }, [])
 
   const filteredStudents = React.useMemo(() => {
-    let list = [...students]
-
-    if (activeTab === "experimental") {
-      list = list.filter((s) => s.group === "experimental")
-    } else if (activeTab === "control") {
-      list = list.filter((s) => s.group === "control")
-    }
+    let list = students.filter((s) => s.group === "experimental")
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
@@ -97,7 +100,7 @@ export function LeaderboardScreen({
 
     // Sort strictly descending by total correct answers count
     return list.sort((a, b) => b.correctAnswersCount - a.correctAnswersCount)
-  }, [students, activeTab, searchQuery])
+  }, [students, searchQuery])
 
   const top1 = filteredStudents[0]
   const top2 = filteredStudents[1]
@@ -105,61 +108,76 @@ export function LeaderboardScreen({
 
   return (
     <div className="flex flex-1 flex-col max-w-5xl w-full mx-auto p-3.5 sm:p-6 md:p-8 space-y-5 sm:space-y-6 animate-in fade-in duration-200">
-      {/* Top Main View Switcher: Рейтинг vs Досягнення (Бейджі) */}
+      {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Badge variant="subtle" className="text-xs font-mono py-0.5 gap-1.5">
-              <IconTrophy className="size-3.5 text-primary" />
-              <span>Таблиця лідерів</span>
+              {isControlGroup || mainView === "badges" ? (
+                <>
+                  <IconAward className="size-3.5 text-primary" />
+                  <span>Досягнення</span>
+                </>
+              ) : (
+                <>
+                  <IconTrophy className="size-3.5 text-primary" />
+                  <span>Таблиця лідерів</span>
+                </>
+              )}
             </Badge>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {mainView === "leaderboard" ? "Рейтинг за правильними відповідями" : "Колекція бейджів"}
+            {isControlGroup || mainView === "badges"
+              ? "Колекція бейджів та досягнення"
+              : "Рейтинг за правильними відповідями"}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            {mainView === "leaderboard"
-              ? "Учасники ранжуються за загальною кількістю правильно розв'язаних завдань без розкриття оцінок інших"
+            {isControlGroup
+              ? "Перелік усіх відкритих та закритих бейджів з інструкціями для їх отримання"
+              : mainView === "leaderboard"
+              ? "Учасники експериментальної групи ранжуються за загальною кількістю правильних відповідей"
               : "Перелік усіх відкритих та закритих бейджів з інструкціями для їх отримання"}
           </p>
         </div>
 
-        {/* View Switcher Pills */}
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/80 border border-border text-xs self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setMainView("leaderboard")}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
-              mainView === "leaderboard"
-                ? "bg-card text-foreground shadow-2xs font-bold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <IconUsers className="size-4 text-primary" />
-            <span>Рейтинг</span>
-          </button>
+        {/* View Switcher Pills: only shown if not in control group */}
+        {!isControlGroup && (
+          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/80 border border-border text-xs self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setMainView("leaderboard")}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
+                mainView === "leaderboard"
+                  ? "bg-card text-foreground shadow-2xs font-bold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <IconUsers className="size-4 text-primary" />
+              <span>Рейтинг</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setMainView("badges")}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
-              mainView === "badges"
-                ? "bg-card text-foreground shadow-2xs font-bold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <IconAward className="size-4 text-primary" />
-            <span>Досягнення (Бейджі)</span>
-            <span className="text-[10px] font-mono px-1 rounded bg-primary/10 text-primary">8</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setMainView("badges")}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
+                mainView === "badges"
+                  ? "bg-card text-foreground shadow-2xs font-bold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <IconAward className="size-4 text-primary" />
+              <span>Досягнення (Бейджі)</span>
+              <span className="text-[10px] font-mono px-1 rounded bg-primary/10 text-primary">8</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* VIEW 1: BADGES COLLECTION */}
-      {mainView === "badges" && <BadgesSection />}
+      {(isControlGroup || mainView === "badges") && <BadgesSection />}
 
-      {/* VIEW 2: LEADERBOARD BY CORRECT ANSWERS COUNT */}
-      {mainView === "leaderboard" && (
+      {/* VIEW 2: LEADERBOARD BY CORRECT ANSWERS COUNT (Experimental Only) */}
+      {!isControlGroup && mainView === "leaderboard" && (
         <div className="space-y-4 sm:space-y-6">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             {/* Search Bar */}
@@ -171,17 +189,6 @@ export function LeaderboardScreen({
                 placeholder="Пошук учня за іменем або кодом..."
                 className="pl-10 h-10 text-xs sm:text-sm rounded-xl"
               />
-            </div>
-
-            {/* Filter by group */}
-            <div className="w-full sm:w-auto">
-              <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="w-full sm:w-auto">
-                  <TabsTrigger value="all">Усі групи</TabsTrigger>
-                  <TabsTrigger value="experimental">Експ. група</TabsTrigger>
-                  <TabsTrigger value="control">Контр. група</TabsTrigger>
-                </TabsList>
-              </Tabs>
             </div>
           </div>
 
@@ -196,7 +203,7 @@ export function LeaderboardScreen({
                   </div>
                   <div className="w-full rounded-xl border border-border bg-card p-2 sm:p-4 text-center space-y-0.5 sm:space-y-1 shadow-2xs">
                     <span className="text-[9px] sm:text-[10px] text-muted-foreground block truncate">
-                      {top2.grade} · {top2.group === "experimental" ? "Експ." : "Контр."}
+                      {top2.grade}
                     </span>
                     <p className="text-xs sm:text-sm font-semibold text-foreground truncate">
                       {top2.name.split(" ")[0]}
@@ -226,7 +233,7 @@ export function LeaderboardScreen({
                   </div>
                   <div className="w-full rounded-xl border-2 border-amber-500/30 bg-card p-2.5 sm:p-5 text-center space-y-0.5 sm:space-y-1 shadow-2xs">
                     <span className="text-[9px] sm:text-[10px] text-muted-foreground block truncate">
-                      {top1.grade} · {top1.group === "experimental" ? "Експ." : "Контр."}
+                      {top1.grade}
                     </span>
                     <p className="text-xs sm:text-base font-bold text-foreground truncate">
                       {top1.name.split(" ")[0]}
@@ -253,7 +260,7 @@ export function LeaderboardScreen({
                   </div>
                   <div className="w-full rounded-xl border border-border bg-card p-2 sm:p-4 text-center space-y-0.5 sm:space-y-1 shadow-2xs">
                     <span className="text-[9px] sm:text-[10px] text-muted-foreground block truncate">
-                      {top3.grade} · {top3.group === "experimental" ? "Експ." : "Контр."}
+                      {top3.grade}
                     </span>
                     <p className="text-xs sm:text-sm font-semibold text-foreground truncate">
                       {top3.name.split(" ")[0]}
@@ -311,12 +318,6 @@ export function LeaderboardScreen({
                           }`}>
                             {student.name}
                           </p>
-                          <Badge
-                            variant={student.group === "experimental" ? "default" : "secondary"}
-                            className="text-[9px] py-0 px-1.5 h-4"
-                          >
-                            {student.group === "experimental" ? "Експ." : "Контр."}
-                          </Badge>
                           {isCurrentUser && (
                             <Badge variant="subtle" className="text-[9px] py-0 px-1.5 h-4 font-mono">
                               Ви

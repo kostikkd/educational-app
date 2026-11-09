@@ -55,7 +55,8 @@ export async function GET() {
         JOIN "TestAnswer" ans ON ans."testResultId" = tr.id
         WHERE tr."studentId" = COALESCE(s.id, u.id)
       ) ta ON true
-      WHERE u.role = 'student' OR u.role IS NULL
+      WHERE (u.role = 'student' OR u.role IS NULL)
+        AND LOWER(COALESCE(s."group", u."group", 'experimental')) = 'experimental'
       ORDER BY (COALESCE(qa.practice_correct, 0) + COALESCE(ta.tests_correct, 0)) DESC, s."createdAt" ASC;
     `;
 

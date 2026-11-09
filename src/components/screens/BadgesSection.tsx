@@ -29,6 +29,8 @@ export function BadgesSection() {
 
   const isExperimental = userGroup === "experimental"
 
+  const isControl = userGroup === "control"
+
   const evaluated = React.useMemo(() => {
     return evaluateStudentBadges({
       group: userGroup,
@@ -60,10 +62,10 @@ export function BadgesSection() {
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="bg-background text-primary border-primary/30 text-xs gap-1.5 py-0.5">
                 <IconAward className="size-3.5" />
-                <span>Ігрові досягнення</span>
+                <span>Особисті досягнення</span>
               </Badge>
               <Badge variant="secondary" className="text-xs">
-                {isExperimental ? "Експериментальна група" : "Контрольна група"}
+                {isExperimental ? "Експериментальна група" : "Звичайна (контрольна) група"}
               </Badge>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
@@ -71,31 +73,29 @@ export function BadgesSection() {
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
               {isExperimental
-                ? "Виконуйте завдання, підтримуйте стрік та завершуйте тести, щоб розблокувати всі 8 унікальних бейджів дослідження."
-                : "Відповідно до наукового протоколу, система гейміфікованих бейджів доступна для учасників експериментальної групи. Контрольна група навчається в нейтральному академічному форматі."}
+                ? "Виконуйте завдання, підтримуйте щоденний стрік та завершуйте тести, щоб здобувати нагороди та змагатися у рейтингу."
+                : "Ваші індивідуальні досягнення та бейджі за проходження навчальних матеріалів, вирішення завдань та тестів."}
             </p>
           </div>
 
-          {isExperimental && (
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-card border border-border flex items-center gap-4 shrink-0 shadow-2xs">
-              <div className="size-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                <IconAward className="size-6 stroke-[2.2]" />
-              </div>
-              <div>
-                <span className="text-[10px] text-muted-foreground uppercase font-bold block">Розблоковано</span>
-                <span className="text-xl font-extrabold text-foreground font-mono">
-                  {evaluated.unlockedCount} / {evaluated.totalCount}
-                </span>
-              </div>
+          <div className="p-3.5 sm:p-4 rounded-2xl bg-card border border-border flex items-center gap-4 shrink-0 shadow-2xs">
+            <div className="size-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+              <IconAward className="size-6 stroke-[2.2]" />
             </div>
-          )}
+            <div>
+              <span className="text-[10px] text-muted-foreground uppercase font-bold block">Розблоковано</span>
+              <span className="text-xl font-extrabold text-foreground font-mono">
+                {evaluated.unlockedCount} / {evaluated.totalCount}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Badges Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {evaluated.badges.map((b) => {
-          const isUnlocked = b.isUnlocked && isExperimental
+          const isUnlocked = b.isUnlocked
 
           return (
             <Card
@@ -172,23 +172,21 @@ export function BadgesSection() {
                     {b.howToEarn}
                   </p>
 
-                  {/* Progress indicator for experimental */}
-                  {isExperimental && (
-                    <div className="pt-1.5 space-y-1">
-                      <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono">
-                        <span>{b.progressText}</span>
-                        <span>{b.progressPercent}%</span>
-                      </div>
-                      <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
-                        <div
-                          className={`h-full transition-all duration-300 ${
-                            isUnlocked ? "bg-emerald-500" : "bg-primary/50"
-                          }`}
-                          style={{ width: `${b.progressPercent}%` }}
-                        />
-                      </div>
+                  {/* Progress indicator */}
+                  <div className="pt-1.5 space-y-1">
+                    <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono">
+                      <span>{b.progressText}</span>
+                      <span>{b.progressPercent}%</span>
                     </div>
-                  )}
+                    <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          isUnlocked ? "bg-emerald-500" : "bg-primary/50"
+                        }`}
+                        style={{ width: `${b.progressPercent}%` }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>

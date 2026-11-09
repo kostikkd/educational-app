@@ -20,7 +20,7 @@ export interface EvaluatedBadge extends BadgeDefinition {
 
 /**
  * Evaluates which badges are earned by a student based on their progress.
- * NOTE: According to research methodology, badges are only available for the experimental group.
+ * Badges can be earned by both experimental and control groups or viewed in their achievements.
  */
 export function evaluateStudentBadges(
   progress: StudentProgressForBadges
@@ -31,21 +31,6 @@ export function evaluateStudentBadges(
   totalCount: number;
 } {
   const isExp = (progress.group || "").toLowerCase() === "experimental";
-
-  if (!isExp) {
-    // Control group does not receive gamification badges
-    return {
-      isEligible: false,
-      badges: BADGES_CATALOG.map((b) => ({
-        ...b,
-        isUnlocked: false,
-        progressText: "Тільки для експериментальної групи",
-        progressPercent: 0,
-      })),
-      unlockedCount: 0,
-      totalCount: BADGES_CATALOG.length,
-    };
-  }
 
   const effectiveStreak = Math.max(progress.currentStreak || 0, progress.bestStreak || 0);
   const practiceCount = progress.practiceCount || 0;

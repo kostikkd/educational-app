@@ -8,6 +8,7 @@ import {
   IconCheckbox,
   IconUser,
   IconTrophy,
+  IconAward,
   IconLayoutDashboard,
   IconLogout,
 } from "@tabler/icons-react"
@@ -51,8 +52,8 @@ export function LeftSidebar() {
     },
     {
       href: "/leaderboard",
-      label: "Рейтинг",
-      icon: IconTrophy,
+      label: userGroup === "control" ? "Досягнення" : "Рейтинг",
+      icon: userGroup === "control" ? IconAward : IconTrophy,
     },
     ...(isTeacher
       ? [
