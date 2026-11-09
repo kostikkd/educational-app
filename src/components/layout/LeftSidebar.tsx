@@ -51,7 +51,7 @@ export function LeftSidebar() {
     },
     {
       href: "/leaderboard",
-      label: "Результати",
+      label: "Рейтинг",
       icon: IconTrophy,
     },
     ...(isTeacher
