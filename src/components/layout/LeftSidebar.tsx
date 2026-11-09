@@ -50,11 +50,15 @@ export function LeftSidebar() {
       icon: IconCheckbox,
       badge: !hasPreTest ? "Pre-test" : undefined,
     },
-    {
-      href: "/leaderboard",
-      label: userGroup === "control" ? "Досягнення" : "Рейтинг",
-      icon: userGroup === "control" ? IconAward : IconTrophy,
-    },
+    ...(isGamified
+      ? [
+          {
+            href: "/leaderboard",
+            label: "Рейтинг",
+            icon: IconTrophy,
+          },
+        ]
+      : []),
     ...(isTeacher
       ? [
           {

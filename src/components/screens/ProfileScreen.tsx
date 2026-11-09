@@ -224,10 +224,12 @@ export function ProfileScreen() {
         </div>
       </div>
 
-      {/* Badges and Achievements section */}
-      <div className="pt-2">
-        <BadgesSection />
-      </div>
+      {/* Badges and Achievements section (Experimental only) */}
+      {isExperimental && (
+        <div className="pt-2">
+          <BadgesSection />
+        </div>
+      )}
     </div>
   )
 }

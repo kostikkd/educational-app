@@ -20,7 +20,7 @@ export interface EvaluatedBadge extends BadgeDefinition {
 
 /**
  * Evaluates which badges are earned by a student based on their progress.
- * Badges can be earned by both experimental and control groups or viewed in their achievements.
+ * NOTE: Badges are strictly for the experimental group only.
  */
 export function evaluateStudentBadges(
   progress: StudentProgressForBadges
@@ -31,6 +31,15 @@ export function evaluateStudentBadges(
   totalCount: number;
 } {
   const isExp = (progress.group || "").toLowerCase() === "experimental";
+
+  if (!isExp) {
+    return {
+      isEligible: false,
+      badges: [],
+      unlockedCount: 0,
+      totalCount: 0,
+    };
+  }
 
   const effectiveStreak = Math.max(progress.currentStreak || 0, progress.bestStreak || 0);
   const practiceCount = progress.practiceCount || 0;

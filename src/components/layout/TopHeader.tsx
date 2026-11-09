@@ -45,7 +45,7 @@ export function TopHeader() {
     { href: "/profile", label: "Кабінет" },
     { href: "/courses", label: "Курси" },
     { href: "/study", label: "Навчання" },
-    { href: "/leaderboard", label: userGroup === "control" ? "Досягнення" : "Рейтинг" },
+    ...(isGamified ? [{ href: "/leaderboard", label: "Рейтинг" }] : []),
     { href: "/admin", label: "Панель викладача", teacherOnly: true },
   ]
 

@@ -29,7 +29,9 @@ export function BadgesSection() {
 
   const isExperimental = userGroup === "experimental"
 
-  const isControl = userGroup === "control"
+  if (!isExperimental) {
+    return null
+  }
 
   const evaluated = React.useMemo(() => {
     return evaluateStudentBadges({
