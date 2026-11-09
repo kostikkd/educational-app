@@ -62,6 +62,44 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        before: async (user) => {
+          try {
+            // Balanced group distribution: calculate current student counts in each group
+            // and assign the group that currently has fewer participants
+            const countRes = await pool.query(`
+              SELECT 
+                COUNT(*) FILTER (WHERE UPPER("group") = 'EXPERIMENTAL') as exp_count,
+                COUNT(*) FILTER (WHERE UPPER("group") = 'CONTROL') as ctrl_count
+              FROM "Student";
+            `);
+            const expCount = parseInt(countRes.rows[0]?.exp_count || "0", 10);
+            const ctrlCount = parseInt(countRes.rows[0]?.ctrl_count || "0", 10);
+
+            // If control has fewer or equal students, assign control, else experimental
+            // (or if experimental has fewer, assign experimental)
+            let balancedGroup = "experimental";
+            if (ctrlCount < expCount) {
+              balancedGroup = "control";
+            } else if (expCount < ctrlCount) {
+              balancedGroup = "experimental";
+            } else {
+              // Exactly equal count: default to experimental (or alternate)
+              balancedGroup = "experimental";
+            }
+
+            return {
+              data: {
+                ...user,
+                group: balancedGroup,
+              },
+            };
+          } catch (err) {
+            console.error("Error determining balanced group in user.create.before:", err);
+            return {
+              data: user,
+            };
+          }
+        },
         after: async (user) => {
           try {
             const u = user as unknown as {

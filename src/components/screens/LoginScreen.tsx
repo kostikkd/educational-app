@@ -154,14 +154,14 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
             <IconBook className="size-3.5" />
-            <span>Підготовка до НМТ 2026</span>
+            <span>Науковий проєкт • Дослідження гейміфікації</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Вхід до акаунта
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto">
-            Увійдіть для продовження підготовки та збереження вашого прогресу
+            Увійдіть для продовження навчання та фіксації вашого поступу
           </p>
         </div>
 

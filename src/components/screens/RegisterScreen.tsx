@@ -63,19 +63,32 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
 
     setRegError(null)
 
-    // Balanced automatic A/B group allocation (Experimental vs Control)
+    setIsRegistering(true)
+
+    // Dynamic group allocation: query server for current group balance
     let autoGroup: UserGroup = "experimental"
     try {
-      const storedLastGroup = localStorage.getItem("gamelearning_last_assigned_group")
-      autoGroup = storedLastGroup === "experimental" ? "control" : "experimental"
-      localStorage.setItem("gamelearning_last_assigned_group", autoGroup)
+      const res = await fetch("/api/auth/get-next-group")
+      const json = await res.json()
+      if (json.ok && json.nextGroup) {
+        autoGroup = json.nextGroup
+      }
     } catch {
-      autoGroup = Math.random() < 0.5 ? "experimental" : "control"
+      // Fallback: alternate based on localStorage if offline
+      try {
+        const storedLastGroup = localStorage.getItem("gamelearning_last_assigned_group")
+        autoGroup = storedLastGroup === "experimental" ? "control" : "experimental"
+      } catch {
+        autoGroup = "experimental"
+      }
     }
+
+    try {
+      localStorage.setItem("gamelearning_last_assigned_group", autoGroup)
+    } catch {}
 
     const studentCode = `SQ-${Math.floor(100 + Math.random() * 900)}`
 
-    setIsRegistering(true)
     try {
       const { data, error } = await signUp.email({
         email: trimmedEmail,
@@ -93,12 +106,16 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
         return
       }
 
+      // Check the actual group returned by Better Auth (databaseHooks user.create.before)
+      const finalUser = data?.user as unknown as { id?: string; group?: UserGroup }
+      const finalGroup: UserGroup = finalUser?.group || autoGroup
+
       handleLogin({
-        id: data?.user?.id || `usr-${Date.now().toString().slice(-4)}`,
+        id: finalUser?.id || `usr-${Date.now().toString().slice(-4)}`,
         name: trimmedName,
         code: studentCode,
         grade: regGrade,
-        group: autoGroup,
+        group: finalGroup,
         role: "student",
         hasPreTest: false,
         preTestScore: null,
@@ -133,14 +150,14 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
             <IconBook className="size-3.5" />
-            <span>Підготовка до НМТ 2026</span>
+            <span>Науковий проєкт • Дослідження гейміфікації</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Реєстрація учня
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto">
-            Створіть свій профіль для проходження курсу підготовки до НМТ
+            Створіть свій профіль для проходження навчального курсу та участі в дослідженні
           </p>
         </div>
 
