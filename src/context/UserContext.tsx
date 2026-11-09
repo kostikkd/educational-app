@@ -4,6 +4,9 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import type { UserGroup, StudyStage } from "@/data/mockData"
 import type { AuthUserData } from "@/types/user"
+import type { BadgeDefinition } from "@/data/badges"
+import { BADGES_CATALOG } from "@/data/badges"
+import { evaluateStudentBadges } from "@/lib/badgeService"
 import { authClient, useSession } from "@/lib/auth-client"
 import { setCookie, getCookie, removeCookie } from "@/lib/cookies"
 
@@ -38,6 +41,8 @@ interface UserContextType {
   streakCompletedToday: boolean
   isDarkMode: boolean
   toastMessage: string | null
+  unlockedBadgeModal: BadgeDefinition | null
+  closeBadgeModal: () => void
 
   login: (userData: AuthUserData) => void
   logout: () => void
@@ -92,6 +97,79 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const streakGoal = 5
   const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
   const [toastMessage, setToastMessage] = React.useState<string | null>(null)
+  const [unlockedBadgeModal, setUnlockedBadgeModal] = React.useState<BadgeDefinition | null>(null)
+  const knownBadgesRef = React.useRef<Set<string>>(new Set())
+
+  const closeBadgeModal = React.useCallback(() => {
+    setUnlockedBadgeModal(null)
+  }, [])
+
+  // Check for newly earned badges and trigger celebratory modal
+  const checkNewBadges = React.useCallback(
+    (params: {
+      group: UserGroup
+      hasPreTest: boolean
+      preTestScore?: number | null
+      hasPostTest: boolean
+      postTestScore?: number | null
+      practiceCount: number
+      currentStreak: number
+      bestStreak: number
+    }) => {
+      if (params.group !== "experimental") return
+
+      const evaluated = evaluateStudentBadges({
+        group: params.group,
+        hasPreTest: params.hasPreTest,
+        preTestScore: params.preTestScore,
+        hasPostTest: params.hasPostTest,
+        postTestScore: params.postTestScore,
+        practiceCount: params.practiceCount,
+        currentStreak: params.currentStreak,
+        bestStreak: params.bestStreak,
+      })
+
+      // Load already seen badge IDs from localStorage
+      let seenBadgeIds = new Set<string>()
+      try {
+        const stored = localStorage.getItem("gamelearning_seen_badges")
+        if (stored) {
+          seenBadgeIds = new Set(JSON.parse(stored))
+        }
+      } catch {}
+
+      // If knownBadgesRef has items, union them
+      for (const id of knownBadgesRef.current) {
+        seenBadgeIds.add(id)
+      }
+
+      // First run: if empty in fresh storage, seed with currently unlocked badges so we don't spam on login
+      if (seenBadgeIds.size === 0 && knownBadgesRef.current.size === 0) {
+        const currentUnlockedIds = evaluated.badges.filter((b) => b.isUnlocked).map((b) => b.id)
+        for (const id of currentUnlockedIds) {
+          seenBadgeIds.add(id)
+          knownBadgesRef.current.add(id)
+        }
+        try {
+          localStorage.setItem("gamelearning_seen_badges", JSON.stringify(Array.from(seenBadgeIds)))
+        } catch {}
+        return
+      }
+
+      // Check for newly unlocked badge
+      const newlyEarned = evaluated.badges.find((b) => b.isUnlocked && !seenBadgeIds.has(b.id))
+      if (newlyEarned) {
+        seenBadgeIds.add(newlyEarned.id)
+        knownBadgesRef.current.add(newlyEarned.id)
+        try {
+          localStorage.setItem("gamelearning_seen_badges", JSON.stringify(Array.from(seenBadgeIds)))
+        } catch {}
+
+        setUnlockedBadgeModal(newlyEarned)
+      }
+    },
+    []
+  )
 
   const showToast = React.useCallback((msg: string) => {
     setToastMessage(msg)
@@ -174,6 +252,18 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         } else if (s.hasPreTest) {
           setCurrentStageState("study")
         }
+
+        // Check if any badge was unlocked
+        checkNewBadges({
+          group: s.group || "experimental",
+          hasPreTest: Boolean(s.hasPreTest),
+          preTestScore: s.preTestScore,
+          hasPostTest: Boolean(s.hasPostTest),
+          postTestScore: s.postTestScore,
+          practiceCount: s.practiceCount || 0,
+          currentStreak: s.currentStreak || 0,
+          bestStreak: s.bestStreak || 0,
+        })
       }
     } catch {
       // offline or network hiccup
@@ -450,6 +540,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         streakCompletedToday,
         isDarkMode,
         toastMessage,
+        unlockedBadgeModal,
+        closeBadgeModal,
         login,
         logout,
         toggleTheme,

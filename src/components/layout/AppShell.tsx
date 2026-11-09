@@ -6,11 +6,12 @@ import { TopHeader } from "./TopHeader"
 import { LeftSidebar } from "./LeftSidebar"
 import { BottomNav } from "./BottomNav"
 import { useUser } from "@/context/UserContext"
+import { BadgeUnlockModal } from "@/components/ui/BadgeUnlockModal"
 import { IconCheck } from "@tabler/icons-react"
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const { isAuthenticated, toastMessage } = useUser()
+  const { isAuthenticated, toastMessage, unlockedBadgeModal, closeBadgeModal } = useUser()
   const isLandingPage = pathname === "/"
   const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/logout"
   const knownValidPaths = [
@@ -56,6 +57,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Bottom Bar */}
       {isUserLoggedIn && <BottomNav />}
+
+      {/* Global Badge Unlock Celebration Modal */}
+      <BadgeUnlockModal
+        badge={unlockedBadgeModal}
+        onClose={closeBadgeModal}
+      />
 
       {/* Global Toast Notification */}
       {toastMessage && (
