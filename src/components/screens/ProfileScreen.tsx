@@ -166,62 +166,64 @@ export function ProfileScreen() {
           </div>
         </div>
 
-        {/* Streak & Daily Activity Grid */}
-        <div className="pt-2 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <IconFlame className="size-4 text-amber-500 fill-amber-500" />
-              <span>Щоденна активність та стріки</span>
-            </span>
-            <span className="text-xs font-mono text-muted-foreground">
-              Ціль дня: 5 завдань
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-1">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">Поточний стрік</span>
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-extrabold text-amber-500 font-mono">{userStreak}</span>
-                <span className="text-xs text-muted-foreground font-medium">днів</span>
-              </div>
-              <span className="text-[10px] text-muted-foreground block">
-                {streakCompletedToday ? "✓ Виконано сьогодні" : "Очікує виконання"}
+        {/* Streak & Daily Activity Grid (Experimental only) */}
+        {isExperimental && (
+          <div className="pt-2 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <IconFlame className="size-4 text-amber-500 fill-amber-500" />
+                <span>Щоденна активність та стріки</span>
+              </span>
+              <span className="text-xs font-mono text-muted-foreground">
+                Ціль дня: 5 завдань
               </span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-1">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">Рекордний стрік</span>
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-extrabold text-foreground font-mono">{bestStreak}</span>
-                <span className="text-xs text-muted-foreground font-medium">днів</span>
-              </div>
-              <span className="text-[10px] text-muted-foreground block">Кращий результат</span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-1">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">Днів на сайті</span>
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-extrabold text-foreground font-mono">{totalActiveDays}</span>
-                <span className="text-xs text-muted-foreground font-medium">активних</span>
-              </div>
-              <span className="text-[10px] text-muted-foreground block">Унікальні дні</span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-1">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">Сьогодні виконано</span>
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-extrabold text-foreground font-mono">
-                  {todayQuestionsCount} / {streakGoal}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-1">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground block">Поточний стрік</span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-xl font-extrabold text-amber-500 font-mono">{userStreak}</span>
+                  <span className="text-xs text-muted-foreground font-medium">днів</span>
+                </div>
+                <span className="text-[10px] text-muted-foreground block">
+                  {streakCompletedToday ? "✓ Виконано сьогодні" : "Очікує виконання"}
                 </span>
-                <span className="text-xs text-muted-foreground font-medium">завдань</span>
               </div>
-              <span className="text-[10px] text-muted-foreground block">
-                {streakCompletedToday ? "Стрік зараховано! 🎉" : `Залишилось: ${Math.max(0, streakGoal - todayQuestionsCount)}`}
-              </span>
+
+              <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-1">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground block">Рекордний стрік</span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-xl font-extrabold text-foreground font-mono">{bestStreak}</span>
+                  <span className="text-xs text-muted-foreground font-medium">днів</span>
+                </div>
+                <span className="text-[10px] text-muted-foreground block">Кращий результат</span>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-1">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground block">Днів на сайті</span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-xl font-extrabold text-foreground font-mono">{totalActiveDays}</span>
+                  <span className="text-xs text-muted-foreground font-medium">активних</span>
+                </div>
+                <span className="text-[10px] text-muted-foreground block">Унікальні дні</span>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-1">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground block">Сьогодні виконано</span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-xl font-extrabold text-foreground font-mono">
+                    {todayQuestionsCount} / {streakGoal}
+                  </span>
+                  <span className="text-xs text-muted-foreground font-medium">завдань</span>
+                </div>
+                <span className="text-[10px] text-muted-foreground block">
+                  {streakCompletedToday ? "Стрік зараховано! 🎉" : `Залишилось: ${Math.max(0, streakGoal - todayQuestionsCount)}`}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Badges and Achievements section (Experimental only) */}

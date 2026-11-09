@@ -243,7 +243,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         if (s.streakCompletedToday !== undefined) {
           setStreakCompletedToday(Boolean(s.streakCompletedToday))
         }
-        if (s.streakReset) {
+        if (s.streakReset && (s.group || "experimental") === "experimental") {
           showToast("Стрік скинуто до 0 через пропущений день. Зробіть 5 завдань сьогодні, щоб розпочати новий стрік!")
         }
         if (s.hasPostTest) {
