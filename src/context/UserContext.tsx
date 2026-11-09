@@ -21,7 +21,13 @@ interface UserContextType {
   currentStage: StudyStage
   hasPreTest: boolean
   preTestScore: number | null
+  hasPostTest: boolean
   postTestScore: number | null
+  delta: number | null
+  conspectusRead: boolean
+  isPostTestUnlocked: boolean
+  practiceCount: number
+  practiceRequired: number
   userXP: number
   userStreak: number
   bestStreak: number
@@ -46,6 +52,7 @@ interface UserContextType {
     todayQuestionsCount?: number
     streakCompletedToday?: boolean
   }) => void
+  confirmConspectusRead: () => Promise<{ ok: boolean; isPostTestUnlocked?: boolean; message?: string }>
   showToast: (msg: string) => void
   refreshStatus: () => Promise<void>
 }
@@ -67,7 +74,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [currentStage, setCurrentStageState] = React.useState<StudyStage>("courses")
   const [hasPreTest, setHasPreTest] = React.useState<boolean>(false)
   const [preTestScore, setPreTestScore] = React.useState<number | null>(null)
+  const [hasPostTest, setHasPostTest] = React.useState<boolean>(false)
   const [postTestScore, setPostTestScore] = React.useState<number | null>(null)
+  const [delta, setDelta] = React.useState<number | null>(null)
+  const [conspectusRead, setConspectusRead] = React.useState<boolean>(false)
+  const [isPostTestUnlocked, setIsPostTestUnlocked] = React.useState<boolean>(false)
+  const [practiceCount, setPracticeCount] = React.useState<number>(0)
+  const practiceRequired = 15
   const [userXP, setUserXP] = React.useState<number>(0)
   const [userStreak, setUserStreak] = React.useState<number>(0)
   const [bestStreak, setBestStreak] = React.useState<number>(0)
@@ -109,6 +122,22 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         if (s.preTestScore !== null && s.preTestScore !== undefined) {
           setPreTestScore(s.preTestScore)
         }
+        setHasPostTest(Boolean(s.hasPostTest))
+        if (s.postTestScore !== null && s.postTestScore !== undefined) {
+          setPostTestScore(s.postTestScore)
+        }
+        if (s.delta !== null && s.delta !== undefined) {
+          setDelta(s.delta)
+        }
+        if (s.conspectusRead !== undefined) {
+          setConspectusRead(Boolean(s.conspectusRead))
+        }
+        if (s.isPostTestUnlocked !== undefined) {
+          setIsPostTestUnlocked(Boolean(s.isPostTestUnlocked))
+        }
+        if (s.practiceCount !== undefined) {
+          setPracticeCount(s.practiceCount)
+        }
         if (s.totalPoints) {
           setUserXP(s.totalPoints)
         }
@@ -133,7 +162,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         if (s.streakReset) {
           showToast("Стрік скинуто до 0 через пропущений день. Зробіть 5 завдань сьогодні, щоб розпочати новий стрік!")
         }
-        if (!s.hasPreTest && s.role !== "admin") {
+        if (s.hasPostTest) {
+          setCurrentStageState("completed")
+        } else if (!s.hasPreTest && s.role !== "admin") {
           setCurrentStageState("pre_test")
         } else if (s.hasPreTest) {
           setCurrentStageState("study")
@@ -279,6 +310,36 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     [router, showToast, refreshStatus]
   )
 
+  const confirmConspectusRead = React.useCallback(async () => {
+    try {
+      const res = await fetch("/api/student/conspectus-read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      })
+      const json = await res.json()
+      if (json.ok) {
+        setConspectusRead(true)
+        if (json.practiceCount !== undefined) {
+          setPracticeCount(json.practiceCount)
+        }
+        if (json.isPostTestUnlocked) {
+          setIsPostTestUnlocked(true)
+          showToast("🎉 Чудово! Вихідний тест розблоковано! Ви можете перейти до його складання.")
+        } else {
+          showToast("✓ Опрацювання конспекту підтверджено!")
+        }
+        await refreshStatus()
+        return json
+      } else {
+        showToast(json.error || "Не вдалося зберегти статус")
+        return { ok: false, message: json.error }
+      }
+    } catch {
+      showToast("Помилка зв'язку із сервером")
+      return { ok: false, message: "Network error" }
+    }
+  }, [refreshStatus, showToast])
+
   const logout = React.useCallback(async () => {
     try {
       await authClient.signOut()
@@ -293,7 +354,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     setRole("student")
     setHasPreTest(false)
     setPreTestScore(null)
+    setHasPostTest(false)
     setPostTestScore(null)
+    setDelta(null)
+    setConspectusRead(false)
+    setIsPostTestUnlocked(false)
+    setPracticeCount(0)
     showToast("Ви вийшли з акаунта")
     router.push("/login")
   }, [router, showToast])
@@ -330,11 +396,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const handlePostTestComplete = React.useCallback(
     (scorePercentage: number) => {
       setPostTestScore(scorePercentage)
+      setHasPostTest(true)
       setCurrentStageState("completed")
-      showToast("Вихідний тест завершено! Курс успішно пройдено.")
-      router.push("/profile")
+      showToast("🎉 Вихідний тест успішно завершено! Результати збережено в базі даних.")
+      refreshStatus()
+      router.push("/courses")
     },
-    [router, showToast]
+    [router, showToast, refreshStatus]
   )
 
   const earnXP = React.useCallback(
@@ -360,7 +428,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         currentStage,
         hasPreTest,
         preTestScore,
+        hasPostTest,
         postTestScore,
+        delta,
+        conspectusRead,
+        isPostTestUnlocked,
+        practiceCount,
+        practiceRequired,
         userXP,
         userStreak,
         bestStreak,
@@ -377,6 +451,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         handlePreTestComplete,
         handleStudyComplete,
         handlePostTestComplete,
+        confirmConspectusRead,
         earnXP,
         updateStreakState,
         showToast,

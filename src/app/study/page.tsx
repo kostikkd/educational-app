@@ -21,17 +21,29 @@ import {
 function StudyContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { isAuthenticated, isLoadingAuth, hasPreTest, preTestScore, userGroup } = useUser()
+  const {
+    isAuthenticated,
+    isLoadingAuth,
+    hasPreTest,
+    preTestScore,
+    userGroup,
+    isPostTestUnlocked,
+    hasPostTest,
+  } = useUser()
   const isExperimental = userGroup === "experimental"
 
   // Active tab when pre-test is passed: "conspectus" | "tests" | "post_test"
-  const initialTab = searchParams.get("tab") === "tests" ? "tests" : "conspectus"
+  const tabQuery = searchParams.get("tab")
+  const initialTab =
+    tabQuery === "tests" ? "tests" : tabQuery === "post_test" ? "post_test" : "conspectus"
   const [activeTab, setActiveTab] = React.useState<"conspectus" | "tests" | "post_test">(initialTab)
 
   React.useEffect(() => {
     const tabParam = searchParams.get("tab")
     if (tabParam === "tests") {
       setActiveTab("tests")
+    } else if (tabParam === "post_test") {
+      setActiveTab("post_test")
     } else if (tabParam === "conspectus") {
       setActiveTab("conspectus")
     }
@@ -141,18 +153,29 @@ function StudyContent() {
             )}
           </button>
 
-          {/* Tab 3: Post-test (Explicitly locked) */}
+          {/* Tab 3: Post-test */}
           <button
             type="button"
             onClick={() => setActiveTab("post_test")}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-medium transition-all ${
               activeTab === "post_test"
                 ? "bg-card text-foreground shadow-2xs font-bold"
-                : "text-muted-foreground hover:text-foreground opacity-80"
+                : isPostTestUnlocked
+                  ? "text-primary hover:text-primary/90 font-semibold"
+                  : "text-muted-foreground hover:text-foreground opacity-80"
             }`}
           >
-            <IconLock className="size-3.5" />
+            {hasPostTest ? (
+              <IconCheck className="size-3.5 text-emerald-600 stroke-[3]" />
+            ) : isPostTestUnlocked ? (
+              <IconSparkles className="size-3.5 text-primary" />
+            ) : (
+              <IconLock className="size-3.5" />
+            )}
             <span>Post-test</span>
+            {isPostTestUnlocked && !hasPostTest && (
+              <span className="size-2 rounded-full bg-primary animate-pulse" />
+            )}
           </button>
         </div>
       </div>

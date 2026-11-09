@@ -22,12 +22,29 @@ import { useUser } from "@/context/UserContext"
 
 export function CoursesScreen() {
   const router = useRouter()
-  const { hasPreTest, preTestScore, userGroup, setCurrentStage } = useUser()
+  const {
+    hasPreTest,
+    preTestScore,
+    hasPostTest,
+    postTestScore,
+    delta,
+    conspectusRead,
+    isPostTestUnlocked,
+    practiceCount,
+    practiceRequired,
+    userGroup,
+    setCurrentStage,
+  } = useUser()
   const isExperimental = userGroup === "experimental"
 
   const handleStartPreTest = () => {
     setCurrentStage("pre_test")
     router.push("/study")
+  }
+
+  const handleStartPostTest = () => {
+    setCurrentStage("post_test")
+    router.push("/study?tab=post_test")
   }
 
   const handleOpenConspectus = () => {
@@ -171,15 +188,26 @@ export function CoursesScreen() {
 
           {/* STAGE 2: CONSPECTUS (Unlocked after Pre-test) */}
           <Card className={`border transition-all ${
-            hasPreTest ? "border-border bg-card shadow-xs" : "border-border/60 bg-muted/40 opacity-75"
+            hasPreTest
+              ? conspectusRead
+                ? "border-emerald-500/40 bg-emerald-500/5 shadow-xs"
+                : "border-primary/40 bg-primary/5 shadow-xs"
+              : "border-border/60 bg-muted/40 opacity-75"
           }`}>
             <CardHeader className="p-5 pb-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold text-muted-foreground">Етап 2</span>
                 {hasPreTest ? (
-                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[11px]">
-                    Відкрито
-                  </Badge>
+                  conspectusRead ? (
+                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 gap-1 text-[11px]">
+                      <IconCheck className="size-3" />
+                      <span>Опрацьовано</span>
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[11px]">
+                      Очікує вивчення
+                    </Badge>
+                  )
                 ) : (
                   <Badge variant="outline" className="text-muted-foreground border-border text-[11px] gap-1">
                     <IconLock className="size-3" />
@@ -200,11 +228,13 @@ export function CoursesScreen() {
                 {hasPreTest ? (
                   <Button
                     onClick={handleOpenConspectus}
-                    variant="outline"
-                    className="w-full text-xs font-semibold gap-1.5 hover:bg-muted"
+                    variant={conspectusRead ? "outline" : "default"}
+                    className={`w-full text-xs font-semibold gap-1.5 ${
+                      conspectusRead ? "hover:bg-muted" : "shadow-xs"
+                    }`}
                   >
-                    <IconFileText className="size-3.5 text-primary" />
-                    <span>Читати конспект</span>
+                    <IconFileText className="size-3.5" />
+                    <span>{conspectusRead ? "Переглянути конспект ще раз" : "Читати та підтвердити конспект"}</span>
                   </Button>
                 ) : (
                   <Button disabled className="w-full text-xs">
@@ -217,15 +247,26 @@ export function CoursesScreen() {
 
           {/* STAGE 3: TEST PRACTICE BANK (Experimental only & after Pre-test) */}
           <Card className={`border transition-all ${
-            hasPreTest && isExperimental ? "border-border bg-card shadow-xs" : "border-border/60 bg-muted/40 opacity-75"
+            hasPreTest && isExperimental
+              ? practiceCount >= practiceRequired
+                ? "border-emerald-500/40 bg-emerald-500/5 shadow-xs"
+                : "border-border bg-card shadow-xs"
+              : "border-border/60 bg-muted/40 opacity-75"
           }`}>
             <CardHeader className="p-5 pb-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold text-muted-foreground">Етап 3</span>
                 {hasPreTest && isExperimental ? (
-                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[11px]">
-                    Відкрито (60 завдань)
-                  </Badge>
+                  practiceCount >= practiceRequired ? (
+                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 gap-1 text-[11px]">
+                      <IconCheck className="size-3" />
+                      <span>Норму виконано ({practiceCount}/{practiceRequired})</span>
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[11px]">
+                      Прогрес: {practiceCount}/{practiceRequired}
+                    </Badge>
+                  )
                 ) : !hasPreTest ? (
                   <Badge variant="outline" className="text-muted-foreground border-border text-[11px] gap-1">
                     <IconLock className="size-3" />
@@ -244,8 +285,8 @@ export function CoursesScreen() {
             <CardContent className="p-5 pt-0 space-y-4 text-xs sm:text-sm text-muted-foreground">
               <p>
                 {isExperimental
-                  ? "Інтерактивний тренінг із 60 завдань: тести 1 із 4, відповідності, послідовності, першоджерела та портрети діячів."
-                  : "Контрольна група готується за теоретичним конспектом."}
+                  ? `Інтерактивний тренінг із 60 завдань. Для допуску до Post-test необхідно розв'язати щонайменше ${practiceRequired} завдань.`
+                  : "Контрольна група готується виключно за теоретичним конспектом згідно з методикою дослідження."}
               </p>
 
               <div>
@@ -255,7 +296,7 @@ export function CoursesScreen() {
                     className="w-full text-xs font-semibold gap-1.5 shadow-xs"
                   >
                     <IconSparkles className="size-3.5" />
-                    <span>Тренуватися у базі тестів</span>
+                    <span>{practiceCount >= practiceRequired ? "Продовжити тренування" : `Тренуватися (${practiceCount}/${practiceRequired})`}</span>
                   </Button>
                 ) : !hasPreTest ? (
                   <Button disabled className="w-full text-xs">
@@ -274,30 +315,116 @@ export function CoursesScreen() {
             </CardContent>
           </Card>
 
-          {/* STAGE 4: POST-TEST (Explicitly locked for now) */}
-          <Card className="border border-border/60 bg-muted/40 opacity-75">
+          {/* STAGE 4: POST-TEST */}
+          <Card className={`border transition-all ${
+            hasPostTest
+              ? "border-emerald-500/50 bg-emerald-500/5 shadow-xs"
+              : isPostTestUnlocked
+                ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary/20"
+                : "border-border/60 bg-muted/40 opacity-75"
+          }`}>
             <CardHeader className="p-5 pb-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold text-muted-foreground">Етап 4</span>
-                <Badge variant="outline" className="text-muted-foreground border-border text-[11px] gap-1">
-                  <IconLock className="size-3" />
-                  <span>Поки що недоступний</span>
-                </Badge>
+                {hasPostTest ? (
+                  <Badge className="bg-emerald-600 text-white gap-1 text-[11px]">
+                    <IconCheck className="size-3 stroke-[3]" />
+                    <span>Складено ({postTestScore}%)</span>
+                  </Badge>
+                ) : isPostTestUnlocked ? (
+                  <Badge className="bg-primary text-primary-foreground text-[11px] animate-pulse">
+                    Доступ відкрито!
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-muted-foreground border-border text-[11px] gap-1">
+                    <IconLock className="size-3" />
+                    <span>Заблоковано</span>
+                  </Badge>
+                )}
               </div>
               <CardTitle className="text-base font-bold text-foreground">
                 Підсумкове тестування (Post-test)
               </CardTitle>
             </CardHeader>
             <CardContent className="p-5 pt-0 space-y-4 text-xs sm:text-sm text-muted-foreground">
-              <p>
-                Фінальний вихідний контрольний тест. Буде активовано викладачем-дослідником після завершення періоду вивчення матеріалу.
-              </p>
+              {hasPostTest ? (
+                <div className="space-y-2">
+                  <p>
+                    Вихідний тест успішно складено! Дані зафіксовано для наукового порівняння.
+                  </p>
+                  <div className="p-3 rounded-xl bg-card border border-border flex items-center justify-between">
+                    <div>
+                      <span className="text-xs text-muted-foreground block">Приріст знань (Δ):</span>
+                      <span className={`text-base font-extrabold ${
+                        (delta ?? 0) >= 0 ? "text-emerald-600" : "text-amber-600"
+                      }`}>
+                        {(delta ?? 0) >= 0 ? `+${delta}%` : `${delta}%`}
+                      </span>
+                    </div>
+                    <div className="text-right text-xs text-muted-foreground">
+                      <span>Pre: {preTestScore}% → Post: {postTestScore}%</span>
+                    </div>
+                  </div>
+                </div>
+              ) : isPostTestUnlocked ? (
+                <div className="space-y-2">
+                  <p className="text-foreground font-medium">
+                    🎉 Усі умови виконано! Ви можете пройти фінальний вихідний тест для оцінки приросту знань.
+                  </p>
+                  <div className="text-xs space-y-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                    <div>✓ Конспект опрацьовано</div>
+                    {isExperimental && (
+                      <div>✓ Розв&apos;язано завдань: {practiceCount}/{practiceRequired}</div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <p>
+                    {isExperimental
+                      ? "Для відкриття Post-test необхідно підтвердити опрацювання конспекту та виконати мінімум 15 тренувальних тестів:"
+                      : "Для відкриття Post-test необхідно опрацювати конспект та підтвердити це кнопкою в кінці:"}
+                  </p>
+                  <div className="text-xs space-y-1 font-medium">
+                    <div className={conspectusRead ? "text-emerald-600" : "text-muted-foreground"}>
+                      {conspectusRead ? "✓" : "○"} Опрацювати конспект
+                    </div>
+                    {isExperimental && (
+                      <div className={practiceCount >= practiceRequired ? "text-emerald-600" : "text-muted-foreground"}>
+                        {practiceCount >= practiceRequired ? "✓" : "○"} Розв&apos;язати 15 завдань ({practiceCount}/{practiceRequired})
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div>
-                <Button disabled className="w-full text-xs font-medium cursor-not-allowed">
-                  <IconLock className="size-3.5 mr-1" />
-                  <span>Недоступно на цьому етапі</span>
-                </Button>
+                {hasPostTest ? (
+                  <Button
+                    onClick={handleStartPostTest}
+                    variant="outline"
+                    className="w-full text-xs font-semibold border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
+                  >
+                    Переглянути питання Post-test
+                  </Button>
+                ) : isPostTestUnlocked ? (
+                  <Button
+                    onClick={handleStartPostTest}
+                    className="w-full text-xs font-semibold gap-1.5 shadow-md bg-primary hover:bg-primary/90"
+                  >
+                    <span>Розпочати вихідний тест (Post-test)</span>
+                    <IconArrowRight className="size-3.5" />
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={!conspectusRead ? handleOpenConspectus : handleOpenPractice}
+                    variant="outline"
+                    className="w-full text-xs text-muted-foreground"
+                  >
+                    <IconLock className="size-3.5 mr-1" />
+                    <span>{!conspectusRead ? "Перейти до опрацювання конспекту" : `Розв'язати тести (${practiceCount}/${practiceRequired})`}</span>
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>

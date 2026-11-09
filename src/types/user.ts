@@ -9,6 +9,13 @@ export interface AuthUserData {
   role: "student" | "admin"
   hasPreTest?: boolean
   preTestScore?: number | null
+  hasPostTest?: boolean
+  postTestScore?: number | null
+  delta?: number | null
+  conspectusRead?: boolean
+  isPostTestUnlocked?: boolean
+  practiceCount?: number
+  practiceRequired?: number
   currentStreak?: number
   bestStreak?: number
   totalActiveDays?: number

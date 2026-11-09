@@ -43,6 +43,8 @@ model Student {
   lastStreakDate      DateTime? // дата останнього зарахованого стріку (>= 5 завдань)
   todayQuestionsCount Int       @default(0) // кількість завдань за поточний день
   todayQuestionsDate  DateTime? // календарна дата сьогоднішнього прогресу
+  conspectusRead      Boolean   @default(false) // чи підтвердив учень опрацювання конспекту
+  isPostTestUnlocked  Boolean   @default(false) // доступ до вихідного тесту (Post-test)
 
   // Зв'язки
   attempts    QuizAttempt[]

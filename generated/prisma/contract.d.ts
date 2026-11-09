@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'726c8912b1cb536dae30bc0d3f2f6920c4cf4436d7df6f656abc021279fa9448'>;
+  StorageHashBase<'adb9e64397e8461132587b95fabbba0a3c3e5a0a16c383ed2239030ee6a77d94'>;
 export type ExecutionHash =
   ExecutionHashBase<'f5551c84d5f7d72ca4ecb97cccdc1be6850ab0ec1cdbfec0a1fe92cd67a09e66'>;
 export type ProfileHash =
@@ -329,11 +329,13 @@ export type FieldOutputTypes = {
     readonly Student: {
       readonly bestStreak: CodecTypes['pg/int4@1']['output'];
       readonly code: CodecTypes['pg/text@1']['output'];
+      readonly conspectusRead: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly currentStreak: CodecTypes['pg/int4@1']['output'];
       readonly grade: CodecTypes['pg/text@1']['output'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isPostTestUnlocked: CodecTypes['pg/bool@1']['output'];
       readonly lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly level: CodecTypes['pg/int4@1']['output'];
@@ -470,11 +472,13 @@ export type FieldInputTypes = {
     readonly Student: {
       readonly bestStreak: CodecTypes['pg/int4@1']['input'];
       readonly code: CodecTypes['pg/text@1']['input'];
+      readonly conspectusRead: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly currentStreak: CodecTypes['pg/int4@1']['input'];
       readonly grade: CodecTypes['pg/text@1']['input'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isPostTestUnlocked: CodecTypes['pg/bool@1']['input'];
       readonly lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly level: CodecTypes['pg/int4@1']['input'];
@@ -611,11 +615,13 @@ export type StorageColumnTypes = {
     readonly Student: {
       readonly bestStreak: CodecTypes['pg/int4@1']['output'];
       readonly code: CodecTypes['pg/text@1']['output'];
+      readonly conspectusRead: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly currentStreak: CodecTypes['pg/int4@1']['output'];
       readonly grade: CodecTypes['pg/text@1']['output'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isPostTestUnlocked: CodecTypes['pg/bool@1']['output'];
       readonly lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly level: CodecTypes['pg/int4@1']['output'];
@@ -752,11 +758,13 @@ export type StorageColumnInputTypes = {
     readonly Student: {
       readonly bestStreak: CodecTypes['pg/int4@1']['input'];
       readonly code: CodecTypes['pg/text@1']['input'];
+      readonly conspectusRead: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly currentStreak: CodecTypes['pg/int4@1']['input'];
       readonly grade: CodecTypes['pg/text@1']['input'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isPostTestUnlocked: CodecTypes['pg/bool@1']['input'];
       readonly lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly level: CodecTypes['pg/int4@1']['input'];
@@ -911,11 +919,13 @@ export namespace Models {
   export type public_Student = {
     bestStreak: CodecTypes['pg/int4@1']['output'];
     code: CodecTypes['pg/text@1']['output'];
+    conspectusRead: CodecTypes['pg/bool@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     currentStreak: CodecTypes['pg/int4@1']['output'];
     grade: CodecTypes['pg/text@1']['output'];
     group: 'EXPERIMENTAL' | 'CONTROL';
     id: CodecTypes['pg/text@1']['output'];
+    isPostTestUnlocked: CodecTypes['pg/bool@1']['output'];
     lastStreakDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     lastVisitDate: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     level: CodecTypes['pg/int4@1']['output'];
@@ -1545,6 +1555,15 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly conspectusRead: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -1582,6 +1601,15 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly isPostTestUnlocked: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                 };
                 readonly lastStreakDate: {
                   readonly nativeType: 'timestamptz';
@@ -2636,6 +2664,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly conspectusRead: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2658,6 +2690,10 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isPostTestUnlocked: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly lastStreakDate: {
                 readonly nullable: true;
@@ -2762,11 +2798,13 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly bestStreak: { readonly column: 'bestStreak' };
                 readonly code: { readonly column: 'code' };
+                readonly conspectusRead: { readonly column: 'conspectusRead' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currentStreak: { readonly column: 'currentStreak' };
                 readonly grade: { readonly column: 'grade' };
                 readonly group: { readonly column: 'group' };
                 readonly id: { readonly column: 'id' };
+                readonly isPostTestUnlocked: { readonly column: 'isPostTestUnlocked' };
                 readonly lastStreakDate: { readonly column: 'lastStreakDate' };
                 readonly lastVisitDate: { readonly column: 'lastVisitDate' };
                 readonly level: { readonly column: 'level' };

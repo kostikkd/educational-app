@@ -1047,6 +1047,13 @@
                   "kind": "scalar"
                 }
               },
+              "conspectusRead": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1085,6 +1092,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPostTestUnlocked": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -1231,6 +1245,9 @@
                 "code": {
                   "column": "code"
                 },
+                "conspectusRead": {
+                  "column": "conspectusRead"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1245,6 +1262,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isPostTestUnlocked": {
+                  "column": "isPostTestUnlocked"
                 },
                 "lastStreakDate": {
                   "column": "lastStreakDate"
@@ -2478,6 +2498,15 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "conspectusRead": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -2523,6 +2552,15 @@
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": false
+                },
+                "isPostTestUnlocked": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "lastStreakDate": {
@@ -3170,7 +3208,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "726c8912b1cb536dae30bc0d3f2f6920c4cf4436d7df6f656abc021279fa9448"
+    "storageHash": "adb9e64397e8461132587b95fabbba0a3c3e5a0a16c383ed2239030ee6a77d94"
   },
   "execution": {
     "executionHash": "f5551c84d5f7d72ca4ecb97cccdc1be6850ab0ec1cdbfec0a1fe92cd67a09e66",

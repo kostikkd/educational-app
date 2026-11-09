@@ -51,6 +51,8 @@ export async function GET(request: Request) {
         s."group",
         s."totalPoints",
         s.level,
+        s."conspectusRead",
+        s."isPostTestUnlocked",
         u.name,
         u.email,
         u.role
@@ -86,25 +88,54 @@ export async function GET(request: Request) {
     // Record daily visit and check streak status
     const streakData = await recordDailyVisit(pool, studentId);
 
-    // Check pre-test completion in TestResult
+    // Check pre-test and post-test completion in TestResult
     const testQuery = `
-      SELECT id, score, "maxScore", "durationMs", "completedAt"
+      SELECT id, type, score, "maxScore", "durationMs", "completedAt"
       FROM "TestResult"
-      WHERE "studentId" = $1 AND type = 'PRE_TEST'
-      ORDER BY "completedAt" DESC
-      LIMIT 1;
+      WHERE "studentId" = $1
+      ORDER BY "completedAt" DESC;
     `;
 
     const testRes = await pool.query(testQuery, [studentId]);
-    const hasPreTest = testRes.rows.length > 0;
-    const preTest = testRes.rows[0] || null;
+    const preTest = testRes.rows.find((r) => r.type === "PRE_TEST") || null;
+    const postTest = testRes.rows.find((r) => r.type === "POST_TEST") || null;
 
     let preTestPercentage: number | null = null;
     if (preTest && preTest.maxScore > 0) {
       preTestPercentage = Math.round((preTest.score / preTest.maxScore) * 100);
     }
 
+    let postTestPercentage: number | null = null;
+    if (postTest && postTest.maxScore > 0) {
+      postTestPercentage = Math.round((postTest.score / postTest.maxScore) * 100);
+    }
+
+    const delta =
+      preTestPercentage !== null && postTestPercentage !== null
+        ? postTestPercentage - preTestPercentage
+        : null;
+
+    // Check practice questions answered
+    const practiceCountRes = await pool.query(
+      `SELECT COUNT(DISTINCT "questionId") as count FROM "QuizAttempt" WHERE "studentId" = $1;`,
+      [studentId]
+    );
+    const practiceCount = Number(practiceCountRes.rows[0]?.count || 0);
+
     const normalizedGroup = (s.group || "EXPERIMENTAL").toUpperCase();
+    const isExperimental = normalizedGroup === "EXPERIMENTAL";
+    const conspectusRead = Boolean(s.conspectusRead);
+    const manualUnlock = Boolean(s.isPostTestUnlocked);
+    const practiceRequired = isExperimental ? 15 : 0;
+
+    // Post-test unlock criteria:
+    // - Control group: confirmed reading conspectus
+    // - Experimental group: confirmed reading conspectus AND answered >= 15 questions in test bank
+    const isPostTestUnlocked =
+      manualUnlock ||
+      (isExperimental
+        ? conspectusRead && practiceCount >= practiceRequired
+        : conspectusRead);
 
     return NextResponse.json({
       ok: true,
@@ -115,7 +146,7 @@ export async function GET(request: Request) {
         email: s.email,
         code: s.code || `SQ-${String(studentId).slice(0, 4)}`,
         grade: s.grade || "11-А",
-        group: normalizedGroup === "EXPERIMENTAL" ? "experimental" : "control",
+        group: isExperimental ? "experimental" : "control",
         rawGroup: normalizedGroup,
         role: s.role || "student",
         totalPoints: s.totalPoints || 0,
@@ -129,13 +160,23 @@ export async function GET(request: Request) {
         streakCompletedToday: streakData.streakCompletedToday,
         isNewDayVisit: streakData.isNewDayVisit,
         streakReset: streakData.streakReset,
-        hasPreTest,
+        // Pre-test status
+        hasPreTest: Boolean(preTest),
         preTestScore: preTestPercentage,
         preTestRawScore: preTest ? preTest.score : null,
         preTestMaxScore: preTest ? preTest.maxScore : null,
         preTestCompletedAt: preTest ? preTest.completedAt : null,
-        // Post test is explicitly locked
-        isPostTestUnlocked: false,
+        // Post-test and learning progress status
+        conspectusRead,
+        practiceCount,
+        practiceRequired,
+        isPostTestUnlocked,
+        hasPostTest: Boolean(postTest),
+        postTestScore: postTestPercentage,
+        postTestRawScore: postTest ? postTest.score : null,
+        postTestMaxScore: postTest ? postTest.maxScore : null,
+        postTestCompletedAt: postTest ? postTest.completedAt : null,
+        delta,
       },
     });
   } catch (error) {

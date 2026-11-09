@@ -12,10 +12,13 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
-    const mode = url.searchParams.get("mode") || "pre_test"; // "pre_test" | "practice"
+    const mode = url.searchParams.get("mode") || "pre_test"; // "pre_test" | "post_test" | "practice"
 
-    // 1. Pre-test mode: returns the 10 standardized entrance questions
-    if (mode === "pre_test") {
+    // 1. Standardized 10-question evaluation tests (Pre-test: 1..10, Post-test: 11..20)
+    if (mode === "pre_test" || mode === "post_test") {
+      const minId = mode === "pre_test" ? 1 : 11;
+      const maxId = mode === "pre_test" ? 10 : 20;
+
       const qQuery = `
         SELECT 
           q.id,
@@ -29,11 +32,11 @@ export async function GET(request: Request) {
           q."mediaUrl",
           q.points
         FROM "Question" q
-        WHERE q."sourceId" >= 1 AND q."sourceId" <= 10
+        WHERE q."sourceId" >= $1 AND q."sourceId" <= $2
         ORDER BY q."sourceId" ASC;
       `;
 
-      const qRes = await pool.query(qQuery);
+      const qRes = await pool.query(qQuery, [minId, maxId]);
       const questionIds = qRes.rows.map((r) => r.id);
 
       // Fetch options for these 10 questions
@@ -86,7 +89,7 @@ export async function GET(request: Request) {
 
       return NextResponse.json({
         ok: true,
-        mode: "pre_test",
+        mode,
         total: questions.length,
         questions,
       });
