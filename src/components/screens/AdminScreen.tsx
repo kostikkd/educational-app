@@ -10,8 +10,6 @@ import {
   IconTrendingUp,
   IconBook,
   IconArrowUpRight,
-  IconMail,
-  IconLoader2,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -34,42 +32,6 @@ export function AdminScreen() {
   const [isExporting, setIsExporting] = React.useState(false)
   const [exportNotice, setExportNotice] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
-  const [isSendingTestMail, setIsSendingTestMail] = React.useState(false)
-  const [testMailNotice, setTestMailNotice] = React.useState<{ text: string; error?: boolean } | null>(null)
-  const [customTestEmail, setCustomTestEmail] = React.useState("")
-  const [showEmailInput, setShowEmailInput] = React.useState(false)
-
-  const handleSendTestMail = async () => {
-    setIsSendingTestMail(true)
-    setTestMailNotice(null)
-    try {
-      const res = await fetch("/api/admin/send-test-reminder", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          toEmail: customTestEmail.trim() || undefined,
-        }),
-      })
-      const json = await res.json()
-      if (json.ok) {
-        setTestMailNotice({
-          text: `${json.message} (Використано фразу: "${json.quoteUsed}")`,
-        })
-      } else {
-        setTestMailNotice({
-          text: `Помилка: ${json.error || "Не вдалося надіслати"}`,
-          error: true,
-        })
-      }
-    } catch (err) {
-      setTestMailNotice({
-        text: `Помилка запиту: ${err instanceof Error ? err.message : String(err)}`,
-        error: true,
-      })
-    } finally {
-      setIsSendingTestMail(false)
-    }
-  }
 
   // Fetch real students from DB
   React.useEffect(() => {
@@ -242,62 +204,17 @@ export function AdminScreen() {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-          <div className="flex items-center gap-1.5 bg-card border border-border p-1 rounded-xl">
-            <Input
-              type="email"
-              value={customTestEmail}
-              onChange={(e) => setCustomTestEmail(e.target.value)}
-              placeholder="Введіть email (або залиште пустим)"
-              className="h-8 text-xs border-0 bg-transparent focus-visible:ring-0 w-full sm:w-56"
-            />
-            <Button
-              onClick={handleSendTestMail}
-              disabled={isSendingTestMail}
-              size="sm"
-              className="h-8 rounded-lg gap-1.5 text-xs font-semibold cursor-pointer shrink-0"
-            >
-              {isSendingTestMail ? (
-                <IconLoader2 className="size-3.5 animate-spin" />
-              ) : (
-                <IconMail className="size-3.5" />
-              )}
-              <span>Надіслати</span>
-            </Button>
-          </div>
-
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Button
             onClick={handleExportCSV}
             disabled={isExporting}
-            className="w-full sm:w-auto rounded-xl gap-2 font-medium shadow-2xs text-xs sm:text-sm h-10 cursor-pointer"
+            className="w-full sm:w-auto rounded-xl gap-2 font-medium shadow-2xs text-xs sm:text-sm h-10"
           >
             <IconDownload className="size-4" />
             <span>Експорт у CSV (Excel)</span>
           </Button>
         </div>
       </div>
-
-      {testMailNotice && (
-        <div
-          className={`rounded-xl border p-3.5 text-xs flex items-center justify-between gap-2 animate-in fade-in duration-200 ${
-            testMailNotice.error
-              ? "border-destructive/30 bg-destructive/10 text-destructive"
-              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <IconMail className="size-4 shrink-0" />
-            <span>{testMailNotice.text}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setTestMailNotice(null)}
-            className="text-[11px] font-semibold underline shrink-0 cursor-pointer"
-          >
-            Закрити
-          </button>
-        </div>
-      )}
 
       {exportNotice && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2 animate-in fade-in duration-200">
