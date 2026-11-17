@@ -45,6 +45,7 @@ model Student {
   todayQuestionsDate  DateTime? // календарна дата сьогоднішнього прогресу
   conspectusRead      Boolean   @default(false) // чи підтвердив учень опрацювання конспекту
   isPostTestUnlocked  Boolean   @default(false) // доступ до вихідного тесту (Post-test)
+  emailNotification   Boolean   @default(true)  // необов'язкова згода на щоденні email-нагадування
 
   // Зв'язки
   attempts    QuizAttempt[]

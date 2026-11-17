@@ -35,6 +35,7 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
   const [regGrade, setRegGrade] = React.useState("11-А")
   const [regPassword, setRegPassword] = React.useState("")
   const [hasAgreedConsent, setHasAgreedConsent] = React.useState(false)
+  const [allowEmailNotifications, setAllowEmailNotifications] = React.useState(true)
   const [isConsentModalOpen, setIsConsentModalOpen] = React.useState(false)
   const [regError, setRegError] = React.useState<string | null>(null)
   const [isRegistering, setIsRegistering] = React.useState(false)
@@ -108,6 +109,7 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
         grade: regGrade,
         group: autoGroup,
         code: studentCode,
+        emailNotification: allowEmailNotifications,
       } as unknown as { email: string; password: string; name: string })
 
       if (error) {
@@ -286,6 +288,26 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
                     <span>Читати повні умови згоди</span>
                   </button>
                 </div>
+              </div>
+
+              {/* Optional Email Reminders Checkbox */}
+              <div className="rounded-2xl border border-border bg-card p-3.5 text-xs">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={allowEmailNotifications}
+                    onChange={(e) => setAllowEmailNotifications(e.target.checked)}
+                    className="mt-0.5 size-4 rounded border-input text-primary focus:ring-primary cursor-pointer accent-primary shrink-0"
+                  />
+                  <div className="space-y-0.5 text-[11px] sm:text-xs leading-snug">
+                    <span className="font-semibold text-foreground block">
+                      Отримувати нагадування на пошту (необов&apos;язково)
+                    </span>
+                    <span className="text-muted-foreground block">
+                      Надсилати мотиваційне нагадування о 18:00, якщо сьогодні ще не заходив на сайт, щоб зберегти свій щоденний стрік.
+                    </span>
+                  </div>
+                </label>
               </div>
 
               {regError && (

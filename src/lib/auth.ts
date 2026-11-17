@@ -57,6 +57,12 @@ export const auth = betterAuth({
         required: false,
         input: true,
       },
+      emailNotification: {
+        type: "boolean",
+        required: false,
+        defaultValue: true,
+        input: true,
+      },
     },
   },
   databaseHooks: {
@@ -107,16 +113,18 @@ export const auth = betterAuth({
               code?: string;
               grade?: string;
               group?: string;
+              emailNotification?: boolean;
             };
             const code = u.code || `SQ-${Math.floor(100 + Math.random() * 900)}`;
             const grade = u.grade || "11-А";
             const group = (u.group || "experimental").toUpperCase();
+            const emailNotification = u.emailNotification !== undefined ? Boolean(u.emailNotification) : true;
 
             await pool.query(
-              'INSERT INTO "Student" (id, "userId", code, grade, "group", "totalPoints", level, "currentStreak", "bestStreak", "createdAt") ' +
-              'VALUES ($1, $2, $3, $4, $5, 0, 1, 0, 0, NOW()) ' +
-              'ON CONFLICT (code) DO UPDATE SET "userId" = $2, grade = $4, "group" = $5;',
-              [u.id, u.id, code, grade, group]
+              'INSERT INTO "Student" (id, "userId", code, grade, "group", "totalPoints", level, "currentStreak", "bestStreak", "emailNotification", "createdAt") ' +
+              'VALUES ($1, $2, $3, $4, $5, 0, 1, 0, 0, $6, NOW()) ' +
+              'ON CONFLICT (code) DO UPDATE SET "userId" = $2, grade = $4, "group" = $5, "emailNotification" = $6;',
+              [u.id, u.id, code, grade, group, emailNotification]
             );
           } catch (err) {
             console.error("Error creating associated Student entry:", err);
