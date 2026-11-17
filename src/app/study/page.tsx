@@ -38,7 +38,6 @@ function StudyContent() {
   } = useUser()
   const isExperimental = userGroup === "experimental"
 
-  // Active tab when pre-test is passed: "conspectus" | "tests" | "post_test"
   const tabQuery = searchParams.get("tab")
   const initialTab =
     tabQuery === "tests" ? "tests" : tabQuery === "post_test" ? "post_test" : "conspectus"
@@ -55,7 +54,6 @@ function StudyContent() {
     }
   }, [searchParams])
 
-  // Authentication check: redirect to /register if not logged in
   React.useEffect(() => {
     if (!isLoadingAuth && !isAuthenticated) {
       router.replace("/register")
@@ -73,11 +71,9 @@ function StudyContent() {
     )
   }
 
-  // 1. IF PRE-TEST NOT PASSED: ONLY PRE-TEST IS AVAILABLE!
   if (!hasPreTest) {
     return (
       <div className="flex flex-1 flex-col max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5 animate-in fade-in duration-200">
-        {/* Onboarding Guide for New Student */}
         <StudentGroupGuide
           group={userGroup}
           hasPreTest={hasPreTest}
@@ -90,7 +86,6 @@ function StudyContent() {
           userXP={userXP}
         />
 
-        {/* Notice for new registered student */}
         <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <span className="text-xs font-bold text-primary flex items-center gap-1.5">
@@ -106,16 +101,13 @@ function StudyContent() {
           </Badge>
         </div>
 
-        {/* Pre-test interface */}
         <PrePostTestScreen type="pre_test" />
       </div>
     )
   }
 
-  // 2. IF PRE-TEST PASSED: CONSPECTUS & TEST BANK UNLOCKED!
   return (
     <div className="flex flex-1 flex-col max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-6 animate-in fade-in duration-200">
-      {/* Onboarding Guide for Post-Pre-Test Stages */}
       <StudentGroupGuide
         group={userGroup}
         hasPreTest={hasPreTest}
@@ -128,7 +120,6 @@ function StudyContent() {
         userXP={userXP}
       />
 
-      {/* Top Navigation Bar with Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <div className="flex items-center gap-2">
@@ -152,13 +143,11 @@ function StudyContent() {
           </h1>
         </div>
 
-        {/* Mode Switcher Tabs */}
         <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/80 border border-border text-xs self-start sm:self-auto">
-          {/* Tab 1: Conspectus (Open to all who passed pre-test) */}
           <button
             type="button"
             onClick={() => setActiveTab("conspectus")}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
               activeTab === "conspectus"
                 ? "bg-card text-foreground shadow-2xs font-bold"
                 : "text-muted-foreground hover:text-foreground"
@@ -168,11 +157,10 @@ function StudyContent() {
             <span>Конспект теми</span>
           </button>
 
-          {/* Tab 2: Test Practice Bank */}
           <button
             type="button"
             onClick={() => setActiveTab("tests")}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
               activeTab === "tests"
                 ? "bg-card text-foreground shadow-2xs font-bold"
                 : "text-muted-foreground hover:text-foreground"
@@ -185,11 +173,10 @@ function StudyContent() {
             )}
           </button>
 
-          {/* Tab 3: Post-test */}
           <button
             type="button"
             onClick={() => setActiveTab("post_test")}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-medium transition-all cursor-pointer ${
               activeTab === "post_test"
                 ? "bg-card text-foreground shadow-2xs font-bold"
                 : isPostTestUnlocked
@@ -212,7 +199,6 @@ function StudyContent() {
         </div>
       </div>
 
-      {/* TAB CONTENT */}
       {activeTab === "conspectus" && <ConspectusView />}
       {activeTab === "tests" && <PracticeTestBank />}
       {activeTab === "post_test" && <PrePostTestScreen type="post_test" />}

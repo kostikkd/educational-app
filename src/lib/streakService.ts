@@ -2,9 +2,6 @@ import type { Pool, PoolClient, Client } from "pg";
 
 export type DbClient = Pool | PoolClient | Client;
 
-/**
- * Отримує поточну календарну дату в часовому поясі України (Europe/Kyiv) у форматі YYYY-MM-DD.
- */
 export function getKyivDateString(date: Date = new Date()): string {
   const formatter = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Kyiv",
@@ -12,15 +9,9 @@ export function getKyivDateString(date: Date = new Date()): string {
     month: "2-digit",
     day: "2-digit",
   });
-  return formatter.format(date); // повертає YYYY-MM-DD
+  return formatter.format(date);
 }
 
-/**
- * Розраховує різницю в днях між двома датами у форматі YYYY-MM-DD (dateA - dateB).
- * 0  = той самий день
- * 1  = вчора (послідовний день)
- * >=2 = пропущено один або більше днів
- */
 export function getCalendarDayDiff(dateStrA: string, dateStrB: string): number {
   const d1 = new Date(dateStrA + "T00:00:00Z");
   const d2 = new Date(dateStrB + "T00:00:00Z");
@@ -39,12 +30,6 @@ export interface StreakVisitResult {
   streakReset: boolean;
 }
 
-/**
- * Фіксує щоденний візит користувача на сайт та перевіряє активність стріку.
- * - Якщо це новий календарний день — додає +1 до totalActiveDays.
- * - Якщо користувач пропустив день (>= 2 днів від останнього виконаного стріку) — скидає currentStreak до 0.
- * - Якщо настав новий день — скидає лічильник сьогоднішніх питань до 0.
- */
 export async function recordDailyVisit(
   client: DbClient,
   studentId: string
@@ -94,19 +79,15 @@ export async function recordDailyVisit(
   let isNewDayVisit = false;
   let streakReset = false;
 
-  // 1. Перевірка нового дня відвідування
   if (!lastVisitStr || lastVisitStr !== todayStr) {
     totalActiveDays += 1;
     isNewDayVisit = true;
   }
 
-  // 2. Скидання сьогоднішнього лічильника питань, якщо настала нова календарна доба
   if (!todayQuestionsDateStr || todayQuestionsDateStr !== todayStr) {
     todayQuestionsCount = 0;
   }
 
-  // 3. Перевірка розриву стріку (якщо користувач не заходив / не робив завдань день або більше)
-  // Якщо lastStreakDate був 2 або більше днів тому (вчорашній день пропущено)
   if (lastStreakStr) {
     const diff = getCalendarDayDiff(todayStr, lastStreakStr);
     if (diff >= 2 && currentStreak > 0) {
@@ -115,7 +96,6 @@ export async function recordDailyVisit(
     }
   }
 
-  // 4. Оновлюємо стан студента в базі даних
   await client.query(
     `UPDATE "Student"
      SET 
@@ -158,9 +138,6 @@ export interface QuestionStreakProgressResult {
   streakCompletedToday: boolean;
 }
 
-/**
- * Реєструє виконання навчальних завдань (питань) та нараховує стрік (+1 при досягненні 5 питань на день).
- */
 export async function recordQuestionAnswerStreak(
   client: DbClient,
   studentId: string,
@@ -200,7 +177,6 @@ export async function recordQuestionAnswerStreak(
   const lastStreakStr = s.lastStreakDate ? getKyivDateString(new Date(s.lastStreakDate)) : null;
   const todayQuestionsDateStr = s.todayQuestionsDate ? getKyivDateString(new Date(s.todayQuestionsDate)) : null;
 
-  // Оновлюємо лічильник за сьогодні
   let todayQuestionsCount = 0;
   if (todayQuestionsDateStr === todayStr) {
     todayQuestionsCount = Number(s.todayQuestionsCount || 0) + questionsCount;
@@ -211,19 +187,15 @@ export async function recordQuestionAnswerStreak(
   let streakIncremented = false;
   let streakCompletedToday = lastStreakStr === todayStr;
 
-  // Умова: юзер зробив 5 або більше питань за сьогодні і стрік за сьогодні ще не зараховано
   if (todayQuestionsCount >= 5 && !streakCompletedToday) {
     if (lastStreakStr) {
       const diff = getCalendarDayDiff(todayStr, lastStreakStr);
       if (diff === 1) {
-        // Продовжуємо вчорашній стрік
         currentStreak += 1;
       } else {
-        // Був пропуск або новий старт
         currentStreak = 1;
       }
     } else {
-      // Перший стрік у житті користувача
       currentStreak = 1;
     }
 
@@ -246,7 +218,6 @@ export async function recordQuestionAnswerStreak(
       [currentStreak, bestStreak, todayQuestionsCount, studentId]
     );
   } else {
-    // Просто оновлюємо кількість відповідей за сьогодні
     await client.query(
       `UPDATE "Student"
        SET 

@@ -14,7 +14,6 @@ export async function POST(request: Request) {
     let studentId: string | null = null;
     let studentGroup = "CONTROL";
 
-    // 1. Resolve student via session
     try {
       const session = await auth.api.getSession({
         headers: await headers(),
@@ -30,10 +29,8 @@ export async function POST(request: Request) {
         }
       }
     } catch {
-      // ignore session error
     }
 
-    // Fallback from body if needed
     if (!studentId) {
       try {
         const body = await request.json();
@@ -48,7 +45,6 @@ export async function POST(request: Request) {
           }
         }
       } catch {
-        // ignore body parse error
       }
     }
 
@@ -59,20 +55,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Mark conspectus as read in DB
     await pool.query(
       `UPDATE "Student" SET "conspectusRead" = true WHERE id = $1;`,
       [studentId]
     );
 
-    // 3. Count completed practice questions
     const practiceRes = await pool.query(
       `SELECT COUNT(DISTINCT "questionId") as count FROM "QuizAttempt" WHERE "studentId" = $1;`,
       [studentId]
     );
     const practiceCount = Number(practiceRes.rows[0]?.count || 0);
 
-    // 4. Check manual unlock
     const stRes = await pool.query(
       `SELECT "isPostTestUnlocked" FROM "Student" WHERE id = $1;`,
       [studentId]
@@ -80,13 +73,12 @@ export async function POST(request: Request) {
     const manualUnlock = Boolean(stRes.rows[0]?.isPostTestUnlocked);
 
     const isExperimental = studentGroup === "EXPERIMENTAL";
-    // Науковий норматив: 20 розв'язаних завдань у тренажері перед Post-test
     const practiceRequired = isExperimental ? 20 : 0;
 
     const isPostTestUnlocked = manualUnlock || (
       isExperimental
         ? practiceCount >= practiceRequired
-        : true // Control group only needs conspectus confirmation
+        : true
     );
 
     return NextResponse.json({

@@ -12,9 +12,8 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
-    const mode = url.searchParams.get("mode") || "pre_test"; // "pre_test" | "post_test" | "practice"
+    const mode = url.searchParams.get("mode") || "pre_test";
 
-    // 1. Standardized 10-question evaluation tests (Pre-test: 1..10, Post-test: 11..20)
     if (mode === "pre_test" || mode === "post_test") {
       const minId = mode === "pre_test" ? 1 : 11;
       const maxId = mode === "pre_test" ? 10 : 20;
@@ -39,7 +38,6 @@ export async function GET(request: Request) {
       const qRes = await pool.query(qQuery, [minId, maxId]);
       const questionIds = qRes.rows.map((r) => r.id);
 
-      // Fetch options for these 10 questions
       const optQuery = `
         SELECT 
           id,
@@ -55,7 +53,6 @@ export async function GET(request: Request) {
 
       const optRes = await pool.query(optQuery, [questionIds]);
 
-      // Group options by questionId
       const optionsByQ = new Map<string, Array<{ id: string; key: string; label: string; text: string }>>();
       for (const opt of optRes.rows) {
         if (!optionsByQ.has(opt.questionId)) {
@@ -95,7 +92,6 @@ export async function GET(request: Request) {
       });
     }
 
-    // 2. Practice mode: requires pre-test passed and EXPERIMENTAL group
     let userId: string | null = null;
     try {
       const session = await auth.api.getSession({
@@ -104,9 +100,7 @@ export async function GET(request: Request) {
       if (session?.user) {
         userId = session.user.id;
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
 
     if (!userId) {
       userId = url.searchParams.get("userId") || url.searchParams.get("studentId");
@@ -119,7 +113,6 @@ export async function GET(request: Request) {
       );
     }
 
-    // Verify student eligibility
     const studentQuery = `
       SELECT s.id, s."group"
       FROM "Student" s
@@ -137,7 +130,6 @@ export async function GET(request: Request) {
     const student = sRes.rows[0];
     const isExperimental = (student.group || "").toUpperCase() === "EXPERIMENTAL";
 
-    // Check pre-test completion
     const testQuery = `
       SELECT id FROM "TestResult"
       WHERE "studentId" = $1 AND type = 'PRE_TEST'
@@ -168,7 +160,6 @@ export async function GET(request: Request) {
       );
     }
 
-    // Fetch questions for practice (all 60)
     const allQuestionsQuery = `
       SELECT 
         q.id,
@@ -220,7 +211,6 @@ export async function GET(request: Request) {
       optsMap.get(opt.questionId)!.push(opt);
     }
 
-    // Fetch QuestionMedia
     const mediaQuery = `
       SELECT id, "questionId", url, type, alt, role, attribution, "order"
       FROM "QuestionMedia"

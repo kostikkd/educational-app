@@ -37,15 +37,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="h-screen flex flex-col bg-background text-foreground selection:bg-foreground/10 font-sans transition-colors overflow-hidden">
-      {/* Top Navigation Header */}
       <TopHeader />
 
-      {/* Main Container: Sidebar + Page Canvas */}
       <div className="flex-1 flex min-h-0 w-full overflow-hidden">
-        {/* Desktop Sidebar */}
         {isUserLoggedIn && <LeftSidebar />}
 
-        {/* Dynamic Route Canvas */}
         <main
           className={`flex-1 flex flex-col min-w-0 bg-background overflow-y-auto ${
             isUserLoggedIn ? "pb-24 md:pb-8" : "pb-8"
@@ -55,16 +51,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      {/* Mobile Bottom Bar */}
       {isUserLoggedIn && <BottomNav />}
 
-      {/* Global Badge Unlock Celebration Modal */}
       <BadgeUnlockModal
         badge={unlockedBadgeModal}
         onClose={closeBadgeModal}
       />
 
-      {/* Global Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 shadow-lg text-xs font-medium text-foreground animate-in slide-in-from-bottom-3 duration-200">
           <div className="flex size-5 items-center justify-center rounded-full bg-foreground text-background shrink-0">

@@ -2,7 +2,6 @@ import postgres from "@prisma/orm-postgres/runtime";
 import type { Contract } from "../../generated/prisma/contract.d";
 import contractJson from "../../generated/prisma/contract.json";
 
-// Prisma 8 client singleton
 const globalForDb = globalThis as unknown as {
   db: ReturnType<typeof postgres<Contract>> | undefined;
 };

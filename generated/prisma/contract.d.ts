@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'adb9e64397e8461132587b95fabbba0a3c3e5a0a16c383ed2239030ee6a77d94'>;
+  StorageHashBase<'085c953c8933937b366d0012180b95e92ce657f556a02b2ae2ca9e12d5e342bb'>;
 export type ExecutionHash =
   ExecutionHashBase<'f5551c84d5f7d72ca4ecb97cccdc1be6850ab0ec1cdbfec0a1fe92cd67a09e66'>;
 export type ProfileHash =
@@ -332,6 +332,7 @@ export type FieldOutputTypes = {
       readonly conspectusRead: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly currentStreak: CodecTypes['pg/int4@1']['output'];
+      readonly emailNotification: CodecTypes['pg/bool@1']['output'];
       readonly grade: CodecTypes['pg/text@1']['output'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -475,6 +476,7 @@ export type FieldInputTypes = {
       readonly conspectusRead: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly currentStreak: CodecTypes['pg/int4@1']['input'];
+      readonly emailNotification: CodecTypes['pg/bool@1']['input'];
       readonly grade: CodecTypes['pg/text@1']['input'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -618,6 +620,7 @@ export type StorageColumnTypes = {
       readonly conspectusRead: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly currentStreak: CodecTypes['pg/int4@1']['output'];
+      readonly emailNotification: CodecTypes['pg/bool@1']['output'];
       readonly grade: CodecTypes['pg/text@1']['output'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -761,6 +764,7 @@ export type StorageColumnInputTypes = {
       readonly conspectusRead: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly currentStreak: CodecTypes['pg/int4@1']['input'];
+      readonly emailNotification: CodecTypes['pg/bool@1']['input'];
       readonly grade: CodecTypes['pg/text@1']['input'];
       readonly group: 'EXPERIMENTAL' | 'CONTROL';
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -922,6 +926,7 @@ export namespace Models {
     conspectusRead: CodecTypes['pg/bool@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     currentStreak: CodecTypes['pg/int4@1']['output'];
+    emailNotification: CodecTypes['pg/bool@1']['output'];
     grade: CodecTypes['pg/text@1']['output'];
     group: 'EXPERIMENTAL' | 'CONTROL';
     id: CodecTypes['pg/text@1']['output'];
@@ -1577,6 +1582,15 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly emailNotification: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
                   };
                 };
                 readonly grade: {
@@ -2679,6 +2693,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly emailNotification: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly grade: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2801,6 +2819,7 @@ type ContractBase = Omit<
                 readonly conspectusRead: { readonly column: 'conspectusRead' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currentStreak: { readonly column: 'currentStreak' };
+                readonly emailNotification: { readonly column: 'emailNotification' };
                 readonly grade: { readonly column: 'grade' };
                 readonly group: { readonly column: 'group' };
                 readonly id: { readonly column: 'id' };

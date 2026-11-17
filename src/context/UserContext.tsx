@@ -4,6 +4,8 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import type { UserGroup, StudyStage } from "@/data/mockData"
 import type { AuthUserData } from "@/types/user"
+export type { UserGroup, StudyStage } from "@/data/mockData"
+export type { AuthUserData } from "@/types/user"
 import type { BadgeDefinition } from "@/data/badges"
 import { BADGES_CATALOG } from "@/data/badges"
 import { evaluateStudentBadges } from "@/lib/badgeService"
@@ -104,7 +106,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     setUnlockedBadgeModal(null)
   }, [])
 
-  // Check for newly earned badges and trigger celebratory modal
   const checkNewBadges = React.useCallback(
     (params: {
       group: UserGroup
@@ -116,7 +117,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       currentStreak: number
       bestStreak: number
     }) => {
-      // Modal notification for unlocked badges (experimental group only)
       if (params.group !== "experimental") return
 
       const evaluated = evaluateStudentBadges({
@@ -130,7 +130,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         bestStreak: params.bestStreak,
       })
 
-      // Load already seen badge IDs from localStorage
       let seenBadgeIds = new Set<string>()
       try {
         const stored = localStorage.getItem("gamelearning_seen_badges")
@@ -139,12 +138,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         }
       } catch {}
 
-      // If knownBadgesRef has items, union them
       for (const id of knownBadgesRef.current) {
         seenBadgeIds.add(id)
       }
 
-      // First run: if empty in fresh storage, seed with currently unlocked badges so we don't spam on login
       if (seenBadgeIds.size === 0 && knownBadgesRef.current.size === 0) {
         const currentUnlockedIds = evaluated.badges.filter((b) => b.isUnlocked).map((b) => b.id)
         for (const id of currentUnlockedIds) {
@@ -157,7 +154,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
-      // Check for newly unlocked badge
       const newlyEarned = evaluated.badges.find((b) => b.isUnlocked && !seenBadgeIds.has(b.id))
       if (newlyEarned) {
         seenBadgeIds.add(newlyEarned.id)
@@ -192,7 +188,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     []
   )
 
-  // Sync with DB /api/student/status
   const refreshStatus = React.useCallback(async () => {
     try {
       const res = await fetch("/api/student/status")
@@ -254,7 +249,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           setCurrentStageState("study")
         }
 
-        // Check if any badge was unlocked
         checkNewBadges({
           group: s.group || "experimental",
           hasPreTest: Boolean(s.hasPreTest),
@@ -267,11 +261,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         })
       }
     } catch {
-      // offline or network hiccup
     }
   }, [showToast])
 
-  // Initialize theme & load stored user from Cookies on mount
   React.useEffect(() => {
     try {
       const savedTheme = localStorage.getItem("gamelearning-theme")
@@ -284,7 +276,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.classList.remove("dark")
       }
 
-      // Check cookie for saved session
       const savedUserJson = getCookie(USER_COOKIE_KEY)
       if (savedUserJson) {
         const u = JSON.parse(savedUserJson) as AuthUserData
@@ -303,13 +294,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         }
       }
     } catch {
-      // ignore parsing error
     } finally {
       setIsLoadingAuth(false)
     }
   }, [])
 
-  // Sync state when Better Auth session is loaded
   React.useEffect(() => {
     if (!isPending && sessionData?.user) {
       const u = sessionData.user as unknown as {
@@ -336,10 +325,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setUserGroup(authUser.group)
       setRole(authUser.role)
 
-      // Save cookie
       setCookie(USER_COOKIE_KEY, JSON.stringify(authUser), 30)
 
-      // Query database for pre-test completion status
       refreshStatus()
     }
   }, [sessionData, isPending, refreshStatus])
@@ -378,7 +365,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         setPreTestScore(userData.preTestScore)
       }
 
-      // Persist user in cookies (30 days)
       setCookie(USER_COOKIE_KEY, JSON.stringify({ ...userData, hasPreTest: initialHasPreTest }), 30)
 
       if (userData.role === "admin") {
@@ -390,7 +376,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
             userData.group === "experimental" ? "Експериментальна" : "Контрольна"
           }`
         )
-        // Check if pre-test is needed
         if (!initialHasPreTest) {
           setCurrentStageState("pre_test")
           router.push("/courses")
@@ -400,7 +385,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      // Sync status from DB
       refreshStatus()
     },
     [router, showToast, refreshStatus]
@@ -440,7 +424,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     try {
       await authClient.signOut()
     } catch {
-      // ignore
     }
     removeCookie(USER_COOKIE_KEY)
     setIsAuthenticated(false)
@@ -470,7 +453,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setHasPreTest(true)
       setCurrentStageState("study")
 
-      // Update cookie with pre-test status
       const savedUserJson = getCookie(USER_COOKIE_KEY)
       if (savedUserJson) {
         try {

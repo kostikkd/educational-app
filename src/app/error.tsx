@@ -18,14 +18,12 @@ export default function ErrorPage({
   return (
     <div className="flex flex-1 flex-col items-center justify-center min-h-[calc(100vh-3.5rem)] px-4 py-12 text-center animate-in fade-in duration-300">
       <div className="max-w-lg w-full flex flex-col items-center space-y-6">
-        {/* Великий номер помилки */}
         <div className="relative select-none">
           <span className="text-8xl sm:text-9xl md:text-[10rem] font-black tracking-tighter leading-none bg-gradient-to-b from-destructive via-destructive/80 to-destructive/30 bg-clip-text text-transparent">
             500
           </span>
         </div>
 
-        {/* Заголовок та детальне пояснення */}
         <div className="space-y-3">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Щось пішло не так
@@ -41,7 +39,6 @@ export default function ErrorPage({
           </div>
         )}
 
-        {/* Кнопки */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm">
           <Link
             href="/"

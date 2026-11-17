@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconShieldLock, IconExternalLink, IconCheck, IconX } from "@tabler/icons-react"
+import { IconShieldLock, IconCheck, IconX } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 
 interface InformedConsentModalProps {
@@ -15,7 +15,6 @@ export function InformedConsentModal({ isOpen, onClose }: InformedConsentModalPr
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-xl rounded-3xl border border-border bg-card p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
@@ -39,7 +38,6 @@ export function InformedConsentModal({ isOpen, onClose }: InformedConsentModalPr
           </button>
         </div>
 
-        {/* Legal & Academic Text */}
         <div className="space-y-4 text-xs sm:text-sm text-muted-foreground leading-relaxed">
           <div className="p-3.5 rounded-2xl bg-muted/60 border border-border/80 space-y-1.5 text-foreground">
             <h4 className="font-semibold text-xs text-primary flex items-center gap-1.5">
@@ -91,7 +89,6 @@ export function InformedConsentModal({ isOpen, onClose }: InformedConsentModalPr
           </div>
         </div>
 
-        {/* Footer */}
         <div className="pt-2 flex justify-end">
           <Button
             type="button"

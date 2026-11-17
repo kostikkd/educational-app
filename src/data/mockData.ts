@@ -56,7 +56,6 @@ export interface StudentResult {
   } | null
 }
 
-// Навчальний курс
 export const SINGLE_COURSE: Course = {
   id: "ukr-rev-1917-1921",
   title: "Українська революція 1917–1921 рр.",
@@ -72,7 +71,6 @@ export const SINGLE_COURSE: Course = {
   },
 }
 
-// Структура питань вхідного тестування (заглушки для заповнення автором)
 export const PRE_TEST_QUESTIONS: Question[] = [
   {
     id: 1,
@@ -97,7 +95,6 @@ export const PRE_TEST_QUESTIONS: Question[] = [
   },
 ]
 
-// Структура навчального матеріалу / питань (однакова для обох груп)
 export const STUDY_QUESTIONS: Question[] = [
   {
     id: 1,
@@ -133,7 +130,6 @@ export const STUDY_QUESTIONS: Question[] = [
   },
 ]
 
-// Структура питань вихідного тестування (заглушки для заповнення автором)
 export const POST_TEST_QUESTIONS: Question[] = [
   {
     id: 1,
@@ -158,90 +154,4 @@ export const POST_TEST_QUESTIONS: Question[] = [
   },
 ]
 
-// Вибірка учнів (експериментальна та контрольна групи)
-export const MOCK_STUDENTS: StudentResult[] = [
-  {
-    id: "stud-01",
-    name: "Олександр Ш.",
-    code: "SQ-101",
-    group: "experimental",
-    grade: "10-А",
-    preTestScore: 40,
-    postTestScore: 90,
-    delta: 50,
-    xp: 320,
-    streakDays: 4,
-    status: "Завершено",
-    lastActive: "Сьогодні, 16:30",
-  },
-  {
-    id: "stud-02",
-    name: "Максим Д.",
-    code: "SQ-102",
-    group: "control",
-    grade: "10-А",
-    preTestScore: 45,
-    postTestScore: 70,
-    delta: 25,
-    xp: 0,
-    streakDays: 0,
-    status: "Завершено",
-    lastActive: "Сьогодні, 15:45",
-  },
-  {
-    id: "stud-03",
-    name: "Софія М.",
-    code: "SQ-103",
-    group: "experimental",
-    grade: "10-Б",
-    preTestScore: 50,
-    postTestScore: 95,
-    delta: 45,
-    xp: 380,
-    streakDays: 5,
-    status: "Завершено",
-    lastActive: "Сьогодні, 14:10",
-  },
-  {
-    id: "stud-04",
-    name: "Артем К.",
-    code: "SQ-104",
-    group: "control",
-    grade: "10-Б",
-    preTestScore: 40,
-    postTestScore: 65,
-    delta: 25,
-    xp: 0,
-    streakDays: 0,
-    status: "Завершено",
-    lastActive: "Вчора, 18:20",
-  },
-  {
-    id: "stud-05",
-    name: "Олена Б.",
-    code: "SQ-105",
-    group: "experimental",
-    grade: "10-А",
-    preTestScore: 55,
-    postTestScore: 85,
-    delta: 30,
-    xp: 290,
-    streakDays: 3,
-    status: "Навчання",
-    lastActive: "Сьогодні, 12:05",
-  },
-  {
-    id: "stud-06",
-    name: "Дмитро П.",
-    code: "SQ-106",
-    group: "control",
-    grade: "10-А",
-    preTestScore: 35,
-    postTestScore: null,
-    delta: null,
-    xp: 0,
-    streakDays: 0,
-    status: "Вхідний тест",
-    lastActive: "Сьогодні, 11:30",
-  },
-]
+export const MOCK_STUDENTS: StudentResult[] = []

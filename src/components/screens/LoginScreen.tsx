@@ -94,7 +94,6 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center p-3.5 sm:p-6 md:p-10 animate-in fade-in duration-300">
       <div className="w-full max-w-md space-y-6">
-        {/* Brand & Academic Header */}
         <div className="text-center space-y-3">
           <div className="flex justify-center">
             <Link href="/" className="inline-flex items-center gap-2 transition-transform active:scale-95">
@@ -115,7 +114,6 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           </p>
         </div>
 
-        {/* Auth Card */}
         <Card className="border-border shadow-xs overflow-hidden">
           <CardContent className="p-5 sm:p-6 space-y-4">
             <form onSubmit={handleLoginSubmit} className="space-y-4">

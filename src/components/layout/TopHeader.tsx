@@ -53,7 +53,6 @@ export function TopHeader() {
     <>
       <header className="sticky top-0 z-30 w-full border-b border-border/80 bg-background/85 backdrop-blur-md transition-colors select-none">
         <div className="flex h-14 items-center justify-between px-3 sm:px-6 max-w-7xl mx-auto gap-2">
-          {/* Brand Logo */}
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/"
@@ -70,10 +69,7 @@ export function TopHeader() {
             </Link>
           </div>
 
-
-          {/* Right Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Group Badge */}
             {isAuthenticated && (
               <span
                 className={`hidden xl:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
@@ -86,7 +82,6 @@ export function TopHeader() {
               </span>
             )}
 
-            {/* Gamification Stats: Streak & XP Chip */}
             {isAuthenticated && isGamified && (
               <div className="flex items-center rounded-lg border border-border/80 bg-card/60 p-0.5 shadow-2xs backdrop-blur-xs">
                 <div
@@ -114,7 +109,6 @@ export function TopHeader() {
               </div>
             )}
 
-            {/* Theme Toggle */}
             <Button
               variant="outline"
               size="icon"
@@ -130,7 +124,6 @@ export function TopHeader() {
               )}
             </Button>
 
-            {/* User Profile Pill */}
             {isAuthenticated ? (
               <button
                 type="button"
@@ -165,7 +158,6 @@ export function TopHeader() {
         </div>
       </header>
 
-      {/* Quick User Menu Drawer */}
       {isUserMenuOpen && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div

@@ -55,9 +55,7 @@ export async function POST(request: Request) {
           studentId = session.user.id;
         }
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
 
     const body = await request.json();
     if (!studentId && body.studentId) {
@@ -125,9 +123,7 @@ export async function GET(request: Request) {
       if (session?.user?.id) {
         studentId = session.user.id;
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
 
     if (!studentId) {
       const url = new URL(request.url);

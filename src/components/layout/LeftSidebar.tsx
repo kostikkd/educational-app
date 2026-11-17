@@ -74,7 +74,6 @@ export function LeftSidebar() {
 
   return (
     <aside className="hidden md:flex h-full w-64 shrink-0 flex-col justify-between border-r border-border/80 bg-background/90 p-4 transition-colors select-none overflow-y-auto">
-      {/* Navigation Groups */}
       <div className="space-y-6">
         <div>
           <div className="space-y-1">
@@ -118,7 +117,6 @@ export function LeftSidebar() {
           </div>
         </div>
 
-        {/* Group Info Banner */}
         <div className="p-3 rounded-2xl bg-muted/40 border border-border/70 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -142,7 +140,6 @@ export function LeftSidebar() {
         </div>
       </div>
 
-      {/* Footer User Info & Logout */}
       <div className="pt-3 border-t border-border/80 space-y-2">
         <Link
           href="/profile"

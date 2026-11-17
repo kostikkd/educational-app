@@ -1,8 +1,3 @@
-/**
- * Модуль оцінювання та валідації відповідей учнів для всіх типів тестових завдань.
- * Підтримує повне та часткове нарахування балів відповідно до стандартів ЗНО/НМТ.
- */
-
 export type QuestionType =
   | "SINGLE_CHOICE"
   | "MULTIPLE_CHOICE"
@@ -20,9 +15,6 @@ export interface EvaluationResult {
   details?: Record<string, unknown>;
 }
 
-/**
- * 1. SINGLE_CHOICE: вибір 1 правильної відповіді (1 бал)
- */
 export function evaluateSingleChoice(
   studentAnswer: { optionId?: string; selectedOptionId?: string } | string,
   correctAnswers: { optionId: string }
@@ -40,10 +32,6 @@ export function evaluateSingleChoice(
   };
 }
 
-/**
- * 2. MULTIPLE_CHOICE: вибір декількох правильних відповідей (напр. 3 бали)
- * 1 бал за кожен вгаданий елемент
- */
 export function evaluateMultipleChoice(
   studentAnswer: { optionIds?: string[]; selectedOptionIds?: string[] } | string[],
   correctAnswers: { optionIds: string[]; requiredCount?: number }
@@ -59,12 +47,9 @@ export function evaluateMultipleChoice(
   for (const id of chosenList) {
     if (expectedSet.has(id)) {
       pointsEarned++;
-    } else {
-      // Штраф або без штрафу (за стандартами ЗНО без штрафу, але не більше max)
     }
   }
 
-  // Обмеження: якщо учень обрав зайві неправильні, вони не повинні приносити бали
   const isCorrect = pointsEarned === maxPoints && chosenList.length === maxPoints;
 
   return {
@@ -78,10 +63,6 @@ export function evaluateMultipleChoice(
   };
 }
 
-/**
- * 3. MATCHING: встановлення логічних пар (напр. 4 пари -> 4 бали)
- * 1 бал за кожну правильно встановлену пару
- */
 export function evaluateMatching(
   studentAnswer: { pairs?: Array<{ leftId: string; rightId: string }> } | Array<{ leftId: string; rightId: string }>,
   correctAnswers: { pairs: Array<{ leftId: string; rightId: string }> }
@@ -115,15 +96,6 @@ export function evaluateMatching(
   };
 }
 
-/**
- * 4. SEQUENCE: встановлення послідовності (напр. 3 бали за ЗНО)
- * ЗНО критерії:
- * - 3 бали: якщо правильно вказано послідовність усіх подій
- * - 2 бали: якщо вказано першу та останню події
- * - 1 бал: якщо вказано першу або останню подію
- * - 0 балів: в інших випадках
- * Також підтримується точний збіг елементів.
- */
 export function evaluateSequence(
   studentAnswer: { orderedItemIds?: string[]; sequence?: string[] } | string[],
   correctAnswers: { orderedItemIds: string[] }
@@ -147,7 +119,6 @@ export function evaluateSequence(
     return { isCorrect: true, pointsEarned: 3, maxPoints };
   }
 
-  // Критерії часткового оцінювання ЗНО
   const firstMatch = studentSeq[0] === expectedSeq[0];
   const lastMatch = studentSeq[studentSeq.length - 1] === expectedSeq[expectedSeq.length - 1];
 
@@ -169,9 +140,6 @@ export function evaluateSequence(
   };
 }
 
-/**
- * 5. TEXT_INPUT: введення короткої текстової відповіді
- */
 export function evaluateTextInput(
   studentAnswer: { text?: string } | string,
   correctAnswers: { accepted: string[]; caseSensitive?: boolean }
@@ -196,9 +164,6 @@ export function evaluateTextInput(
   };
 }
 
-/**
- * 6. NUMERIC_INPUT: введення числової відповіді
- */
 export function evaluateNumericInput(
   studentAnswer: { value?: number | string } | number | string,
   correctAnswers: { value: number; tolerance?: number }
@@ -222,9 +187,6 @@ export function evaluateNumericInput(
   };
 }
 
-/**
- * 7. NUMBER_COMBINATION: введення комбінації цифр (напр. "246")
- */
 export function evaluateNumberCombination(
   studentAnswer: { combination?: string } | string,
   correctAnswers: { combination: string }
@@ -243,9 +205,6 @@ export function evaluateNumberCombination(
   };
 }
 
-/**
- * Універсальний диспетчер оцінювання будь-якого завдання
- */
 export function evaluateUniversalAnswer(
   question: {
     type: QuestionType | string;
@@ -273,17 +232,10 @@ export function evaluateUniversalAnswer(
     case "NUMBER_COMBINATION":
       return evaluateNumberCombination(studentAnswer, ca as any);
     default:
-      // Фоллбек на single_choice
       return evaluateSingleChoice(studentAnswer, ca as any);
   }
 }
 
-/**
- * Розрахунок досвіду (XP) залежно від складності завдання:
- * - EASY (легкий рівень): 10 XP за бал
- * - MEDIUM (середній рівень: першоджерела, цитати, портрети): 20 XP за бал
- * - HARD (складний рівень: відповідності, послідовності, вибір 3 з 5): 35 XP за бал
- */
 export function getDifficultyXpRate(difficulty?: string | null): number {
   switch (difficulty?.toUpperCase()) {
     case "HARD":

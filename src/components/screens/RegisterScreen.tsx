@@ -3,32 +3,24 @@
 import * as React from "react"
 import Link from "next/link"
 import {
+  IconArrowRight,
+  IconLoader2,
   IconUser,
   IconKey,
-  IconArrowRight,
-  IconBook,
   IconMail,
-  IconLoader2,
   IconShieldLock,
-  IconExternalLink,
+  IconBook,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
-import type { UserGroup } from "@/data/mockData"
-import type { AuthUserData } from "@/types/user"
-import { useUser } from "@/context/UserContext"
-import { signUp } from "@/lib/auth-client"
+import { Input } from "@/components/ui/input"
 import { Logo } from "@/components/ui/logo"
+import { useUser, type UserGroup, type AuthUserData } from "@/context/UserContext"
+import { signUp } from "@/lib/auth-client"
 import { InformedConsentModal } from "@/components/ui/InformedConsentModal"
 
-interface RegisterScreenProps {
-  onRegister?: (user: AuthUserData) => void
-}
-
-export function RegisterScreen({ onRegister }: RegisterScreenProps) {
-  const { login } = useUser()
-  const handleLogin = onRegister || login
+export function RegisterScreen() {
+  const { login: handleLogin } = useUser()
 
   const [regName, setRegName] = React.useState("")
   const [regEmail, setRegEmail] = React.useState("")
@@ -42,28 +34,18 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
     const trimmedName = regName.trim()
     const trimmedEmail = regEmail.trim()
     const trimmedPassword = regPassword.trim()
 
-    if (!trimmedName) {
-      setRegError("Вкажіть прізвище та ім'я учня")
+    if (!trimmedName || !trimmedEmail || !trimmedPassword) {
+      setRegError("Будь ласка, заповніть усі обов'язкові поля")
       return
     }
 
-    if (!trimmedEmail) {
-      setRegError("Електронна пошта є обов'язковою для реєстрації")
-      return
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(trimmedEmail)) {
-      setRegError("Будь ласка, введіть коректну адресу електронної пошти")
-      return
-    }
-
-    if (!trimmedPassword || trimmedPassword.length < 6) {
-      setRegError("Пароль повинен містити щонайменше 6 символів")
+    if (trimmedPassword.length < 6) {
+      setRegError("Пароль має містити щонайменше 6 символів")
       return
     }
 
@@ -73,10 +55,8 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
     }
 
     setRegError(null)
-
     setIsRegistering(true)
 
-    // Dynamic group allocation: query server for current group balance
     let autoGroup: UserGroup = "experimental"
     try {
       const res = await fetch("/api/auth/get-next-group")
@@ -85,7 +65,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
         autoGroup = json.nextGroup
       }
     } catch {
-      // Fallback: alternate based on localStorage if offline
       try {
         const storedLastGroup = localStorage.getItem("gamelearning_last_assigned_group")
         autoGroup = storedLastGroup === "experimental" ? "control" : "experimental"
@@ -118,7 +97,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
         return
       }
 
-      // Check the actual group returned by Better Auth (databaseHooks user.create.before)
       const finalUser = data?.user as unknown as { id?: string; group?: UserGroup }
       const finalGroup: UserGroup = finalUser?.group || autoGroup
 
@@ -133,7 +111,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
         preTestScore: null,
       })
     } catch {
-      // Fallback local sign in if network/db issue
       handleLogin({
         id: `usr-${Date.now().toString().slice(-4)}`,
         name: trimmedName,
@@ -152,7 +129,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center p-3.5 sm:p-6 md:p-10 animate-in fade-in duration-300">
       <div className="w-full max-w-md space-y-6">
-        {/* Brand & Academic Header */}
         <div className="text-center space-y-3">
           <div className="flex justify-center">
             <Link href="/" className="inline-flex items-center gap-2 transition-transform active:scale-95">
@@ -173,7 +149,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
           </p>
         </div>
 
-        {/* Auth Card */}
         <Card className="border-border shadow-xs overflow-hidden">
           <CardContent className="p-5 sm:p-6 space-y-4">
             <form onSubmit={handleRegisterSubmit} className="space-y-4">
@@ -246,7 +221,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
                 </div>
               </div>
 
-              {/* Automatic Group Allocation Note */}
               <div className="rounded-xl border border-border/80 bg-muted/40 p-3 space-y-1 text-xs">
                 <div className="flex items-center justify-between font-semibold text-foreground">
                   <span className="flex items-center gap-1.5">
@@ -260,7 +234,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
                 </p>
               </div>
 
-              {/* Informed Consent Checkbox */}
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 space-y-2 text-xs">
                 <label className="flex items-start gap-2.5 cursor-pointer select-none">
                   <input
@@ -282,7 +255,7 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
                   <button
                     type="button"
                     onClick={() => setIsConsentModalOpen(true)}
-                    className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-medium"
+                    className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-medium cursor-pointer"
                   >
                     <IconShieldLock className="size-3.5" />
                     <span>Читати повні умови згоди</span>
@@ -290,7 +263,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
                 </div>
               </div>
 
-              {/* Optional Email Reminders Checkbox */}
               <div className="rounded-2xl border border-border bg-card p-3.5 text-xs">
                 <label className="flex items-start gap-2.5 cursor-pointer select-none">
                   <input
@@ -342,7 +314,6 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
           </CardContent>
         </Card>
 
-        {/* Full Informed Consent Details Modal */}
         <InformedConsentModal
           isOpen={isConsentModalOpen}
           onClose={() => setIsConsentModalOpen(false)}

@@ -1,53 +1,37 @@
 // use prisma-8
 
-// ============================================================
-// PRISMA SCHEMA — Гейміфікований освітній застосунок (МАН)
-// ============================================================
-// 1. Універсальна підтримка тестових завдань будь-яких типів
-//    (вибір 1 або N, відповідності, послідовності, числовий/текстовий ввід,
-//    комбінації цифр, мультимедіа, історичні джерела, комплексні завдання)
-// 2. Ігрові механіки (XP, рівні, стріки, бейджі, рейтинг)
-// 3. Дані для наукового дослідження МАН (групи, pre/post-тест, аналітика)
-// ============================================================
-
-// ============================================================
-// УЧАСНИК ДОСЛІДЖЕННЯ ТА КОРИСТУВАЧ
-// ============================================================
 model User {
   id        String   @id @default(cuid(2))
   name      String
   email     String   @unique
-  role      String   @default("student") // "student" | "admin"
+  role      String   @default("student")
   createdAt DateTime @default(now())
 
-  // Зв'язок 1-до-1 зі студентом
   student   Student?
 }
 
 model Student {
   id        String   @id @default(cuid(2))
-  userId    String?  @unique // зв'язок з акаунтом користувача
+  userId    String?  @unique
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  code      String   @unique // анонімний код учня (не ПІБ!) — напр. "S-042" / "SQ-101"
-  grade     String   @default("11-А") // клас: 11-А, 11-Б, 11-В, 11-Г, 11-Д
-  group     Group    @default(EXPERIMENTAL) // контрольна чи експериментальна група
+  code      String   @unique
+  grade     String   @default("11-А")
+  group     Group    @default(EXPERIMENTAL)
   createdAt DateTime @default(now())
 
-  // Гейміфікація та щоденний стрік
   totalPoints         Int       @default(0)
   level               Int       @default(1)
-  currentStreak       Int       @default(0) // поточний стрік щоденного навчання
-  bestStreak          Int       @default(0) // рекордний стрік
-  totalActiveDays     Int       @default(0) // загальна кількість днів відвідування сайту
-  lastVisitDate       DateTime? // дата останнього відвідування сайту
-  lastStreakDate      DateTime? // дата останнього зарахованого стріку (>= 5 завдань)
-  todayQuestionsCount Int       @default(0) // кількість завдань за поточний день
-  todayQuestionsDate  DateTime? // календарна дата сьогоднішнього прогресу
-  conspectusRead      Boolean   @default(false) // чи підтвердив учень опрацювання конспекту
-  isPostTestUnlocked  Boolean   @default(false) // доступ до вихідного тесту (Post-test)
-  emailNotification   Boolean   @default(true)  // необов'язкова згода на щоденні email-нагадування
+  currentStreak       Int       @default(0)
+  bestStreak          Int       @default(0)
+  totalActiveDays     Int       @default(0)
+  lastVisitDate       DateTime?
+  lastStreakDate      DateTime?
+  todayQuestionsCount Int       @default(0)
+  todayQuestionsDate  DateTime?
+  conspectusRead      Boolean   @default(false)
+  isPostTestUnlocked  Boolean   @default(false)
+  emailNotification   Boolean   @default(true)
 
-  // Зв'язки
   attempts    QuizAttempt[]
   testResults TestResult[]
   badges      StudentBadge[]
@@ -57,42 +41,39 @@ model Student {
 }
 
 enum Group {
-  EXPERIMENTAL // навчається через гейміфікований застосунок
-  CONTROL // навчається традиційним способом (для порівняння результатів)
+  EXPERIMENTAL
+  CONTROL
 }
 
-// ============================================================
-// НАВЧАЛЬНИЙ КОНТЕНТ ТА УНІВЕРСАЛЬНА СИСТЕМА ЗАПИТАНЬ
-// ============================================================
 model Topic {
   id          String     @id @default(cuid(2))
-  title       String // напр. "Тема 1. Українська революція 1917–1921 рр."
+  title       String
   description String?
-  order       Int // порядок показу
+  order       Int
   questions   Question[]
 
   @@index([order])
 }
 
 enum QuestionType {
-  SINGLE_CHOICE // Вибір однієї правильної відповіді (тест 1 із 4/5)
-  MULTIPLE_CHOICE // Вибір декількох правильних відповідей (напр., 3 із 7)
-  MATCHING // Встановлення відповідності (логічні пари: 1-А, 2-В, ...)
-  SEQUENCE // Встановлення хронологічної або логічної послідовності подій
-  TEXT_INPUT // Введення текстової відповіді (термін, прізвище, поняття)
-  NUMERIC_INPUT // Введення числової відповіді (рік, століття, розрахунок)
-  NUMBER_COMBINATION // Вибір/введення комбінації цифр (напр., "246")
-  COMPLEX // Комбіноване комплексне завдання з кількох підпитань
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  MATCHING
+  SEQUENCE
+  TEXT_INPUT
+  NUMERIC_INPUT
+  NUMBER_COMBINATION
+  COMPLEX
 }
 
 enum MediaType {
-  IMAGE // Загальне зображення
-  PORTRAIT // Портрет історичного діяча
-  MAP // Історична карта або картосхема
-  PHOTO // Історична фотографія
-  POSTER // Плакат, карикатура, листівка
-  CHART // Схема, інфографіка, таблиця
-  DOCUMENT // Фрагмент історичного документа, грамоти, універсалу
+  IMAGE
+  PORTRAIT
+  MAP
+  PHOTO
+  POSTER
+  CHART
+  DOCUMENT
 }
 
 model QuestionMedia {
@@ -102,7 +83,7 @@ model QuestionMedia {
   url         String
   type        MediaType @default(IMAGE)
   alt         String?
-  role        String?   // "question_stimulus" | "explanation" | "option"
+  role        String?
   attribution String?
   order       Int       @default(1)
   sourceUrl   String?
@@ -113,49 +94,35 @@ model QuestionMedia {
 
 model Question {
   id                  String          @id @default(cuid(2))
-  externalId          String?         @unique // Зовнішній ID (напр. "ukr-rev-001")
-  sourceId            Int?            // Порядковий номер у вихідному документі (1, 2...)
+  externalId          String?         @unique
+  sourceId            Int?
   topicId             String
   topic               Topic           @relation(fields: [topicId], references: [id], onDelete: Cascade)
   type                QuestionType    @default(SINGLE_CHOICE)
 
-  // Зміст завдання
-  text                String          // Основне формулювання запитання
-  instruction         String?         // Додаткова інструкція
+  text                String
+  instruction         String?
 
-  // Першоджерело, стимул та історичний документ
-  stimulusType        String?         // "historical_quote" | "portrait_identification" | "historical_context"
-  stimulusText        String?         // Текст цитати або витяг з першоджерела
-  stimulusInstruction String?       // Додаткова інструкція до стимулу
-  sourceText          String?         // Текст історичного джерела / документа
-  sourceAuthor        String?         // Автор або назва документа / універсалу
-  sourceUrl           String?         // Посилання на оригінальне джерело
+  stimulusType        String?
+  stimulusText        String?
+  stimulusInstruction String?
+  sourceText          String?
+  sourceAuthor        String?
+  sourceUrl           String?
 
-  // Мультимедіа
   media               QuestionMedia[]
-  mediaUrl            String?         // Для зворотної сумісності з поодинокими зображеннями
-  mediaType           String?         // Для зворотної сумісності ("IMAGE" | "MAP" | "PHOTO")
+  mediaUrl            String?
+  mediaType           String?
 
-  // Оцінювання, правильні відповіді та пояснення
-  // correctAnswers — універсальний JSONB контейнер:
-  //   SINGLE_CHOICE:      { "optionId": "A" }
-  //   MULTIPLE_CHOICE:    { "optionIds": ["A", "C", "D"] }
-  //   MATCHING:           { "pairs": [{ "leftId": "1", "rightId": "A" }, ...] }
-  //   SEQUENCE:           { "orderedItemIds": ["B", "D", "C", "A"] }
-  //   TEXT_INPUT:         { "accepted": ["універсал"], "caseSensitive": false }
-  //   NUMERIC_INPUT:      { "value": 1918, "tolerance": 0 }
-  //   NUMBER_COMBINATION: { "combination": "146" }
-  //   COMPLEX:            { "subQuestions": [...] }
   correctAnswers      Jsonb?
-  explanation         String?         // Розгорнуте пояснення
+  explanation         String?
   difficulty          Difficulty      @default(MEDIUM)
-  points              Int             @default(1) // Базова кількість балів
+  points              Int             @default(1)
   order               Int
-  isTestItem          Boolean         @default(false) // true = пре/пост тест
+  isTestItem          Boolean         @default(false)
 
-  metadata            Jsonb?          // Додаткові метадані (редакційні нотатки тощо)
+  metadata            Jsonb?
 
-  // Зв'язки
   options             Option[]
   attempts            QuizAttempt[]
   testAnswers         TestAnswer[]
@@ -175,16 +142,15 @@ model Option {
   id         String        @id @default(cuid(2))
   questionId String
   question   Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  key        String?       // Стабільний ідентифікатор ("A", "B", "C", "D" або "1", "2"...)
-  label      String?       // Літера чи цифра для відображення ("А", "Б", "В", "Г")
+  key        String?
+  label      String?
   text       String
-  isCorrect  Boolean       @default(false) // Прапорець для single/multiple choice
+  isCorrect  Boolean       @default(false)
   order      Int
 
-  // Розширені властивості для відповідностей, медіа та підгруп
-  subGroup   String?       // "LEFT" | "RIGHT" (для MATCHING)
-  matchKey   String?       // Ключ зв'язку (напр., "А" для "1")
-  mediaUrl   String?       // Зображення до конкретного варіанта
+  subGroup   String?
+  matchKey   String?
+  mediaUrl   String?
   metadata   Jsonb?
 
   attempts    QuizAttempt[]
@@ -193,9 +159,6 @@ model Option {
   @@index([questionId])
 }
 
-// ============================================================
-// ЛОГ СПРОБ У ГЕЙМІФІКОВАНОМУ КВІЗІ (практика, не контрольний тест)
-// ============================================================
 model QuizAttempt {
   id               String   @id @default(cuid(2))
   studentId        String
@@ -203,17 +166,15 @@ model QuizAttempt {
   questionId       String
   question         Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
-  // Зворотна сумісність
   selectedOptionId String?
   selectedOption   Option?  @relation(fields: [selectedOptionId], references: [id], onDelete: SetNull)
 
-  // Універсальна відповідь учня
   answer           Jsonb?
 
   isCorrect        Boolean
   attemptNumber    Int      @default(1)
-  timeSpentMs      Int      // швидкість реакції (мс)
-  pointsEarned     Int      @default(0) // набрані XP
+  timeSpentMs      Int
+  pointsEarned     Int      @default(0)
   createdAt        DateTime @default(now())
 
   @@index([studentId])
@@ -221,17 +182,14 @@ model QuizAttempt {
   @@index([createdAt])
 }
 
-// ============================================================
-// PRE/POST ТЕСТУВАННЯ (контрольний замір знань для МАН)
-// ============================================================
 model TestResult {
   id          String   @id @default(cuid(2))
   studentId   String
   student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   type        TestType
-  score       Int      // набрані тестові бали
-  maxScore    Int      // максимально можливий бал
-  durationMs  Int      // загальний час тесту
+  score       Int
+  maxScore    Int
+  durationMs  Int
   completedAt DateTime @default(now())
 
   answers     TestAnswer[]
@@ -252,11 +210,9 @@ model TestAnswer {
   questionId       String
   question         Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
-  // Зворотна сумісність
   selectedOptionId String?
   selectedOption   Option?    @relation(fields: [selectedOptionId], references: [id], onDelete: SetNull)
 
-  // Універсальна відповідь
   answer           Jsonb?
   isCorrect        Boolean
   pointsAwarded    Int        @default(0)
@@ -265,9 +221,6 @@ model TestAnswer {
   @@index([questionId])
 }
 
-// ============================================================
-// ДОСЯГНЕННЯ (бейджи)
-// ============================================================
 model Badge {
   id          String         @id @default(cuid(2))
   name        String
@@ -289,9 +242,6 @@ model StudentBadge {
   @@unique([studentId, badgeId])
 }
 
-// ============================================================
-// СЕСІЇ (активність / залученість)
-// ============================================================
 model StudySession {
   id                String    @id @default(cuid(2))
   studentId         String

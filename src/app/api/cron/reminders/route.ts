@@ -10,19 +10,8 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-/**
- * Endpoint for sending daily 18:00 study reminders.
- * Conditions checked:
- * 1. Only experimental group students ("group" = 'EXPERIMENTAL').
- * 2. Student opted in for notifications ("emailNotification" = true).
- * 3. Within 7 days of registration ("createdAt" >= NOW() - INTERVAL '7 days').
- * 4. Has NOT completed the post-test (no Post-test in TestResult).
- * 5. Has NOT visited the platform today ("lastVisitDate" < CURRENT_DATE or is null).
- * 6. Has NOT already received an email today (checked via ReminderLog table).
- */
 export async function GET(request: Request) {
   try {
-    // Basic CRON security: if CRON_SECRET is defined, verify authorization header
     const authHeader = request.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
     if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
@@ -31,7 +20,6 @@ export async function GET(request: Request) {
 
     await ensureReminderTables();
 
-    // 1. Fetch random quote from DB
     const quoteRes = await pool.query(
       `SELECT id, quote FROM "ReminderQuote" ORDER BY RANDOM() LIMIT 1;`
     );
@@ -40,7 +28,6 @@ export async function GET(request: Request) {
       quote: "Княгиня Ольга спалила Іскоростень, а в тебе досі не горить вогник! 🔥",
     };
 
-    // 2. Query eligible students
     const eligibleStudentsQuery = `
       SELECT 
         s.id as "studentId",
@@ -120,7 +107,6 @@ export async function GET(request: Request) {
           html,
         });
 
-        // Log sent reminder to DB
         await pool.query(
           `INSERT INTO "ReminderLog" (id, "studentId", "quoteId", "quoteText", "sentAt", "sentDate")
            VALUES ($1, $2, $3, $4, NOW(), CURRENT_DATE);`,

@@ -1,7 +1,7 @@
 import { BADGES_CATALOG, type BadgeDefinition } from "@/data/badges";
 
 export interface StudentProgressForBadges {
-  group: string; // "EXPERIMENTAL" | "CONTROL" | "experimental" | "control"
+  group: string;
   hasPreTest: boolean;
   preTestScore?: number | null;
   hasPostTest: boolean;
@@ -18,10 +18,6 @@ export interface EvaluatedBadge extends BadgeDefinition {
   unlockedAtLabel?: string;
 }
 
-/**
- * Evaluates which badges are earned by a student based on their progress.
- * NOTE: Badges are strictly for the experimental group only.
- */
 export function evaluateStudentBadges(
   progress: StudentProgressForBadges
 ): {

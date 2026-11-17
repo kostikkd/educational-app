@@ -2,12 +2,9 @@
 
 import * as React from "react"
 import {
-  IconStar,
   IconCheck,
   IconLoader2,
   IconHeartHandshake,
-  IconSparkles,
-  IconMessageDots,
 } from "@tabler/icons-react"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -53,7 +50,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
       if (json.ok) {
         setIsSubmitted(true)
       } else {
-        // Optimistic complete anyway
         setIsSubmitted(true)
       }
     } catch {
@@ -89,7 +85,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
     )
   }
 
-  // Rating Selector helper (1 to 5 stars/buttons)
   const renderScale = (
     value: number,
     onChange: (val: number) => void,
@@ -147,7 +142,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
 
       <CardContent className="p-5 sm:p-6 space-y-6">
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Question 1: Satisfaction */}
           <div className="space-y-1">
             <label className="text-xs sm:text-sm font-semibold text-foreground flex items-center justify-between">
               <span>1. Наскільки вам сподобався формат навчання?</span>
@@ -156,7 +150,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
             {renderScale(satisfaction, setSatisfaction, "Зовсім не сподобався", "Дуже сподобався")}
           </div>
 
-          {/* Question 2: Material mastery */}
           <div className="space-y-1">
             <label className="text-xs sm:text-sm font-semibold text-foreground flex items-center justify-between">
               <span>2. Як ви оцінюєте ступінь засвоєння теми «Українська революція»?</span>
@@ -165,7 +158,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
             {renderScale(materialMastery, setMaterialMastery, "Майже нічого не зрозумів", "Засвоїв на відмінно")}
           </div>
 
-          {/* Question 3: Engagement */}
           <div className="space-y-1">
             <label className="text-xs sm:text-sm font-semibold text-foreground flex items-center justify-between">
               <span>
@@ -183,7 +175,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
             )}
           </div>
 
-          {/* Question 4: Recommend to friends */}
           <div className="space-y-1">
             <label className="text-xs sm:text-sm font-semibold text-foreground flex items-center justify-between">
               <span>4. Чи порадили б ви такий формат навчання своїм однокласникам?</span>
@@ -192,7 +183,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
             {renderScale(recommend, setRecommend, "Точно ні", "Однозначно так")}
           </div>
 
-          {/* Question 5: What was the most interesting */}
           <div className="space-y-1.5 pt-1">
             <label className="text-xs font-semibold text-foreground block">
               5. Що саме вам сподобалося найбільше під час проходження теми?
@@ -206,7 +196,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
             />
           </div>
 
-          {/* Question 6: Difficulty */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground block">
               6. Що здалося найскладнішим (дати, документи УЦР, діячі, формулювання)?
@@ -220,7 +209,6 @@ export function PostTestSurvey({ onComplete, userGroup }: PostTestSurveyProps) {
             />
           </div>
 
-          {/* Question 7: Suggestions */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground block">
               7. Ваші побажання або пропозиції щодо покращення:

@@ -5,12 +5,10 @@ import Link from "next/link"
 import {
   IconCheck,
   IconArrowRight,
-  IconClock,
   IconSparkles,
   IconBook,
   IconTrophy,
   IconFlame,
-  IconCalendar,
 } from "@tabler/icons-react"
 import { Badge } from "@/components/ui/badge"
 import { useUser } from "@/context/UserContext"
@@ -42,7 +40,6 @@ export function ProfileScreen() {
 
   return (
     <div className="flex flex-1 flex-col max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-6 animate-in fade-in duration-200">
-      {/* Greeting Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
@@ -67,7 +64,6 @@ export function ProfileScreen() {
         </div>
       </div>
 
-      {/* Group-specific instructions guide */}
       <StudentGroupGuide
         group={userGroup}
         hasPreTest={hasPreTest}
@@ -80,10 +76,8 @@ export function ProfileScreen() {
         userXP={userXP}
       />
 
-      {/* Main Progress Showcase Card */}
       <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          {/* Circular percentage */}
           <div className="flex items-center gap-5">
             <div className="relative size-20 sm:size-24 flex items-center justify-center shrink-0">
               <svg className="size-full -rotate-90" viewBox="0 0 100 100">
@@ -150,7 +144,6 @@ export function ProfileScreen() {
           </div>
         </div>
 
-        {/* 3 Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
           <div className="p-4 rounded-2xl bg-muted border border-border flex items-center gap-3.5">
             <div className="size-10 rounded-xl bg-card border border-border flex items-center justify-center text-primary">
@@ -185,7 +178,6 @@ export function ProfileScreen() {
           </div>
         </div>
 
-        {/* Streak & Daily Activity Grid (Experimental only) */}
         {isExperimental && (
           <div className="pt-2 space-y-3">
             <div className="flex items-center justify-between">
@@ -245,7 +237,6 @@ export function ProfileScreen() {
         )}
       </div>
 
-      {/* Badges and Achievements section (Experimental only) */}
       {isExperimental && (
         <div className="pt-2">
           <BadgesSection />

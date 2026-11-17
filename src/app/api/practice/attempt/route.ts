@@ -35,7 +35,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1. Resolve student identity via session
     const reqHeaders = await headers();
     const session = await auth.api.getSession({
       headers: reqHeaders,
@@ -66,7 +65,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // 2. Fetch question details for difficulty and points
     const qRes = await pool.query(
       `SELECT id, difficulty, points FROM "Question" WHERE id = $1 LIMIT 1;`,
       [questionId]
@@ -76,7 +74,6 @@ export async function POST(request: Request) {
     const difficulty = question?.difficulty || "EASY";
     const xpRate = getDifficultyXpRate(difficulty);
 
-    // 3. Calculate XP: only experimental group receives gamified XP
     let xpAwarded = 0;
     let newTotalPoints = 0;
 
@@ -92,7 +89,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // 4. Record QuizAttempt if student is identified
     if (actualStudentId) {
       const attemptId = generateCuid();
       await pool.query(
@@ -111,7 +107,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 5. Update daily streak progress (+1 streak upon reaching 5 questions/day)
     let streakResult = null;
     if (actualStudentId) {
       streakResult = await recordQuestionAnswerStreak(pool, actualStudentId, 1);

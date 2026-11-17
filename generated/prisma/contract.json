@@ -1068,6 +1068,13 @@
                   "kind": "scalar"
                 }
               },
+              "emailNotification": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "grade": {
                 "nullable": false,
                 "type": {
@@ -1253,6 +1260,9 @@
                 },
                 "currentStreak": {
                   "column": "currentStreak"
+                },
+                "emailNotification": {
+                  "column": "emailNotification"
                 },
                 "grade": {
                   "column": "grade"
@@ -2525,6 +2535,15 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
+                "emailNotification": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "grade": {
                   "codecId": "pg/text@1",
                   "default": {
@@ -3208,7 +3227,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "adb9e64397e8461132587b95fabbba0a3c3e5a0a16c383ed2239030ee6a77d94"
+    "storageHash": "085c953c8933937b366d0012180b95e92ce657f556a02b2ae2ca9e12d5e342bb"
   },
   "execution": {
     "executionHash": "f5551c84d5f7d72ca4ecb97cccdc1be6850ab0ec1cdbfec0a1fe92cd67a09e66",

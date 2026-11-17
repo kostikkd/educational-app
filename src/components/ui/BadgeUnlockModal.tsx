@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { IconAward, IconCheck, IconX, IconSparkles } from "@tabler/icons-react"
+import { IconCheck, IconX, IconSparkles } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import type { BadgeDefinition } from "@/data/badges"
 
@@ -14,7 +14,6 @@ interface BadgeUnlockModalProps {
 export function BadgeUnlockModal({ badge, onClose }: BadgeUnlockModalProps) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
 
-  // Canvas confetti animation effect when modal opens
   React.useEffect(() => {
     if (!badge || !canvasRef.current) return
 
@@ -59,7 +58,7 @@ export function BadgeUnlockModal({ badge, onClose }: BadgeUnlockModalProps) {
       for (const p of particles) {
         p.x += p.vx
         p.y += p.vy
-        p.vy += 0.35 // gravity
+        p.vy += 0.35
         p.vx *= 0.98
         p.rotation += p.rotSpeed
         p.alpha -= 0.009
@@ -93,7 +92,6 @@ export function BadgeUnlockModal({ badge, onClose }: BadgeUnlockModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative w-full max-w-sm rounded-3xl border-2 border-emerald-500/40 bg-card p-6 sm:p-7 text-center shadow-2xl space-y-4 animate-in zoom-in-95 duration-200 overflow-hidden">
-        {/* Background Confetti Canvas */}
         <canvas
           ref={canvasRef}
           width={380}
@@ -101,7 +99,6 @@ export function BadgeUnlockModal({ badge, onClose }: BadgeUnlockModalProps) {
           className="pointer-events-none absolute inset-0 z-0 size-full"
         />
 
-        {/* Close button */}
         <button
           onClick={onClose}
           type="button"
@@ -111,13 +108,11 @@ export function BadgeUnlockModal({ badge, onClose }: BadgeUnlockModalProps) {
           <IconX className="size-4" />
         </button>
 
-        {/* Header Tag */}
         <div className="relative z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-bounce">
           <IconSparkles className="size-3.5 fill-current" />
           <span>Новий бейдж розблоковано!</span>
         </div>
 
-        {/* Big Animated Badge Icon */}
         <div className="relative z-10 size-36 sm:size-40 mx-auto py-2 filter drop-shadow-[0_10px_20px_rgba(46,204,113,0.35)] transition-transform duration-300 hover:scale-105">
           <Image
             src={badge.image}
@@ -129,7 +124,6 @@ export function BadgeUnlockModal({ badge, onClose }: BadgeUnlockModalProps) {
           />
         </div>
 
-        {/* Badge Info */}
         <div className="relative z-10 space-y-1.5">
           <h3 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
             «{badge.title}»
@@ -139,7 +133,6 @@ export function BadgeUnlockModal({ badge, onClose }: BadgeUnlockModalProps) {
           </p>
         </div>
 
-        {/* Unlock Reason Box */}
         <div className="relative z-10 p-3 rounded-2xl bg-muted/60 border border-border text-xs text-foreground font-medium text-left">
           <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-0.5">
             Умова виконання:
@@ -147,7 +140,6 @@ export function BadgeUnlockModal({ badge, onClose }: BadgeUnlockModalProps) {
           <div>{badge.howToEarn}</div>
         </div>
 
-        {/* Action Button */}
         <div className="relative z-10 pt-2">
           <Button
             onClick={onClose}

@@ -15,7 +15,6 @@ export async function GET(request: Request) {
     let userId: string | null = null;
     let userEmail: string | null = null;
 
-    // 1. Try Better Auth session
     try {
       const session = await auth.api.getSession({
         headers: await headers(),
@@ -25,10 +24,8 @@ export async function GET(request: Request) {
         userEmail = session.user.email;
       }
     } catch {
-      // ignore auth session error
     }
 
-    // 2. Fallback to query param or header if testing/cookie
     if (!userId) {
       const url = new URL(request.url);
       userId = url.searchParams.get("userId") || url.searchParams.get("studentId");
@@ -41,7 +38,6 @@ export async function GET(request: Request) {
       );
     }
 
-    // Query Student and user
     const studentQuery = `
       SELECT 
         s.id,
@@ -74,7 +70,6 @@ export async function GET(request: Request) {
     const s = studentRes.rows[0];
     const studentId = s.id || userId;
 
-    // Ensure Student record exists in case it was only in user table
     if (!s.id && userId) {
       const autoCode = `SQ-${Math.floor(100 + Math.random() * 900)}`;
       await pool.query(
@@ -85,10 +80,8 @@ export async function GET(request: Request) {
       );
     }
 
-    // Record daily visit and check streak status
     const streakData = await recordDailyVisit(pool, studentId);
 
-    // Check pre-test and post-test completion in TestResult
     const testQuery = `
       SELECT id, type, score, "maxScore", "durationMs", "completedAt"
       FROM "TestResult"
@@ -115,7 +108,6 @@ export async function GET(request: Request) {
         ? postTestPercentage - preTestPercentage
         : null;
 
-    // Check if survey feedback was already submitted
     let hasSurveySubmitted = false;
     try {
       const surveyCheck = await pool.query(
@@ -124,10 +116,8 @@ export async function GET(request: Request) {
       );
       hasSurveySubmitted = surveyCheck.rows.length > 0;
     } catch {
-      // ignore if table not created yet
     }
 
-    // Check practice questions answered
     const practiceCountRes = await pool.query(
       `SELECT COUNT(DISTINCT "questionId") as count FROM "QuizAttempt" WHERE "studentId" = $1;`,
       [studentId]
@@ -138,13 +128,8 @@ export async function GET(request: Request) {
     const isExperimental = normalizedGroup === "EXPERIMENTAL";
     const conspectusRead = Boolean(s.conspectusRead);
     const manualUnlock = Boolean(s.isPostTestUnlocked);
-    // Науковий критерій допуску до Post-test:
-    // Для експериментальної групи обов'язково розв'язати щонайменше 20 тренувальних завдань
     const practiceRequired = isExperimental ? 20 : 0;
 
-    // Post-test unlock criteria:
-    // - Control group: confirmed reading conspectus
-    // - Experimental group: confirmed reading conspectus AND answered >= 20 questions in test bank
     const isPostTestUnlocked =
       manualUnlock ||
       (isExperimental
@@ -165,7 +150,6 @@ export async function GET(request: Request) {
         role: s.role || "student",
         totalPoints: s.totalPoints || 0,
         level: s.level || 1,
-        // Daily visit and streak metrics
         currentStreak: streakData.currentStreak,
         bestStreak: streakData.bestStreak,
         totalActiveDays: streakData.totalActiveDays,
@@ -174,13 +158,11 @@ export async function GET(request: Request) {
         streakCompletedToday: streakData.streakCompletedToday,
         isNewDayVisit: streakData.isNewDayVisit,
         streakReset: streakData.streakReset,
-        // Pre-test status
         hasPreTest: Boolean(preTest),
         preTestScore: preTestPercentage,
         preTestRawScore: preTest ? preTest.score : null,
         preTestMaxScore: preTest ? preTest.maxScore : null,
         preTestCompletedAt: preTest ? preTest.completedAt : null,
-        // Post-test and learning progress status
         conspectusRead,
         practiceCount,
         practiceRequired,

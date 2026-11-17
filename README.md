@@ -1,36 +1,148 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GameLearning 🎓
 
-## Getting Started
+> **Науково-дослідницька освітня веб-платформа** для емпіричного дослідження впливу механік гейміфікації на навчальну результативність, залученість та мотивацію учнів старших класів (на матеріалі курсу «Українська революція 1917–1921 рр.»).
 
-First, run the development server:
+---
+
+## 📌 Про проєкт
+
+Платформа розроблена в межах науково-дослідницької роботи для проведення контрольованого педагогічного експерименту серед учнів 10–11 класів.
+
+Система в автоматичному режимі розділяє зареєстрованих учнів на дві збалансовані групи з однаковими навчальними матеріалами, але принципово різним форматом взаємодії:
+
+| Параметр | 🎮 Експериментальна група | 📚 Контрольна група |
+| :--- | :--- | :--- |
+| **Теоретичний матеріал** | Повний структурований конспект теми | Повний структурований конспект теми |
+| **Тестування знань** | Вхідний (Pre-test) та вихідний (Post-test) | Вхідний (Pre-test) та вихідний (Post-test) |
+| **Практичний тренажер** | Інтерактивна база із 60 завдань (норма допуску: 20) | Не застосовується (підготовка за конспектом) |
+| **Ігрові механіки** | Бали досвіду (XP), щоденні стріки, бейджі, рівні | Відсутні (нейтральний академічний інтерфейс) |
+| **Зворотний зв'язок** | Миттєва підказка, пояснення та нарахування XP | Без ігрових стимулів та анімацій |
+| **Змагальний елемент** | Турнірна таблиця лідерів (Leaderboard) | Приховано згідно з вимогами чистоти експерименту |
+
+---
+
+## 🔄 Етапи навчання для учня
+
+1. **Реєстрація та анонімізація:** Учень вказує ім'я, клас та отримує унікальний науковий шифр (наприклад, `SQ-101`), що гарантує конфіденційність персональних даних. Система автоматично призначає групу за принципом балансування.
+2. **Етап 1. Вхідне тестування (Pre-test):** 10 тестових завдань для об'єктивної фіксації початкового рівня знань учня до початку навчання.
+3. **Етап 2. Опрацювання конспекту теми:** Систематизована теорія (4 Універсали УЦР, хронологічна таблиця, портрети історичних діячів, термінологічний словник) із обов'язковим підтвердженням вивчення.
+4. **Етап 3. Тренажер завдань (тільки для експериментальної групи):** Розв'язання тестів різного рівня складності (вибір однієї/кількох відповідей, хронологія, логічні пари, текстові та числові відповіді). Для допуску до вихідного тесту необхідно розв'язати щонайменше 20 завдань.
+5. **Етап 4. Підсумковий контроль (Post-test):** 10 завдань для фіксації кінцевого рівня знань та обчислення індивідуального приросту результативності:
+   $$\Delta = \text{PostTest (\%)} - \text{PreTest (\%関)}$$
+6. **Етап 5. Зворотний зв'язок (Survey):** Анонімне стандартизоване опитування за шкалою Лайкерта (1–5) для оцінки суб'єктивної задоволеності, складності та залученості.
+
+---
+
+## 📊 Можливості панелі викладача / дослідника
+
+- **Аналітичні картки метрик:** кількість респондентів, середній приріст експериментальної групи ($\Delta_{\text{exp}}$), середній приріст контрольної групи ($\Delta_{\text{ctrl}}$) та відсоток завершення курсу.
+- **Таблиця учнів у реальному часі:** фільтрація за групами, пошук за ПІБ чи кодом, деталізація часу проходження тестів та статусів.
+- **Повнорозмірний експорт у CSV (Excel):** вивантаження повного масиву первинних наукових даних (включно з відповідями опитування) в один клік для подальшої статистичної обробки (критерій Стьюдента, дисперсійний аналіз).
+- **Спеціальний доступ керівника:** захищений прихований маршрут для миттєвого входу під роллю адміністратора без необхідності введення паролів.
+
+---
+
+## 🛠 Технологічний стек
+
+- **Фреймворк:** [Next.js 16](https://nextjs.org/) (App Router, Turbopack, Server Actions & Route Handlers)
+- **Мова програмування:** [TypeScript](https://www.typescriptlang.org/)
+- **UI & Стилізація:** [React 19](https://react.dev/), [Tailwind CSS v4](https://tailwindcss.com/), [Tabler Icons](https://tabler.io/icons), Lucide
+- **База даних:** [PostgreSQL](https://www.postgresql.org/) (Prisma Cloud Serverless)
+- **ORM:** [Prisma 8](https://www.prisma.io/)
+- **Автентифікація:** [BetterAuth](https://www.better-auth.com/)
+- **Email-сповіщення:** [Nodemailer](https://nodemailer.com/) (підтримка щоденних стріків через Cron)
+- **Деплой:** [Vercel](https://vercel.com/)
+
+---
+
+## 🚀 Швидкий запуск проєкту локально
+
+### 1. Клонування репозиторію
+
+```bash
+git clone https://github.com/kostiadonchenko/educational-app.git
+cd educational-app
+```
+
+### 2. Встановлення залежностей
+
+```bash
+npm install
+```
+
+### 3. Налаштування змінних оточення
+
+Створіть файл `.env` у кореневій директорії проєкту за зразком:
+
+```env
+DATABASE_URL="postgresql://username:password@host:5432/dbname?sslmode=require"
+BETTER_AUTH_SECRET="your-super-secret-random-key"
+BETTER_AUTH_URL="http://localhost:3000"
+NEXT_PUBLIC_BETTER_AUTH_URL="http://localhost:3000"
+
+EMAIL_SERVER_USER="your-email@gmail.com"
+EMAIL_SERVER_PASSWORD="your-app-password"
+CRON_SECRET="your-cron-secret-key"
+```
+
+### 4. Генерація контрактів Prisma
+
+```bash
+npm run postinstall
+```
+
+### 5. Запуск у режимі розробки
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Відкрийте [http://localhost:3000](http://localhost:3000) у вашому браузері.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 6. Складання продакшн-версії
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 📁 Структура проєкту
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+├── prisma/
+│   └── schema.prisma         # Схема моделей PostgreSQL (Prisma 8)
+├── src/
+│   ├── app/                  # Маршрути Next.js App Router (сторінки та API)
+│   │   ├── api/              # 12 REST API ендпоінтів (тести, опитування, стріки, аналітика)
+│   │   ├── courses/          # Огляд та етапи курсу
+│   │   ├── study/            # Навчальний простір (тести, конспект, тренажер)
+│   │   ├── profile/          # Особистий кабінет учня
+│   │   ├── leaderboard/      # Рейтинг та бейджі
+│   │   ├── admin/            # Панель викладача / дослідника
+│   │   └── supervisor-access # Маршрут швидкого входу наукового керівника
+│   ├── components/           # Модульні React-компоненти
+│   │   ├── admin/            # Підкомпоненти аналітики та таблиці учнів
+│   │   ├── conspectus/       # Компоненти теорії (Універсали, хронологія, діячі, словник)
+│   │   ├── courses/          # Картки курсів та етапи проходження
+│   │   ├── leaderboard/      # П'єдестал та турнірна таблиця
+│   │   ├── practice/         # Компоненти тренажера завдань, фільтри та відповіді
+│   │   ├── quiz/             # Інтерактивні запитання та результати
+│   │   ├── test/             # Компоненти Pre/Post-тестів
+│   │   ├── layout/           # Каркас застосунку (AppShell, шапка, меню)
+│   │   └── ui/               # Базові UI-елементи (кнопки, картки, бейджі, модальні вікна)
+│   ├── context/              # UserContext (глобальний стан сесії, теми та прогресу)
+│   ├── data/                 # Бази питань, каталог досягнень, конспекти
+│   ├── lib/                  # Утиліти, BetterAuth, Prisma клієнт, оцінювач відповідей
+│   └── types/                # TypeScript визначення типів
+└── README.md
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🛡 Безпека та захист даних
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Усі паролі хешуються за стандартом Scrypt/Argon2 через BetterAuth.
+- Всі захищені маршрути перевіряють автентифікацію на рівні клієнта та сервера.
+- Експорт даних містить деперсоналізовані шифри учнів для безпечної наукової публікації.

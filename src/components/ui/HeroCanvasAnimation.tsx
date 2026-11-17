@@ -1,14 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { IconFlame, IconBook } from "@tabler/icons-react"
 import { useUser } from "@/context/UserContext"
-import {
-  IconFlame,
-  IconSparkles,
-  IconBook,
-  IconCheck,
-  IconTrophy,
-} from "@tabler/icons-react"
 
 interface Particle {
   x: number
@@ -23,13 +17,13 @@ interface Particle {
 }
 
 export function HeroCanvasAnimation() {
-  const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const containerRef = React.useRef<HTMLDivElement | null>(null)
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const { isDarkMode } = useUser()
 
   const mousePos = React.useRef<{ x: number; y: number; active: boolean }>({
-    x: -1000,
-    y: -1000,
+    x: -9999,
+    y: -9999,
     active: false,
   })
 
@@ -44,19 +38,15 @@ export function HeroCanvasAnimation() {
     let animationFrameId: number
     let width = 0
     let height = 0
-    let dpr = 1
 
     const handleResize = () => {
       const rect = container.getBoundingClientRect()
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
       width = rect.width
       height = rect.height
 
-      canvas.width = Math.floor(width * dpr)
-      canvas.height = Math.floor(height * dpr)
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
-
+      const dpr = window.devicePixelRatio || 1
+      canvas.width = width * dpr
+      canvas.height = height * dpr
       ctx.scale(dpr, dpr)
     }
 
@@ -64,23 +54,20 @@ export function HeroCanvasAnimation() {
     const resizeObserver = new ResizeObserver(handleResize)
     resizeObserver.observe(container)
 
-    // Palette definitions
-    // Theme 0: Primary emerald, Theme 1: Amber gold, Theme 2: Cyan/teal
     const colorsLight = [
-      "rgba(13, 148, 115, ", // Emerald
-      "rgba(217, 119, 6, ",   // Amber
-      "rgba(14, 165, 233, ",  // Sky
-      "rgba(124, 58, 237, ",  // Violet
+      "rgba(13, 148, 115, ",
+      "rgba(217, 119, 6, ",
+      "rgba(14, 165, 233, ",
+      "rgba(124, 58, 237, ",
     ]
 
     const colorsDark = [
-      "rgba(52, 211, 153, ",  // Neon emerald
-      "rgba(251, 191, 36, ",  // Amber gold
-      "rgba(56, 189, 248, ",  // Sky cyan
-      "rgba(167, 139, 250, ", // Purple
+      "rgba(52, 211, 153, ",
+      "rgba(251, 191, 36, ",
+      "rgba(56, 189, 248, ",
+      "rgba(167, 139, 250, ",
     ]
 
-    // Initialize particles
     const particleCount = 42
     const particles: Particle[] = []
 
@@ -99,9 +86,7 @@ export function HeroCanvasAnimation() {
       })
     }
 
-    // Central pulsing orb
     let centralAngle = 0
-
     let tick = 0
 
     const render = () => {
@@ -114,7 +99,6 @@ export function HeroCanvasAnimation() {
       const maxConnectDistance = 115
       const mouseConnectDistance = 140
 
-      // Draw subtle background radial ambient glow
       const bgGrad = ctx.createRadialGradient(
         width * 0.5,
         height * 0.5,
@@ -135,7 +119,6 @@ export function HeroCanvasAnimation() {
       ctx.fillStyle = bgGrad
       ctx.fillRect(0, 0, width, height)
 
-      // Central rotating holographic rings
       const centerX = width * 0.5
       const centerY = height * 0.48
       const ringRadius = 55 + Math.sin(tick * 0.03) * 4
@@ -148,7 +131,6 @@ export function HeroCanvasAnimation() {
       ctx.setLineDash([6, 8])
       ctx.stroke()
 
-      // Second counter-rotating ring
       ctx.beginPath()
       ctx.arc(centerX, centerY, ringRadius * 1.5, centralAngle, centralAngle + Math.PI * 1.5)
       ctx.strokeStyle = isDarkMode ? "rgba(251, 191, 36, 0.12)" : "rgba(217, 119, 6, 0.09)"
@@ -157,15 +139,12 @@ export function HeroCanvasAnimation() {
       ctx.stroke()
       ctx.restore()
 
-      // Update and draw connections
       for (let i = 0; i < particles.length; i++) {
         const p1 = particles[i]
 
-        // Update position
         p1.x += p1.vx
         p1.y += p1.vy
 
-        // Bounce boundaries
         if (p1.x < 15) {
           p1.x = 15
           p1.vx *= -1
@@ -181,7 +160,6 @@ export function HeroCanvasAnimation() {
           p1.vy *= -1
         }
 
-        // Mouse attraction/connection
         if (mousePos.current.active) {
           const dxMouse = mousePos.current.x - p1.x
           const dyMouse = mousePos.current.y - p1.y
@@ -196,13 +174,11 @@ export function HeroCanvasAnimation() {
             ctx.lineWidth = 1.2
             ctx.stroke()
 
-            // Subtle magnetic pull
             p1.x += (dxMouse / distMouse) * 0.4
             p1.y += (dyMouse / distMouse) * 0.4
           }
         }
 
-        // Particle-to-particle connections
         for (let j = i + 1; j < particles.length; j++) {
           const p2 = particles[j]
           const dx = p2.x - p1.x
@@ -220,11 +196,9 @@ export function HeroCanvasAnimation() {
           }
         }
 
-        // Pulse radius
         const currentRadius =
           p1.baseRadius + Math.sin(tick * p1.pulseSpeed + p1.pulseOffset) * 1.2
 
-        // Draw particle glowing aura
         const glow = ctx.createRadialGradient(
           p1.x,
           p1.y,
@@ -240,7 +214,6 @@ export function HeroCanvasAnimation() {
         ctx.arc(p1.x, p1.y, currentRadius * 2.5, 0, Math.PI * 2)
         ctx.fill()
 
-        // Draw core particle
         ctx.beginPath()
         ctx.arc(p1.x, p1.y, currentRadius, 0, Math.PI * 2)
         ctx.fillStyle = `${colors[p1.colorIndex]}${isDarkMode ? 0.95 : 0.85})`
@@ -281,15 +254,12 @@ export function HeroCanvasAnimation() {
       ref={containerRef}
       className="relative w-full max-w-lg aspect-square sm:aspect-[4/3] lg:aspect-[5/4] rounded-3xl border border-border/80 bg-gradient-to-b from-card/80 to-card/40 p-4 shadow-xl backdrop-blur-md overflow-hidden select-none group"
     >
-      {/* Background Interactive Canvas */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 size-full pointer-events-auto"
       />
 
-      {/* Floating Interactive Glassmorphism Overlay Cards */}
       <div className="absolute inset-0 p-5 flex flex-col justify-between pointer-events-none">
-        {/* Top bar with active pulse indicator */}
         <div className="flex items-center justify-between">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/80 border border-border/70 backdrop-blur-md shadow-xs pointer-events-auto hover:border-primary/40 transition-colors">
             <span className="relative flex size-2">
@@ -307,7 +277,6 @@ export function HeroCanvasAnimation() {
           </div>
         </div>
 
-        {/* Center Floating Knowledge Node Badge */}
         <div className="flex justify-center my-auto">
           <div className="p-4 rounded-2xl bg-card/85 border border-border/90 shadow-lg backdrop-blur-lg text-center space-y-1.5 max-w-[260px] pointer-events-auto hover:scale-105 transition-transform duration-200">
             <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 text-primary mx-auto flex items-center justify-center">
@@ -322,7 +291,6 @@ export function HeroCanvasAnimation() {
           </div>
         </div>
 
-        {/* Bottom stats pill row */}
         <div className="grid grid-cols-3 gap-2 pointer-events-auto">
           <div className="p-2.5 rounded-xl bg-background/80 border border-border/80 backdrop-blur-md text-center shadow-xs hover:border-primary/40 transition-colors">
             <div className="text-xs sm:text-sm font-extrabold text-foreground font-mono">60</div>

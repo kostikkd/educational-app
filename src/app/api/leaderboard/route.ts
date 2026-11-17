@@ -13,7 +13,7 @@ export interface LeaderboardStudentItem {
   code: string;
   grade: string;
   group: "experimental" | "control";
-  correctAnswersCount: number; // total correct questions across practice + tests
+  correctAnswersCount: number;
   practiceCorrectCount: number;
   testsCorrectCount: number;
   totalAttempts: number;
@@ -23,7 +23,6 @@ export interface LeaderboardStudentItem {
 
 export async function GET() {
   try {
-    // Rank students by total correct answers without exposing their specific Pre-test % or Post-test % to others
     const query = `
       SELECT 
         COALESCE(s.id, u.id) as id,
@@ -38,7 +37,6 @@ export async function GET() {
         COALESCE(ta.tests_total, 0) as tests_total
       FROM "user" u
       LEFT JOIN "Student" s ON s."userId" = u.id OR s.id = u.id
-      -- Aggregate correct attempts from practice
       LEFT JOIN LATERAL (
         SELECT 
           COUNT(*) FILTER (WHERE "isCorrect" = true) as practice_correct,
@@ -46,7 +44,6 @@ export async function GET() {
         FROM "QuizAttempt"
         WHERE "studentId" = COALESCE(s.id, u.id)
       ) qa ON true
-      -- Aggregate correct answers from tests
       LEFT JOIN LATERAL (
         SELECT 
           COUNT(*) FILTER (WHERE ans."isCorrect" = true) as tests_correct,

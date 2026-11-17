@@ -9,7 +9,6 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    // Query users joined with Student and their pre/post test results
     const query = `
       SELECT 
         COALESCE(s.id, u.id) as id,

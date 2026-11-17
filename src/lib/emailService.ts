@@ -4,14 +4,12 @@ export function createMailTransporter() {
   const host = process.env.SMTP_HOST || "smtp.gmail.com";
   const port = Number(process.env.SMTP_PORT || 587);
   const user = process.env.SMTP_USER?.trim();
-  // Видаляємо пробіли, якщо користувач скопіював пароль додатку Google як "xxxx xxxx xxxx xxxx"
   const pass = process.env.SMTP_PASS?.replace(/\s+/g, "").trim();
 
   if (!user || !pass) {
     return null;
   }
 
-  // Якщо використовується Gmail — рекомендується явний сервіс 'gmail'
   const isGmail = host.includes("gmail") || user.endsWith("@gmail.com");
 
   return nodemailer.createTransport(

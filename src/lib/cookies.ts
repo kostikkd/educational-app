@@ -1,7 +1,3 @@
-/**
- * Utility functions for client-side cookies
- */
-
 export function setCookie(name: string, value: string, days = 30) {
   if (typeof document === "undefined") return;
   const expires = new Date();

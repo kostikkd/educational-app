@@ -6,14 +6,12 @@ import {
   IconAward,
   IconLock,
   IconCheck,
-  IconSparkles,
   IconInfoCircle,
 } from "@tabler/icons-react"
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useUser } from "@/context/UserContext"
-import { BADGES_CATALOG, type BadgeDefinition } from "@/data/badges"
-import { evaluateStudentBadges, type EvaluatedBadge } from "@/lib/badgeService"
+import { evaluateStudentBadges } from "@/lib/badgeService"
 
 export function BadgesSection() {
   const {
@@ -57,7 +55,6 @@ export function BadgesSection() {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner / Summary */}
       <div className="rounded-3xl border border-primary/20 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-5 sm:p-7 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
@@ -94,7 +91,6 @@ export function BadgesSection() {
         </div>
       </div>
 
-      {/* Badges Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {evaluated.badges.map((b) => {
           const isUnlocked = b.isUnlocked
@@ -109,7 +105,6 @@ export function BadgesSection() {
               }`}
             >
               <CardContent className="p-5 flex flex-col items-center text-center space-y-3.5">
-                {/* Status Badge */}
                 <div className="w-full flex items-center justify-between text-[11px]">
                   {isUnlocked ? (
                     <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/30">
@@ -134,7 +129,6 @@ export function BadgesSection() {
                   </span>
                 </div>
 
-                {/* Badge Image */}
                 <div className="relative size-28 sm:size-32 transition-transform duration-200 group-hover:scale-105">
                   <Image
                     src={b.image}
@@ -154,7 +148,6 @@ export function BadgesSection() {
                   )}
                 </div>
 
-                {/* Title & Description */}
                 <div className="space-y-1 w-full">
                   <h3 className="font-extrabold text-foreground text-sm sm:text-base leading-snug">
                     {b.title}
@@ -164,7 +157,6 @@ export function BadgesSection() {
                   </p>
                 </div>
 
-                {/* How to earn instructions box */}
                 <div className="w-full pt-2 border-t border-border/80 text-left space-y-1">
                   <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block flex items-center gap-1">
                     <IconInfoCircle className="size-3 text-primary shrink-0" />
@@ -174,7 +166,6 @@ export function BadgesSection() {
                     {b.howToEarn}
                   </p>
 
-                  {/* Progress indicator */}
                   <div className="pt-1.5 space-y-1">
                     <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono">
                       <span>{b.progressText}</span>

@@ -26,7 +26,6 @@ export async function POST(request: Request) {
       studentId: fallbackStudentId,
     } = body;
 
-    // 1. Identify user / student
     let userId: string | null = null;
     try {
       const session = await auth.api.getSession({
@@ -35,9 +34,7 @@ export async function POST(request: Request) {
       if (session?.user) {
         userId = session.user.id;
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
 
     if (!userId) {
       userId = fallbackStudentId;
@@ -50,7 +47,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Resolve Student row
     const sQuery = `
       SELECT s.id, s."group", s."totalPoints"
       FROM "Student" s
@@ -63,7 +59,6 @@ export async function POST(request: Request) {
     let studentGroup = "EXPERIMENTAL";
 
     if (sRes.rows.length === 0) {
-      // Auto-create Student if missing
       actualStudentId = userId;
       const autoCode = `SQ-${Math.floor(100 + Math.random() * 900)}`;
       await pool.query(
@@ -77,7 +72,6 @@ export async function POST(request: Request) {
       studentGroup = (sRes.rows[0].group || "EXPERIMENTAL").toUpperCase();
     }
 
-    // 2. Fetch all questions being answered
     const questionIds = answers.map((a: any) => a.questionId).filter(Boolean);
     if (questionIds.length === 0) {
       return NextResponse.json(
@@ -97,7 +91,6 @@ export async function POST(request: Request) {
       qMap.set(row.id, row);
     }
 
-    // Fetch options for these questions to map keys/IDs
     const optQuery = `
       SELECT id, "questionId", key, label, "isCorrect"
       FROM "Option"
@@ -112,7 +105,6 @@ export async function POST(request: Request) {
       optMapByQ.get(opt.questionId)!.push(opt);
     }
 
-    // 3. Evaluate each answer
     let totalScore = 0;
     let maxScore = 0;
     const evaluatedAnswers: Array<{
@@ -132,7 +124,6 @@ export async function POST(request: Request) {
 
       const opts = optMapByQ.get(ans.questionId) || [];
 
-      // Determine student input format
       let studentInput: any = ans.answer;
       let matchedOptionId: string | null = ans.selectedOptionId || null;
 
@@ -161,7 +152,6 @@ export async function POST(request: Request) {
       });
     }
 
-    // 4. Save TestResult to DB
     const testResultId = generateCuid();
     const testType = type === "POST_TEST" ? "POST_TEST" : "PRE_TEST";
 
@@ -172,7 +162,6 @@ export async function POST(request: Request) {
       [testResultId, actualStudentId, testType, totalScore, maxScore, Math.max(durationMs, 1000)]
     );
 
-    // 5. Save TestAnswer rows
     for (const ea of evaluatedAnswers) {
       await pool.query(
         `INSERT INTO "TestAnswer" (
@@ -190,7 +179,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 6. If experimental group, reward XP according to question difficulty
     let xpAwarded = 0;
     if (studentGroup === "EXPERIMENTAL") {
       for (const ea of evaluatedAnswers) {
@@ -208,7 +196,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // 7. Update daily streak progress (+1 streak upon reaching 5 questions/day)
     let streakResult = null;
     if (actualStudentId) {
       streakResult = await recordQuestionAnswerStreak(pool, actualStudentId, answers.length || 1);

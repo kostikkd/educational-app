@@ -16,7 +16,6 @@ export async function GET() {
     const expCount = parseInt(countRes.rows[0]?.exp_count || "0", 10);
     const ctrlCount = parseInt(countRes.rows[0]?.ctrl_count || "0", 10);
 
-    // Balance logic: assign to group with fewer members
     let nextGroup: "experimental" | "control" = "experimental";
     if (ctrlCount < expCount) {
       nextGroup = "control";

@@ -12,7 +12,6 @@ function sanitizeUrl(url?: string): string | null {
 
 const getBaseUrl = (): string => {
   if (typeof window !== "undefined") {
-    // In browser: always use the current window location origin
     return window.location.origin;
   }
 

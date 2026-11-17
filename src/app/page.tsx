@@ -20,7 +20,6 @@ export default function LandingPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors">
-      {/* Top Navigation */}
       <header className="sticky top-0 z-30 w-full bg-background/90 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-18 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
@@ -41,11 +40,10 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Theme Toggle Button */}
             <button
               type="button"
               onClick={toggleTheme}
-              className="size-9 rounded-full border border-border bg-card text-foreground hover:bg-muted flex items-center justify-center transition-colors"
+              className="size-9 rounded-full border border-border bg-card text-foreground hover:bg-muted flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Змінити тему"
               title={isDarkMode ? "Увімкнути світлу тему" : "Увімкнути темну тему"}
             >
@@ -66,14 +64,11 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
       <section className="relative overflow-hidden pt-12 pb-20 md:py-24 max-w-7xl mx-auto px-4 sm:px-8 w-full">
-        {/* Subtle decorative circles */}
         <div className="absolute top-1/4 right-1/4 -z-10 size-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 left-1/3 -z-10 size-80 rounded-full bg-muted/60 blur-2xl pointer-events-none" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Text Column */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted border border-border text-xs font-medium text-muted-foreground">
               <span className="size-1.5 rounded-full bg-primary" />
@@ -101,14 +96,12 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Floating Canvas Animation Showcase */}
           <div className="lg:col-span-5 flex justify-center w-full">
             <HeroCanvasAnimation />
           </div>
         </div>
       </section>
 
-      {/* How it works section */}
       <section id="how-it-works" className="py-16 md:py-24 border-t border-border bg-card">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <div className="mb-12">
@@ -121,7 +114,6 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            {/* Step 1 */}
             <div className="rounded-3xl border border-border bg-background p-8 relative flex flex-col justify-between hover:shadow-lg hover:border-primary/40 transition-all group">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -146,7 +138,6 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Step 2 */}
             <div className="rounded-3xl border border-border bg-background p-8 relative flex flex-col justify-between hover:shadow-lg hover:border-primary/40 transition-all group">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -171,7 +162,6 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Step 3 */}
             <div className="rounded-3xl border border-border bg-background p-8 relative flex flex-col justify-between hover:shadow-lg hover:border-primary/40 transition-all group">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -199,11 +189,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="mt-auto border-t border-border bg-card py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 mb-8">
-            {/* Col 1 */}
             <div className="space-y-3 max-w-md">
               <div className="flex items-center gap-2">
                 <Logo size={28} />
@@ -214,7 +202,6 @@ export default function LandingPage() {
               </p>
             </div>
 
-            {/* Col 2 */}
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-foreground">Про проєкт</h4>
               <ul className="space-y-1.5 text-xs text-muted-foreground">

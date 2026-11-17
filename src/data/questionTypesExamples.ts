@@ -1,8 +1,3 @@
-/**
- * Приклади структури даних для всіх типів тестових завдань та відповідей учнів.
- * Відповідає оновленій Prisma 8 схемі (моделі Question, Option, QuestionMedia, QuizAttempt, TestAnswer).
- */
-
 export interface QuestionDataExample {
   id?: string;
   externalId: string;
@@ -52,7 +47,6 @@ export interface QuestionDataExample {
 }
 
 export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
-  // 1. Вибір однієї правильної відповіді (Single Choice)
   singleChoice: {
     externalId: "ukr-rev-001",
     sourceId: 1,
@@ -76,7 +70,6 @@ export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
     explanation: "IV Універсалом 22 січня 1918 року УНР проголошено самостійною і незалежною державою.",
   },
 
-  // 2. Аналіз історичного джерела (Source Analysis / Single Choice)
   sourceAnalysis: {
     externalId: "ukr-rev-031",
     sourceId: 31,
@@ -103,7 +96,6 @@ export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
     explanation: "Перший Універсал проголосив автономію України у складі Російської федеративної держави.",
   },
 
-  // 3. Завдання з портретом / зображенням (QuestionMedia)
   imageChoice: {
     externalId: "ukr-rev-041",
     sourceId: 41,
@@ -139,7 +131,6 @@ export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
     explanation: "На портреті зображено Михайла Грушевського — голову Української Центральної Ради.",
   },
 
-  // 4. Встановлення відповідності (Matching / Логічні пари)
   matching: {
     externalId: "ukr-rev-047",
     sourceId: 47,
@@ -177,7 +168,6 @@ export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
     explanation: "Перший — автономія; Другий — компроміс; Третій — УНР; Четвертий — незалежність.",
   },
 
-  // 5. Встановлення послідовності (Sequence / Хронологія)
   sequence: {
     externalId: "ukr-rev-055",
     sourceId: 55,
@@ -201,7 +191,6 @@ export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
     explanation: "Створення УЦР (березень 1917); Національний конгрес (квітень); Перший Універсал (червень); Третій Універсал (листопад).",
   },
 
-  // 6. Вибір декількох правильних відповідей (Multiple Select)
   multipleSelect: {
     externalId: "ukr-rev-058",
     sourceId: 58,
@@ -227,7 +216,6 @@ export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
     explanation: "Третій Універсал проголосив УНР, установив восьмигодинний робочий день і скасував смертну кару.",
   },
 
-  // 7. Введення короткої текстової відповіді (Text Input)
   textInput: {
     externalId: "hist-term-001",
     type: "TEXT_INPUT",
@@ -245,7 +233,6 @@ export const QUESTION_EXAMPLES: Record<string, QuestionDataExample> = {
     explanation: "Генеральний Секретаріат — вищий виконавчий орган УЦР з 15 (28) червня 1917 р., очолюваний В. Винниченком.",
   },
 
-  // 8. Введення числової відповіді (Numeric Input)
   numericInput: {
     externalId: "hist-year-001",
     type: "NUMERIC_INPUT",

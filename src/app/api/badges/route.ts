@@ -21,9 +21,7 @@ export async function GET(request: Request) {
       if (session?.user?.id) {
         studentId = session.user.id;
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
 
     if (!studentId) {
       const url = new URL(request.url);
@@ -31,7 +29,6 @@ export async function GET(request: Request) {
     }
 
     if (!studentId) {
-      // Fallback: evaluate empty guest state
       const evaluated = evaluateStudentBadges({
         group: "experimental",
         hasPreTest: false,
@@ -43,7 +40,6 @@ export async function GET(request: Request) {
       return NextResponse.json({ ok: true, ...evaluated });
     }
 
-    // Query Student info
     const studentRes = await pool.query(
       `SELECT 
         s.id, 

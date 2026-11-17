@@ -12,7 +12,6 @@ export default function SupervisorAuthPage() {
   const [status, setStatus] = React.useState<"authenticating" | "success" | "error">("authenticating")
 
   React.useEffect(() => {
-    // Perform supervisor sign-in with full administrator privileges
     try {
       login({
         id: "supervisor-man-01",
