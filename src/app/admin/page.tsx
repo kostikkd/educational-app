@@ -4,11 +4,22 @@ import * as React from "react"
 import Link from "next/link"
 import { useUser } from "@/context/UserContext"
 import { AdminScreen } from "@/components/screens/AdminScreen"
-import { IconLock, IconArrowLeft } from "@tabler/icons-react"
+import { IconLock, IconArrowLeft, IconLoader2 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 
 export default function AdminPage() {
-  const { role, isAuthenticated } = useUser()
+  const { role, isAuthenticated, isLoadingAuth } = useUser()
+
+  if (isLoadingAuth) {
+    return (
+      <div className="flex flex-1 items-center justify-center min-h-[60vh]">
+        <div className="flex flex-col items-center gap-3">
+          <IconLoader2 className="size-8 animate-spin text-primary" />
+          <p className="text-xs text-muted-foreground">Перевірка прав доступу...</p>
+        </div>
+      </div>
+    )
+  }
 
   if (!isAuthenticated || role !== "admin") {
     return (

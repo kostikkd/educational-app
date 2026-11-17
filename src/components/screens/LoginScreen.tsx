@@ -36,109 +36,59 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const trimmedIdentifier = loginEmail.trim()
-    if (!trimmedIdentifier) {
-      setLoginError("Будь ласка, введіть email або ім'я/код учня")
+    const trimmedEmail = loginEmail.trim()
+    const trimmedPassword = loginPassword.trim()
+
+    if (!trimmedEmail) {
+      setLoginError("Будь ласка, введіть вашу електронну пошту")
+      return
+    }
+
+    if (!trimmedPassword) {
+      setLoginError("Будь ласка, введіть пароль")
       return
     }
 
     setLoginError(null)
+    setIsLoggingIn(true)
 
-    // Quick admin keyword check for demo bypass
-    if (trimmedIdentifier.toLowerCase().includes("admin") || trimmedIdentifier.toLowerCase() === "викладач") {
-      handleLogin({
-        id: "admin-01",
-        name: "Викладач",
-        code: "ADMIN-01",
-        grade: "Викладач",
-        group: "experimental",
-        role: "admin",
+    try {
+      const { data, error } = await signIn.email({
+        email: trimmedEmail,
+        password: trimmedPassword,
       })
-      return
-    }
 
-    // If identifier is an email and password is provided, attempt Better Auth sign-in
-    if (trimmedIdentifier.includes("@") && loginPassword) {
-      setIsLoggingIn(true)
-      try {
-        const { data, error } = await signIn.email({
-          email: trimmedIdentifier,
-          password: loginPassword,
-        })
-
-        if (error) {
-          setLoginError(error.message || "Невірний email або пароль")
-          setIsLoggingIn(false)
-          return
-        }
-
-        if (data?.user) {
-          const userMeta = data.user as unknown as {
-            role?: "student" | "admin"
-            grade?: string
-            group?: UserGroup
-            code?: string
-          }
-          handleLogin({
-            id: data.user.id,
-            name: data.user.name || trimmedIdentifier,
-            code: userMeta.code || `SQ-${Math.floor(100 + Math.random() * 900)}`,
-            grade: userMeta.grade || "11-А",
-            group: userMeta.group || "experimental",
-            role: userMeta.role || "student",
-          })
-          setIsLoggingIn(false)
-          return
-        }
-      } catch (err: unknown) {
-        setLoginError(err instanceof Error ? err.message : "Помилка авторизації")
+      if (error) {
+        setLoginError(error.message || "Невірний email або пароль")
         setIsLoggingIn(false)
         return
       }
+
+      if (data?.user) {
+        const userMeta = data.user as unknown as {
+          role?: "student" | "admin"
+          grade?: string
+          group?: UserGroup
+          code?: string
+        }
+        handleLogin({
+          id: data.user.id,
+          name: data.user.name || trimmedEmail,
+          code: userMeta.code || `SQ-${Math.floor(100 + Math.random() * 900)}`,
+          grade: userMeta.grade || "11-А",
+          group: userMeta.group || "experimental",
+          role: userMeta.role || "student",
+        })
+        setIsLoggingIn(false)
+        return
+      }
+    } catch (err: unknown) {
+      setLoginError(err instanceof Error ? err.message : "Помилка авторизації")
       setIsLoggingIn(false)
+      return
     }
 
-    // Default student demo login (fallback if no password or quick login)
-    handleLogin({
-      id: `usr-${Date.now().toString().slice(-4)}`,
-      name: trimmedIdentifier,
-      code: `SQ-${Math.floor(100 + Math.random() * 900)}`,
-      grade: "11-А",
-      group: "experimental",
-      role: "student",
-    })
-  }
-
-  // Quick demo presets for testing the two research branches
-  const handleQuickPreset = (preset: "experimental" | "control" | "admin") => {
-    if (preset === "admin") {
-      handleLogin({
-        id: "admin-01",
-        name: "Викладач",
-        code: "ADMIN-01",
-        grade: "Викладач",
-        group: "experimental",
-        role: "admin",
-      })
-    } else if (preset === "experimental") {
-      handleLogin({
-        id: "exp-01",
-        name: "Олександр (Експ. група)",
-        code: "SQ-101",
-        grade: "11-А",
-        group: "experimental",
-        role: "student",
-      })
-    } else {
-      handleLogin({
-        id: "ctrl-01",
-        name: "Максим (Контр. група)",
-        code: "SQ-102",
-        grade: "11-Б",
-        group: "control",
-        role: "student",
-      })
-    }
+    setIsLoggingIn(false)
   }
 
   return (
@@ -171,14 +121,16 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">
-                  Email або персональний код / ім&apos;я учня
+                  Email учня
                 </label>
                 <div className="relative">
                   <IconMail className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                   <Input
+                    type="email"
+                    required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="student@studyquest.edu або SQ-101"
+                    placeholder="student@example.com"
                     className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
                     autoFocus
                   />
@@ -193,15 +145,13 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   <IconKey className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     type="password"
+                    required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="Введіть ваш пароль (необов'язково для демо)"
+                    placeholder="Введіть ваш пароль"
                     className="pl-9 h-11 text-xs sm:text-sm rounded-xl"
                   />
                 </div>
-                <p className="text-[10px] text-muted-foreground">
-                  Підтримує безпечний вхід через Better Auth або швидкий демо-доступ
-                </p>
               </div>
 
               {loginError && (
@@ -211,7 +161,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               <Button
                 type="submit"
                 disabled={isLoggingIn}
-                className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-2xs"
+                className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-2xs cursor-pointer"
               >
                 {isLoggingIn ? (
                   <>
@@ -232,37 +182,6 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               <Link href="/register" className="font-semibold text-primary hover:underline">
                 Зареєструватися
               </Link>
-            </div>
-
-            {/* Quick Demo Accounts for Scientific Verification */}
-            <div className="pt-3 border-t border-border space-y-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground block text-center">
-                Швидкий тестовий вхід для комісії / перевірки:
-              </span>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleQuickPreset("experimental")}
-                  className="px-2.5 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-muted/40 text-[11px] font-medium text-foreground transition-colors text-center"
-                >
-                  🎮 Експ. група
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickPreset("control")}
-                  className="px-2.5 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-muted/40 text-[11px] font-medium text-foreground transition-colors text-center"
-                >
-                  📚 Контр. група
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickPreset("admin")}
-                  className="px-2.5 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-muted/40 text-[11px] font-medium text-foreground transition-colors text-center"
-                >
-                  📊 Викладач
-                </button>
-              </div>
             </div>
           </CardContent>
         </Card>
