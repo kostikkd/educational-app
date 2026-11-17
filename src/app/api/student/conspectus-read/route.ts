@@ -80,8 +80,8 @@ export async function POST(request: Request) {
     const manualUnlock = Boolean(stRes.rows[0]?.isPostTestUnlocked);
 
     const isExperimental = studentGroup === "EXPERIMENTAL";
-    // Науковий норматив: 60 розв'язаних завдань у тренажері перед Post-test
-    const practiceRequired = isExperimental ? 60 : 0;
+    // Науковий норматив: 20 розв'язаних завдань у тренажері перед Post-test
+    const practiceRequired = isExperimental ? 20 : 0;
 
     const isPostTestUnlocked = manualUnlock || (
       isExperimental

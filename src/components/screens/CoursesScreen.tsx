@@ -398,7 +398,7 @@ export function CoursesScreen() {
                 <div className="space-y-2">
                   <p>
                     {isExperimental
-                      ? "Для відкриття Post-test необхідно підтвердити опрацювання конспекту та виконати мінімум 60 тренувальних тестів:"
+                      ? "Для відкриття Post-test необхідно підтвердити опрацювання конспекту та виконати мінімум 20 тренувальних тестів:"
                       : "Для відкриття Post-test необхідно опрацювати конспект та підтвердити це кнопкою в кінці:"}
                   </p>
                   <div className="text-xs space-y-1 font-medium">
@@ -407,7 +407,7 @@ export function CoursesScreen() {
                     </div>
                     {isExperimental && (
                       <div className={practiceCount >= practiceRequired ? "text-emerald-600" : "text-muted-foreground"}>
-                        {practiceCount >= practiceRequired ? "✓" : "○"} Розв&apos;язати 60 завдань ({practiceCount}/{practiceRequired})
+                        {practiceCount >= practiceRequired ? "✓" : "○"} Розв&apos;язати 20 завдань ({practiceCount}/{practiceRequired})
                       </div>
                     )}
                   </div>

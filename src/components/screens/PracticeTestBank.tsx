@@ -341,7 +341,7 @@ export function PracticeTestBank() {
             </span>
           </div>
 
-          {/* Progress bar towards 60 questions for Post-test unlock */}
+          {/* Progress bar towards 20 questions for Post-test unlock */}
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-muted/60 border border-border text-[11px]">
             <span className="text-muted-foreground">Допуск до Post-test:</span>
             <span className="font-bold text-foreground">

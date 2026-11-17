@@ -107,7 +107,7 @@ export function PrePostTestScreen({
                   {practiceCount >= practiceRequired ? "✓" : "○"}
                 </span>
                 <span className={practiceCount >= practiceRequired ? "line-through text-muted-foreground" : "text-foreground"}>
-                  Розв&apos;язати 60 тренувальних завдань ({practiceCount}/{practiceRequired})
+                  Розв&apos;язати 20 тренувальних завдань ({practiceCount}/{practiceRequired})
                 </span>
               </div>
             )}

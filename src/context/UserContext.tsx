@@ -87,7 +87,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [conspectusRead, setConspectusRead] = React.useState<boolean>(false)
   const [isPostTestUnlocked, setIsPostTestUnlocked] = React.useState<boolean>(false)
   const [practiceCount, setPracticeCount] = React.useState<number>(0)
-  const practiceRequired = 60
+  const practiceRequired = 20
   const [userXP, setUserXP] = React.useState<number>(0)
   const [userStreak, setUserStreak] = React.useState<number>(0)
   const [bestStreak, setBestStreak] = React.useState<number>(0)
