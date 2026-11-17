@@ -138,11 +138,13 @@ export async function GET(request: Request) {
     const isExperimental = normalizedGroup === "EXPERIMENTAL";
     const conspectusRead = Boolean(s.conspectusRead);
     const manualUnlock = Boolean(s.isPostTestUnlocked);
-    const practiceRequired = isExperimental ? 15 : 0;
+    // Науковий критерій допуску до Post-test:
+    // Для експериментальної групи обов'язково розв'язати щонайменше 60 тренувальних завдань
+    const practiceRequired = isExperimental ? 60 : 0;
 
     // Post-test unlock criteria:
     // - Control group: confirmed reading conspectus
-    // - Experimental group: confirmed reading conspectus AND answered >= 15 questions in test bank
+    // - Experimental group: confirmed reading conspectus AND answered >= 60 questions in test bank
     const isPostTestUnlocked =
       manualUnlock ||
       (isExperimental

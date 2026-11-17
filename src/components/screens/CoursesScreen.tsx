@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { useUser } from "@/context/UserContext"
+import { StudentGroupGuide } from "@/components/ui/StudentGroupGuide"
 
 export function CoursesScreen() {
   const router = useRouter()
@@ -33,6 +34,8 @@ export function CoursesScreen() {
     practiceCount,
     practiceRequired,
     userGroup,
+    userStreak,
+    userXP,
     setCurrentStage,
   } = useUser()
   const isExperimental = userGroup === "experimental"
@@ -129,6 +132,19 @@ export function CoursesScreen() {
           </div>
         </div>
       </div>
+
+      {/* STUDENT GROUP ONBOARDING GUIDE & RESEARCH INSTRUCTIONS */}
+      <StudentGroupGuide
+        group={userGroup}
+        hasPreTest={hasPreTest}
+        conspectusRead={conspectusRead}
+        isPostTestUnlocked={isPostTestUnlocked}
+        hasPostTest={hasPostTest}
+        practiceCount={practiceCount}
+        practiceRequired={practiceRequired}
+        currentStreak={userStreak}
+        userXP={userXP}
+      />
 
       {/* ROADMAP / STAGES PROGRESSION */}
       <div className="space-y-4">
@@ -382,7 +398,7 @@ export function CoursesScreen() {
                 <div className="space-y-2">
                   <p>
                     {isExperimental
-                      ? "Для відкриття Post-test необхідно підтвердити опрацювання конспекту та виконати мінімум 15 тренувальних тестів:"
+                      ? "Для відкриття Post-test необхідно підтвердити опрацювання конспекту та виконати мінімум 60 тренувальних тестів:"
                       : "Для відкриття Post-test необхідно опрацювати конспект та підтвердити це кнопкою в кінці:"}
                   </p>
                   <div className="text-xs space-y-1 font-medium">
@@ -391,7 +407,7 @@ export function CoursesScreen() {
                     </div>
                     {isExperimental && (
                       <div className={practiceCount >= practiceRequired ? "text-emerald-600" : "text-muted-foreground"}>
-                        {practiceCount >= practiceRequired ? "✓" : "○"} Розв&apos;язати 15 завдань ({practiceCount}/{practiceRequired})
+                        {practiceCount >= practiceRequired ? "✓" : "○"} Розв&apos;язати 60 завдань ({practiceCount}/{practiceRequired})
                       </div>
                     )}
                   </div>

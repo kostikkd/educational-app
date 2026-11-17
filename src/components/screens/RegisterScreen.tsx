@@ -9,6 +9,8 @@ import {
   IconBook,
   IconMail,
   IconLoader2,
+  IconShieldLock,
+  IconExternalLink,
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,6 +20,7 @@ import type { AuthUserData } from "@/types/user"
 import { useUser } from "@/context/UserContext"
 import { signUp } from "@/lib/auth-client"
 import { Logo } from "@/components/ui/logo"
+import { InformedConsentModal } from "@/components/ui/InformedConsentModal"
 
 interface RegisterScreenProps {
   onRegister?: (user: AuthUserData) => void
@@ -31,6 +34,8 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
   const [regEmail, setRegEmail] = React.useState("")
   const [regGrade, setRegGrade] = React.useState("11-А")
   const [regPassword, setRegPassword] = React.useState("")
+  const [hasAgreedConsent, setHasAgreedConsent] = React.useState(false)
+  const [isConsentModalOpen, setIsConsentModalOpen] = React.useState(false)
   const [regError, setRegError] = React.useState<string | null>(null)
   const [isRegistering, setIsRegistering] = React.useState(false)
 
@@ -58,6 +63,11 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
 
     if (!trimmedPassword || trimmedPassword.length < 6) {
       setRegError("Пароль повинен містити щонайменше 6 символів")
+      return
+    }
+
+    if (!hasAgreedConsent) {
+      setRegError("Будь ласка, підтвердьте інформовану згоду учасника наукового дослідження")
       return
     }
 
@@ -248,6 +258,36 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
                 </p>
               </div>
 
+              {/* Informed Consent Checkbox */}
+              <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 space-y-2 text-xs">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={hasAgreedConsent}
+                    onChange={(e) => setHasAgreedConsent(e.target.checked)}
+                    className="mt-0.5 size-4 rounded border-input text-primary focus:ring-primary cursor-pointer accent-primary shrink-0"
+                  />
+                  <div className="space-y-1 text-[11px] sm:text-xs leading-snug">
+                    <span className="font-semibold text-foreground block">
+                      Інформована згода учасника дослідження <span className="text-destructive">*</span>
+                    </span>
+                    <span className="text-muted-foreground block">
+                      Я погоджуюся на анонімну обробку результатів мого навчання виключно в межах наукової роботи. Мої персональні дані залишаються конфіденційними.
+                    </span>
+                  </div>
+                </label>
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsConsentModalOpen(true)}
+                    className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-medium"
+                  >
+                    <IconShieldLock className="size-3.5" />
+                    <span>Читати повні умови згоди</span>
+                  </button>
+                </div>
+              </div>
+
               {regError && (
                 <p className="text-xs text-destructive font-medium">{regError}</p>
               )}
@@ -255,7 +295,7 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
               <Button
                 type="submit"
                 disabled={isRegistering}
-                className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-2xs"
+                className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-2xs cursor-pointer"
               >
                 {isRegistering ? (
                   <>
@@ -279,6 +319,12 @@ export function RegisterScreen({ onRegister }: RegisterScreenProps) {
             </div>
           </CardContent>
         </Card>
+
+        {/* Full Informed Consent Details Modal */}
+        <InformedConsentModal
+          isOpen={isConsentModalOpen}
+          onClose={() => setIsConsentModalOpen(false)}
+        />
       </div>
     </div>
   )

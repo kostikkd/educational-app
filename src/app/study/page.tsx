@@ -8,6 +8,7 @@ import { PrePostTestScreen } from "@/components/screens/PrePostTestScreen"
 import { ConspectusView } from "@/components/screens/ConspectusView"
 import { PracticeTestBank } from "@/components/screens/PracticeTestBank"
 import { Badge } from "@/components/ui/badge"
+import { StudentGroupGuide } from "@/components/ui/StudentGroupGuide"
 import {
   IconCheck,
   IconSparkles,
@@ -29,6 +30,11 @@ function StudyContent() {
     userGroup,
     isPostTestUnlocked,
     hasPostTest,
+    conspectusRead,
+    practiceCount,
+    practiceRequired,
+    userStreak,
+    userXP,
   } = useUser()
   const isExperimental = userGroup === "experimental"
 
@@ -70,16 +76,29 @@ function StudyContent() {
   // 1. IF PRE-TEST NOT PASSED: ONLY PRE-TEST IS AVAILABLE!
   if (!hasPreTest) {
     return (
-      <div className="flex flex-1 flex-col max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-4 animate-in fade-in duration-200">
+      <div className="flex flex-1 flex-col max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5 animate-in fade-in duration-200">
+        {/* Onboarding Guide for New Student */}
+        <StudentGroupGuide
+          group={userGroup}
+          hasPreTest={hasPreTest}
+          conspectusRead={conspectusRead}
+          isPostTestUnlocked={isPostTestUnlocked}
+          hasPostTest={hasPostTest}
+          practiceCount={practiceCount}
+          practiceRequired={practiceRequired}
+          currentStreak={userStreak}
+          userXP={userXP}
+        />
+
         {/* Notice for new registered student */}
         <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <span className="text-xs font-bold text-primary flex items-center gap-1.5">
               <IconBook className="size-4" />
-              <span>Обов&apos;язковий вхідний контроль знань</span>
+              <span>Обов&apos;язковий вхідний контроль знань (Етап 1)</span>
             </span>
             <p className="text-xs text-muted-foreground">
-              Після завершення вхідного тесту вам відкриється доступ до конспекту теми та бази тренувальних тестів.
+              Після завершення вхідного тесту вам відкриється доступ до конспекту теми та бази тренувальних завдань.
             </p>
           </div>
           <Badge variant="outline" className="bg-background text-primary border-primary/30 shrink-0 text-[11px] self-start sm:self-auto">
@@ -96,6 +115,19 @@ function StudyContent() {
   // 2. IF PRE-TEST PASSED: CONSPECTUS & TEST BANK UNLOCKED!
   return (
     <div className="flex flex-1 flex-col max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-6 animate-in fade-in duration-200">
+      {/* Onboarding Guide for Post-Pre-Test Stages */}
+      <StudentGroupGuide
+        group={userGroup}
+        hasPreTest={hasPreTest}
+        conspectusRead={conspectusRead}
+        isPostTestUnlocked={isPostTestUnlocked}
+        hasPostTest={hasPostTest}
+        practiceCount={practiceCount}
+        practiceRequired={practiceRequired}
+        currentStreak={userStreak}
+        userXP={userXP}
+      />
+
       {/* Top Navigation Bar with Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>

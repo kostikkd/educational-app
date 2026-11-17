@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { useUser } from "@/context/UserContext"
 import { BadgesSection } from "@/components/screens/BadgesSection"
+import { StudentGroupGuide } from "@/components/ui/StudentGroupGuide"
 
 export function ProfileScreen() {
   const {
@@ -24,6 +25,11 @@ export function ProfileScreen() {
     userGroup,
     hasPreTest,
     preTestScore,
+    conspectusRead,
+    isPostTestUnlocked,
+    hasPostTest,
+    practiceCount,
+    practiceRequired,
     userXP,
     userStreak,
     bestStreak,
@@ -60,6 +66,19 @@ export function ProfileScreen() {
           )}
         </div>
       </div>
+
+      {/* Group-specific instructions guide */}
+      <StudentGroupGuide
+        group={userGroup}
+        hasPreTest={hasPreTest}
+        conspectusRead={conspectusRead}
+        isPostTestUnlocked={isPostTestUnlocked}
+        hasPostTest={hasPostTest}
+        practiceCount={practiceCount}
+        practiceRequired={practiceRequired}
+        currentStreak={userStreak}
+        userXP={userXP}
+      />
 
       {/* Main Progress Showcase Card */}
       <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-sm">

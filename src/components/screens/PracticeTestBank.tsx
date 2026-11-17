@@ -78,6 +78,8 @@ export function PracticeTestBank() {
     streakCompletedToday,
     streakGoal,
     updateStreakState,
+    practiceCount,
+    practiceRequired,
   } = useUser()
   const isExperimental = userGroup === "experimental"
   const isGamified = isExperimental
@@ -328,14 +330,35 @@ export function PracticeTestBank() {
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Category Pills Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-card border border-border shadow-2xs">
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 gap-1.5 py-1 px-2.5">
-            <IconSparkles className="size-3.5" />
-            <span>База завдань ({filteredQuestions.length})</span>
-          </Badge>
-          <span className="text-xs text-muted-foreground font-mono">
-            №{currentQ?.sourceId || currentIndex + 1} ({currentIndex + 1} із {filteredQuestions.length})
-          </span>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 gap-1.5 py-1 px-2.5">
+              <IconSparkles className="size-3.5" />
+              <span>База завдань ({filteredQuestions.length})</span>
+            </Badge>
+            <span className="text-xs text-muted-foreground font-mono">
+              №{currentQ?.sourceId || currentIndex + 1} ({currentIndex + 1} із {filteredQuestions.length})
+            </span>
+          </div>
+
+          {/* Progress bar towards 60 questions for Post-test unlock */}
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-muted/60 border border-border text-[11px]">
+            <span className="text-muted-foreground">Допуск до Post-test:</span>
+            <span className="font-bold text-foreground">
+              {practiceCount} / {practiceRequired}
+            </span>
+            <div className="w-16 h-1.5 rounded-full bg-border overflow-hidden">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  practiceCount >= practiceRequired ? "bg-emerald-500" : "bg-primary"
+                }`}
+                style={{ width: `${Math.min(100, Math.round((practiceCount / practiceRequired) * 100))}%` }}
+              />
+            </div>
+            {practiceCount >= practiceRequired && (
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓ Виконано</span>
+            )}
+          </div>
         </div>
 
         {/* Filter buttons */}
