@@ -49,6 +49,7 @@ export function PrePostTestScreen({
     updateStreakState,
     refreshStatus,
     userId,
+    userCode,
   } = useUser()
 
   const isPreTest = type === "pre_test"
@@ -137,6 +138,31 @@ export function PrePostTestScreen({
       })
 
       try {
+        let effectiveStudentId = userId
+        let effectiveStudentCode = userCode
+
+        if ((!effectiveStudentId || !effectiveStudentCode) && typeof window !== "undefined") {
+          try {
+            const raw = localStorage.getItem("gamelearning_user") || localStorage.getItem("gamelearning_user_local")
+            if (raw) {
+              const p = JSON.parse(raw)
+              if (!effectiveStudentId) effectiveStudentId = p.id || p.userId || ""
+              if (!effectiveStudentCode) effectiveStudentCode = p.code || ""
+            }
+          } catch {}
+
+          if (!effectiveStudentId || !effectiveStudentCode) {
+            try {
+              const match = document.cookie.match(/gamelearning_user=([^;]+)/)
+              if (match) {
+                const p = JSON.parse(decodeURIComponent(match[1]))
+                if (!effectiveStudentId) effectiveStudentId = p.id || p.userId || ""
+                if (!effectiveStudentCode) effectiveStudentCode = p.code || ""
+              }
+            } catch {}
+          }
+        }
+
         const submitType = isPreTest ? "PRE_TEST" : "POST_TEST"
         const res = await fetch("/api/tests/submit", {
           method: "POST",
@@ -145,7 +171,8 @@ export function PrePostTestScreen({
             type: submitType,
             durationMs,
             answers: answersPayload,
-            studentId: userId,
+            studentId: effectiveStudentId,
+            studentCode: effectiveStudentCode,
           }),
         })
         const json = await res.json()

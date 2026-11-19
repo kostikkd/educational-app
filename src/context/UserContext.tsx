@@ -188,9 +188,16 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     []
   )
 
-  const refreshStatus = React.useCallback(async () => {
+  const refreshStatus = React.useCallback(async (overrideId?: string, overrideCode?: string) => {
     try {
-      const res = await fetch("/api/student/status")
+      const activeId = overrideId || userId
+      const activeCode = overrideCode || userCode
+      const params = new URLSearchParams()
+      if (activeId) params.set("studentId", activeId)
+      if (activeCode) params.set("code", activeCode)
+      const queryStr = params.toString() ? `?${params.toString()}` : ""
+
+      const res = await fetch(`/api/student/status${queryStr}`)
       const json = await res.json()
       if (json.ok && json.student) {
         const s = json.student
@@ -262,7 +269,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
     }
-  }, [showToast])
+  }, [showToast, userId, userCode, checkNewBadges])
 
   React.useEffect(() => {
     try {
@@ -276,9 +283,24 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.classList.remove("dark")
       }
 
+      let u: AuthUserData | null = null
       const savedUserJson = getCookie(USER_COOKIE_KEY)
       if (savedUserJson) {
-        const u = JSON.parse(savedUserJson) as AuthUserData
+        try {
+          u = JSON.parse(savedUserJson) as AuthUserData
+        } catch {}
+      }
+
+      if (!u && typeof window !== "undefined") {
+        try {
+          const localUserJson = localStorage.getItem(USER_COOKIE_KEY) || localStorage.getItem("gamelearning_user_local")
+          if (localUserJson) {
+            u = JSON.parse(localUserJson) as AuthUserData
+          }
+        } catch {}
+      }
+
+      if (u) {
         setIsAuthenticated(true)
         setUserId(u.id || "")
         setUserName(u.name || "Учень")
@@ -292,6 +314,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         if (u.preTestScore !== undefined) {
           setPreTestScore(u.preTestScore)
         }
+        refreshStatus(u.id, u.code)
       }
     } catch {
     } finally {
@@ -326,8 +349,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setRole(authUser.role)
 
       setCookie(USER_COOKIE_KEY, JSON.stringify(authUser), 30)
+      try {
+        localStorage.setItem(USER_COOKIE_KEY, JSON.stringify(authUser))
+        localStorage.setItem("gamelearning_user_local", JSON.stringify(authUser))
+      } catch {}
 
-      refreshStatus()
+      refreshStatus(authUser.id, authUser.code)
     }
   }, [sessionData, isPending, refreshStatus])
 
@@ -366,6 +393,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       }
 
       setCookie(USER_COOKIE_KEY, JSON.stringify({ ...userData, hasPreTest: initialHasPreTest }), 30)
+      try {
+        localStorage.setItem(USER_COOKIE_KEY, JSON.stringify({ ...userData, hasPreTest: initialHasPreTest }))
+        localStorage.setItem("gamelearning_user_local", JSON.stringify({ ...userData, hasPreTest: initialHasPreTest }))
+      } catch {}
 
       if (userData.role === "admin") {
         showToast("Успішний вхід у панель викладача")
@@ -392,9 +423,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const confirmConspectusRead = React.useCallback(async () => {
     try {
+      const activeId = userId || (typeof window !== "undefined" ? (JSON.parse(localStorage.getItem(USER_COOKIE_KEY) || "{}").id || "") : "")
+      const activeCode = userCode || (typeof window !== "undefined" ? (JSON.parse(localStorage.getItem(USER_COOKIE_KEY) || "{}").code || "") : "")
+
       const res = await fetch("/api/student/conspectus-read", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId: activeId, studentCode: activeCode }),
       })
       const json = await res.json()
       if (json.ok) {
@@ -408,7 +443,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         } else {
           showToast("✓ Опрацювання конспекту підтверджено!")
         }
-        await refreshStatus()
+        await refreshStatus(activeId, activeCode)
         return json
       } else {
         showToast(json.error || "Не вдалося зберегти статус")
@@ -418,7 +453,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       showToast("Помилка зв'язку із сервером")
       return { ok: false, message: "Network error" }
     }
-  }, [refreshStatus, showToast])
+  }, [refreshStatus, showToast, userId, userCode])
 
   const logout = React.useCallback(async () => {
     try {
@@ -426,6 +461,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     } catch {
     }
     removeCookie(USER_COOKIE_KEY)
+    try {
+      localStorage.removeItem(USER_COOKIE_KEY)
+      localStorage.removeItem("gamelearning_user_local")
+    } catch {}
     setIsAuthenticated(false)
     setUserId("")
     setUserName("Гість")
@@ -453,11 +492,17 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setHasPreTest(true)
       setCurrentStageState("study")
 
-      const savedUserJson = getCookie(USER_COOKIE_KEY)
-      if (savedUserJson) {
+      let raw = getCookie(USER_COOKIE_KEY)
+      if (!raw && typeof window !== "undefined") {
+        raw = localStorage.getItem(USER_COOKIE_KEY) || localStorage.getItem("gamelearning_user_local")
+      }
+      if (raw) {
         try {
-          const parsed = JSON.parse(savedUserJson)
-          setCookie(USER_COOKIE_KEY, JSON.stringify({ ...parsed, hasPreTest: true, preTestScore: scorePercentage }), 30)
+          const parsed = JSON.parse(raw)
+          const updated = { ...parsed, hasPreTest: true, preTestScore: scorePercentage }
+          setCookie(USER_COOKIE_KEY, JSON.stringify(updated), 30)
+          localStorage.setItem(USER_COOKIE_KEY, JSON.stringify(updated))
+          localStorage.setItem("gamelearning_user_local", JSON.stringify(updated))
         } catch {}
       }
 

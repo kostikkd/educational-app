@@ -34,10 +34,12 @@ export async function POST(request: Request) {
     if (!studentId) {
       try {
         const body = await request.json();
-        if (body.studentId) {
+        const sParam = body.studentId || body.userId;
+        const cParam = body.studentCode || body.code;
+        if (sParam || cParam) {
           const studentRes = await pool.query(
-            `SELECT id, "group" FROM "Student" WHERE id = $1 LIMIT 1;`,
-            [body.studentId]
+            `SELECT id, "group" FROM "Student" WHERE id = $1 OR "userId" = $1 OR code = $2 LIMIT 1;`,
+            [sParam || "", cParam || ""]
           );
           if (studentRes.rows.length > 0) {
             studentId = studentRes.rows[0].id;
@@ -46,6 +48,27 @@ export async function POST(request: Request) {
         }
       } catch {
       }
+    }
+
+    if (!studentId) {
+      try {
+        const reqHeaders = await headers();
+        const cookieHeader = reqHeaders.get("cookie") || "";
+        const match = cookieHeader.match(/gamelearning_user=([^;]+)/);
+        if (match) {
+          const parsed = JSON.parse(decodeURIComponent(match[1]));
+          if (parsed?.id || parsed?.code) {
+            const studentRes = await pool.query(
+              `SELECT id, "group" FROM "Student" WHERE id = $1 OR "userId" = $1 OR code = $2 LIMIT 1;`,
+              [parsed.id || "", parsed.code || ""]
+            );
+            if (studentRes.rows.length > 0) {
+              studentId = studentRes.rows[0].id;
+              studentGroup = (studentRes.rows[0].group || "CONTROL").toUpperCase();
+            }
+          }
+        }
+      } catch {}
     }
 
     if (!studentId) {

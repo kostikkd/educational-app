@@ -26,12 +26,26 @@ export async function GET(request: Request) {
     } catch {
     }
 
+    const url = new URL(request.url);
     if (!userId) {
-      const url = new URL(request.url);
       userId = url.searchParams.get("userId") || url.searchParams.get("studentId");
     }
+    let studentCode = url.searchParams.get("code") || url.searchParams.get("studentCode");
 
-    if (!userId && !userEmail) {
+    if (!userId || !studentCode) {
+      try {
+        const reqHeaders = await headers();
+        const cookieHeader = reqHeaders.get("cookie") || "";
+        const match = cookieHeader.match(/gamelearning_user=([^;]+)/);
+        if (match) {
+          const parsed = JSON.parse(decodeURIComponent(match[1]));
+          if (!userId && parsed?.id) userId = parsed.id;
+          if (!studentCode && parsed?.code) studentCode = parsed.code;
+        }
+      } catch {}
+    }
+
+    if (!userId && !userEmail && !studentCode) {
       return NextResponse.json(
         { ok: false, error: "Unauthorized: Please log in" },
         { status: 401 }
@@ -52,13 +66,13 @@ export async function GET(request: Request) {
         u.name,
         u.email,
         u.role
-      FROM "user" u
-      LEFT JOIN "Student" s ON s."userId" = u.id OR s.id = u.id
-      WHERE u.id = $1 OR u.email = $2 OR s.id = $1
+      FROM "Student" s
+      LEFT JOIN "user" u ON u.id = s."userId" OR u.id = s.id
+      WHERE s.id = $1 OR s."userId" = $1 OR u.email = $2 OR s.code = $3
       LIMIT 1;
     `;
 
-    const studentRes = await pool.query(studentQuery, [userId || "", userEmail || ""]);
+    const studentRes = await pool.query(studentQuery, [userId || "", userEmail || "", studentCode || ""]);
 
     if (studentRes.rows.length === 0) {
       return NextResponse.json(

@@ -70,6 +70,8 @@ export function PracticeTestBank() {
     updateStreakState,
     practiceCount,
     practiceRequired,
+    userId,
+    userCode,
   } = useUser()
   const isExperimental = userGroup === "experimental"
   const isGamified = isExperimental
@@ -272,6 +274,19 @@ export function PracticeTestBank() {
         ? { pairs: matchingPairs }
         : { orderedItemIds: orderedSequence }
 
+    let effectiveStudentId = userId
+    let effectiveStudentCode = userCode
+    if ((!effectiveStudentId || !effectiveStudentCode) && typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("gamelearning_user") || localStorage.getItem("gamelearning_user_local")
+        if (raw) {
+          const p = JSON.parse(raw)
+          if (!effectiveStudentId) effectiveStudentId = p.id || p.userId || ""
+          if (!effectiveStudentCode) effectiveStudentCode = p.code || ""
+        }
+      } catch {}
+    }
+
     fetch("/api/practice/attempt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -280,6 +295,8 @@ export function PracticeTestBank() {
         pointsEarned: pts,
         isCorrect,
         answer: studentAnswer,
+        studentId: effectiveStudentId,
+        studentCode: effectiveStudentCode,
       }),
     })
       .then((r) => r.json())

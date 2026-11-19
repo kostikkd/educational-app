@@ -24,9 +24,13 @@ export async function POST(request: Request) {
       durationMs = 0,
       answers = [],
       studentId: fallbackStudentId,
+      studentCode: fallbackStudentCode,
+      code: fallbackCode,
     } = body;
 
     let userId: string | null = null;
+    let userCode: string | null = fallbackStudentCode || fallbackCode || null;
+
     try {
       const session = await auth.api.getSession({
         headers: await headers(),
@@ -40,21 +44,24 @@ export async function POST(request: Request) {
       userId = fallbackStudentId;
     }
 
-    if (!userId) {
+    if (!userId || !userCode) {
       try {
         const reqHeaders = await headers();
         const cookieHeader = reqHeaders.get("cookie") || "";
         const match = cookieHeader.match(/gamelearning_user=([^;]+)/);
         if (match) {
           const parsed = JSON.parse(decodeURIComponent(match[1]));
-          if (parsed?.id) {
+          if (!userId && parsed?.id) {
             userId = parsed.id;
+          }
+          if (!userCode && parsed?.code) {
+            userCode = parsed.code;
           }
         }
       } catch {}
     }
 
-    if (!userId) {
+    if (!userId && !userCode) {
       return NextResponse.json(
         { ok: false, error: "Будь ласка, увійдіть у систему для збереження результатів" },
         { status: 401 }
@@ -62,24 +69,24 @@ export async function POST(request: Request) {
     }
 
     const sQuery = `
-      SELECT s.id, s."group", s."totalPoints"
+      SELECT s.id, s."group", s."totalPoints", s.code
       FROM "Student" s
-      WHERE s.id = $1 OR s."userId" = $1
+      WHERE s.id = $1 OR s."userId" = $1 OR s.code = $2
       LIMIT 1;
     `;
-    let sRes = await pool.query(sQuery, [userId]);
+    let sRes = await pool.query(sQuery, [userId || "", userCode || ""]);
 
     let actualStudentId: string;
     let studentGroup = "EXPERIMENTAL";
 
     if (sRes.rows.length === 0) {
-      actualStudentId = userId;
-      const autoCode = `SQ-${Math.floor(100 + Math.random() * 900)}`;
+      actualStudentId = userId || `st-${crypto.randomBytes(8).toString("hex")}`;
+      const autoCode = userCode || `SQ-${Math.floor(100 + Math.random() * 900)}`;
       await pool.query(
         `INSERT INTO "Student" (id, "userId", code, grade, "group", "totalPoints", level, "createdAt")
          VALUES ($1, $1, $2, '11-А', 'EXPERIMENTAL', 0, 1, NOW())
          ON CONFLICT (id) DO NOTHING;`,
-        [userId, autoCode]
+        [actualStudentId, autoCode]
       );
     } else {
       actualStudentId = sRes.rows[0].id;

@@ -26,6 +26,7 @@ export async function POST(request: Request) {
       answer = null,
       timeSpentMs = 0,
       studentId: fallbackStudentId,
+      studentCode: fallbackStudentCode,
     } = body;
 
     if (!questionId) {
@@ -36,16 +37,19 @@ export async function POST(request: Request) {
     }
 
     const reqHeaders = await headers();
-    const session = await auth.api.getSession({
-      headers: reqHeaders,
-    });
+    let session = null;
+    try {
+      session = await auth.api.getSession({
+        headers: reqHeaders,
+      });
+    } catch {}
 
     let actualStudentId: string | null = null;
     let studentGroup = "CONTROL";
 
     if (session?.user?.id) {
       const studentRes = await pool.query(
-        `SELECT id, "group", "totalPoints" FROM "Student" WHERE "userId" = $1 LIMIT 1;`,
+        `SELECT id, "group", "totalPoints" FROM "Student" WHERE "userId" = $1 OR id = $1 LIMIT 1;`,
         [session.user.id]
       );
       if (studentRes.rows.length > 0) {
@@ -54,15 +58,35 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!actualStudentId && fallbackStudentId) {
+    if (!actualStudentId && (fallbackStudentId || fallbackStudentCode)) {
       const studentRes = await pool.query(
-        `SELECT id, "group", "totalPoints" FROM "Student" WHERE id = $1 LIMIT 1;`,
-        [fallbackStudentId]
+        `SELECT id, "group", "totalPoints" FROM "Student" WHERE id = $1 OR "userId" = $1 OR code = $2 LIMIT 1;`,
+        [fallbackStudentId || "", fallbackStudentCode || ""]
       );
       if (studentRes.rows.length > 0) {
         actualStudentId = studentRes.rows[0].id;
         studentGroup = (studentRes.rows[0].group || "CONTROL").toUpperCase();
       }
+    }
+
+    if (!actualStudentId) {
+      try {
+        const cookieHeader = reqHeaders.get("cookie") || "";
+        const match = cookieHeader.match(/gamelearning_user=([^;]+)/);
+        if (match) {
+          const parsed = JSON.parse(decodeURIComponent(match[1]));
+          if (parsed?.id || parsed?.code) {
+            const studentRes = await pool.query(
+              `SELECT id, "group", "totalPoints" FROM "Student" WHERE id = $1 OR "userId" = $1 OR code = $2 LIMIT 1;`,
+              [parsed.id || "", parsed.code || ""]
+            );
+            if (studentRes.rows.length > 0) {
+              actualStudentId = studentRes.rows[0].id;
+              studentGroup = (studentRes.rows[0].group || "CONTROL").toUpperCase();
+            }
+          }
+        }
+      } catch {}
     }
 
     const qRes = await pool.query(
