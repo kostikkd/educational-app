@@ -48,6 +48,7 @@ export function PrePostTestScreen({
     showToast,
     updateStreakState,
     refreshStatus,
+    userId,
   } = useUser()
 
   const isPreTest = type === "pre_test"
@@ -144,6 +145,7 @@ export function PrePostTestScreen({
             type: submitType,
             durationMs,
             answers: answersPayload,
+            studentId: userId,
           }),
         })
         const json = await res.json()
@@ -172,21 +174,10 @@ export function PrePostTestScreen({
           }
           await refreshStatus()
         } else {
-          const score = Math.round((8 / (activeQuestions.length || 10)) * 100)
-          setCalculatedScore(score)
-          setCalculatedCorrect(8)
-          if (!isPreTest && preTestScore !== null) {
-            setCalculatedDelta(score - preTestScore)
-          }
-          setIsFinished(true)
+          showToast(`❌ Помилка збереження результату: ${json.error || "Будь ласка, спробуйте ще раз"}`)
         }
       } catch {
-        setCalculatedScore(80)
-        setCalculatedCorrect(Math.round(activeQuestions.length * 0.8))
-        if (!isPreTest && preTestScore !== null) {
-          setCalculatedDelta(80 - (preTestScore || 0))
-        }
-        setIsFinished(true)
+        showToast("❌ Мережева помилка під час збереження тесту. Перевірте з'єднання та натисніть «Завершити тест» ще раз.")
       } finally {
         setIsSubmitting(false)
       }

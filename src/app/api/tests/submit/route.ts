@@ -41,6 +41,20 @@ export async function POST(request: Request) {
     }
 
     if (!userId) {
+      try {
+        const reqHeaders = await headers();
+        const cookieHeader = reqHeaders.get("cookie") || "";
+        const match = cookieHeader.match(/gamelearning_user=([^;]+)/);
+        if (match) {
+          const parsed = JSON.parse(decodeURIComponent(match[1]));
+          if (parsed?.id) {
+            userId = parsed.id;
+          }
+        }
+      } catch {}
+    }
+
+    if (!userId) {
       return NextResponse.json(
         { ok: false, error: "Будь ласка, увійдіть у систему для збереження результатів" },
         { status: 401 }
