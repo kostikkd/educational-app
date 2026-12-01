@@ -146,41 +146,6 @@ export function PracticeTestBank() {
     }
   }, [currentIndex, currentQ])
 
-  if (!isExperimental) {
-    return (
-      <div className="max-w-2xl mx-auto p-4 sm:p-8 space-y-6 text-center animate-in fade-in duration-200">
-        <Card className="border-border p-6 sm:p-8 space-y-4">
-          <div className="size-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto border border-amber-500/20">
-            <IconBook className="size-6" />
-          </div>
-
-          <div className="space-y-2">
-            <Badge variant="outline" className="text-amber-600 border-amber-500/30 bg-amber-500/5">
-              Стандартний формат підготовки
-            </Badge>
-            <h2 className="text-xl sm:text-2xl font-bold text-foreground">
-              Теоретичний формат підготовки
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed text-left max-w-lg mx-auto">
-              Для вашого профілю підготовка здійснюється за <strong>теоретичним конспектом</strong>, 
-              історичними першоджерелами та систематизацією матеріалу.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-muted/70 border border-border text-xs text-muted-foreground text-left space-y-2">
-            <div className="flex items-center gap-2 font-semibold text-foreground">
-              <IconHelpCircle className="size-4 text-primary" />
-              <span>Що робити далі?</span>
-            </div>
-            <p>1. Опрацюйте навчальний конспект теми (вкладка «Конспект»).</p>
-            <p>2. Повторіть ключові дати, Універсали та історичні терміни.</p>
-            <p>3. Очікуйте відкриття підсумкового вихідного тесту (post-test) викладачем.</p>
-          </div>
-        </Card>
-      </div>
-    )
-  }
-
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[350px] space-y-3">
@@ -301,7 +266,7 @@ export function PracticeTestBank() {
     })
       .then((r) => r.json())
       .then((resJson) => {
-        if (resJson.ok && resJson.streak) {
+        if (resJson.ok && resJson.streak && isGamified) {
           updateStreakState({
             currentStreak: resJson.streak.currentStreak,
             bestStreak: resJson.streak.bestStreak,
@@ -368,7 +333,7 @@ export function PracticeTestBank() {
                 const diff = getDifficultyLabel(currentQ.difficulty)
                 return (
                   <Badge variant="outline" className={`text-[10px] font-semibold border ${diff.badgeClass}`}>
-                    {diff.label} • +{diff.rate} XP/бал
+                    {isGamified ? `${diff.label} • +${diff.rate} XP/бал` : diff.label}
                   </Badge>
                 )
               })()}

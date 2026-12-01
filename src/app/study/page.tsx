@@ -168,9 +168,7 @@ function StudyContent() {
           >
             <IconSparkles className="size-4 text-primary" />
             <span>База тестів</span>
-            {isExperimental && (
-              <span className="text-[10px] font-mono px-1 rounded bg-primary/10 text-primary">60</span>
-            )}
+            <span className="text-[10px] font-mono px-1 rounded bg-primary/10 text-primary">60</span>
           </button>
 
           <button

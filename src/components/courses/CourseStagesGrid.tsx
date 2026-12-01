@@ -158,8 +158,8 @@ export function CourseStagesGrid({
         </Card>
 
         <Card className={`border transition-all ${
-          hasPreTest && isExperimental
-            ? practiceCount >= practiceRequired
+          hasPreTest
+            ? isExperimental && practiceCount >= practiceRequired
               ? "border-emerald-500/40 bg-emerald-500/5 shadow-xs"
               : "border-border bg-card shadow-xs"
             : "border-border/60 bg-muted/40 opacity-75"
@@ -178,14 +178,14 @@ export function CourseStagesGrid({
                     Прогрес: {practiceCount}/{practiceRequired}
                   </Badge>
                 )
-              ) : !hasPreTest ? (
+              ) : hasPreTest ? (
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[11px]">
+                  Доступно ({practiceCount} пройдено)
+                </Badge>
+              ) : (
                 <Badge variant="outline" className="text-muted-foreground border-border text-[11px] gap-1">
                   <IconLock className="size-3" />
                   <span>Потрібен pre-test</span>
-                </Badge>
-              ) : (
-                <Badge variant="outline" className="text-amber-600 border-amber-500/30 text-[11px]">
-                  Тільки для експ. групи
                 </Badge>
               )}
             </div>
@@ -197,22 +197,28 @@ export function CourseStagesGrid({
             <p>
               {isExperimental
                 ? `Інтерактивний тренінг із 60 завдань. Для допуску до Post-test необхідно розв'язати щонайменше ${practiceRequired} завдань.`
-                : "Для контрольної групи етап практичних тестів не застосовується — підготовка ведеться за конспектом."}
+                : "База із 60 тренувальних завдань для самоперевірки та закріплення матеріалу (без балів XP та стріків)."}
             </p>
 
             <div>
-              {hasPreTest && isExperimental ? (
+              {hasPreTest ? (
                 <Button
                   onClick={onOpenPractice}
                   variant="outline"
                   className="w-full text-xs font-semibold gap-1.5 cursor-pointer"
                 >
-                  <span>{practiceCount >= practiceRequired ? "Продовжити тренування" : `Тренуватися (${practiceCount}/${practiceRequired})`}</span>
+                  <span>
+                    {isExperimental
+                      ? practiceCount >= practiceRequired
+                        ? "Продовжити тренування"
+                        : `Тренуватися (${practiceCount}/${practiceRequired})`
+                      : "Відкрити базу завдань"}
+                  </span>
                   <IconArrowRight className="size-3.5" />
                 </Button>
               ) : (
                 <Button disabled variant="outline" className="w-full text-xs">
-                  {isExperimental ? "Відкриється після pre-test" : "Недоступно для контрольної групи"}
+                  Відкриється після pre-test
                 </Button>
               )}
             </div>

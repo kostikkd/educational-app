@@ -132,14 +132,14 @@ export async function POST(request: Request) {
     }
 
     let streakResult = null;
-    if (actualStudentId) {
+    if (actualStudentId && studentGroup === "EXPERIMENTAL") {
       streakResult = await recordQuestionAnswerStreak(pool, actualStudentId, 1);
     }
 
     return NextResponse.json({
       ok: true,
       difficulty,
-      xpRate,
+      xpRate: studentGroup === "EXPERIMENTAL" ? xpRate : 0,
       xpAwarded,
       newTotalPoints,
       streak: streakResult,

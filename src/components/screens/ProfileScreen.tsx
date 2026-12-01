@@ -172,7 +172,7 @@ export function ProfileScreen() {
             <div>
               <span className="text-[10px] text-muted-foreground block uppercase font-medium">База тестів</span>
               <span className="text-lg font-extrabold text-foreground">
-                {hasPreTest && isExperimental ? "60 завдань" : hasPreTest ? "Контрольна група" : "Заблоковано"}
+                {hasPreTest ? "60 завдань" : "Заблоковано"}
               </span>
             </div>
           </div>

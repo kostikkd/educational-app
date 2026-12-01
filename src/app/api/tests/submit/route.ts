@@ -218,7 +218,7 @@ export async function POST(request: Request) {
     }
 
     let streakResult = null;
-    if (actualStudentId) {
+    if (actualStudentId && studentGroup === "EXPERIMENTAL") {
       streakResult = await recordQuestionAnswerStreak(pool, actualStudentId, answers.length || 1);
     }
 

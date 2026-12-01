@@ -48,25 +48,27 @@ export function PracticeFilterBar({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-muted/60 border border-border text-[11px]">
-          <span className="text-muted-foreground">Допуск до Post-test:</span>
-          <span className="font-bold text-foreground">
-            {practiceCount} / {practiceRequired}
-          </span>
-          <div className="w-16 h-1.5 rounded-full bg-border overflow-hidden">
-            <div
-              className={`h-full transition-all duration-300 ${
-                practiceCount >= practiceRequired ? "bg-emerald-500" : "bg-primary"
-              }`}
-              style={{
-                width: `${Math.min(100, Math.round((practiceCount / practiceRequired) * 100))}%`,
-              }}
-            />
+        {practiceRequired > 0 && (
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-muted/60 border border-border text-[11px]">
+            <span className="text-muted-foreground">Допуск до Post-test:</span>
+            <span className="font-bold text-foreground">
+              {practiceCount} / {practiceRequired}
+            </span>
+            <div className="w-16 h-1.5 rounded-full bg-border overflow-hidden">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  practiceCount >= practiceRequired ? "bg-emerald-500" : "bg-primary"
+                }`}
+                style={{
+                  width: `${Math.min(100, Math.round((practiceCount / practiceRequired) * 100))}%`,
+                }}
+              />
+            </div>
+            {practiceCount >= practiceRequired && (
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓ Виконано</span>
+            )}
           </div>
-          {practiceCount >= practiceRequired && (
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓ Виконано</span>
-          )}
-        </div>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-1.5 text-xs">
